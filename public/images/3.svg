@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="45%" r="75%">
+      <stop offset="0%" stop-color="#5c1a1a"/>
+      <stop offset="100%" stop-color="#2b0a0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <circle cx="400" cy="252" r="70" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+  <text x="50%" y="55%" text-anchor="middle" font-family="Georgia, serif" font-size="42" fill="rgba(255,255,255,0.92)">Singularity</text>
+  <text x="50%" y="63%" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" letter-spacing="2" fill="rgba(255,255,255,0.55)">2023 · PHOTOGRAPHY</text>
+</svg>
