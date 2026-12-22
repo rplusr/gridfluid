@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 ap = argparse.ArgumentParser()
 ap.add_argument("--dir", default="passes"); ap.add_argument("--size", type=int, default=1280); ap.add_argument("--samples", type=int, default=96)
-ap.add_argument("--views", default="wide,front,belt,corner"); ap.add_argument("--save", default="")
+ap.add_argument("--views", default="wide,front,belt,corner"); ap.add_argument("--save", default=""); ap.add_argument("--tiles", default="1x1", help="columns x rows; 6K needs 3x2 to fit in 16 GB"); ap.add_argument("--only", default="", help="tile numbers to render"); ap.add_argument("--assets", default="assets", help="folder of downloaded CC0 assets, see blender/ASSETS.md")
 a = ap.parse_args(argv)
 sys.argv = [sys.argv[0]]
 base = runpy.run_path(os.path.join(HERE, "build_hall.py"))
@@ -52,8 +52,40 @@ def disc(name, at, r, h, mat):
 # Oak battens replace the plain wall: a different room, and lots of fine shadow for the light to work on.
 oak = Mat("Oak", Coat_Weight=.08); p = oak.pos(); info = oak.node("ObjectInfo", out="Random")
 grain = oak.noise(oak.node("VectorMath", p, oak.node("CombineXYZ", info, info, info), operation="ADD"), 9, 6, (7, 7, .55))
+def scan(m, folder, stem, vec, scale, rot=0):
+    """Scanned colour / roughness / normal maps on any coordinates."""
+    v = m.t.nodes.new("ShaderNodeMapping"); m.link(vec, v.inputs[0]); v.inputs["Scale"].default_value = scale; v.inputs["Rotation"].default_value = (0, 0, rot)
+    def tex(kind, data):
+        im = bpy.data.images.load(os.path.join(a.assets, folder, "tex", "%s_%s_2k.jpg" % (stem, kind)), check_existing=True)
+        im.colorspace_settings.name = "Non-Color" if data else "sRGB"; return m.node("TexImage", v.outputs[0], image=im)
+    orm = m.t.nodes.new("ShaderNodeSeparateColor"); m.link(tex("orm", True), orm.inputs[0])
+    return tex("basecolor", False), orm.outputs[1], tex("normal", True)
+def tint(m, colour, by): # multiply
+    n = m.t.nodes.new("ShaderNodeMix"); n.data_type = "RGBA"; n.blend_type = "MULTIPLY"; n.inputs[0].default_value = 1
+    m.link(colour, n.inputs[6]); m.link(by, n.inputs[7]) if isinstance(by, bpy.types.NodeSocket) else setattr(n.inputs[7], "default_value", (*by, 1)); return n.outputs[2]
+def add_normal(m, normal, strength):
+    """Put a scanned normal map underneath the existing bump and bevel."""
+    b = m.t.nodes.new("ShaderNodeNormalMap"); b.inputs["Strength"].default_value = strength; m.link(normal, b.inputs["Color"]); return b.outputs[0]
+
 oak.set("Base Color", oak.mix(oak.ramp(grain, .3, .7), oak.mix(info, (.30, .165, .08), (.42, .25, .13)), oak.mix(info, (.19, .10, .045), (.27, .15, .07))))
 oak.set("Roughness", oak.ramp(grain, .3, .7, .38, .58)); oak.bump(grain, .0012, .5)
+sep = oak.t.nodes.new("ShaderNodeSeparateXYZ"); oak.link(p, sep.inputs[0])
+flat = oak.node("CombineXYZ", oak.math("ADD", sep.outputs[0], oak.math("MULTIPLY", info, 7.0)), oak.math("ADD", sep.outputs[2], oak.math("MULTIPLY", info, 13.0)))
+c, rough, nrm = scan(oak, "oak", "oak-veneer-01", flat, (1 / 1.83, 1 / 1.83, 1))
+oak.set("Base Color", tint(oak, c, oak.mix(info, (.62, .55, .50), (.98, .92, .86)))); oak.set("Roughness", rough)
+
+st = Mat("Steel", Metallic=1.0, Anisotropic=.7); uv = st.node("UVMap")   # u is metres / 2, v spans the panel height
+c, rough, nrm = scan(st, "steel", "metal009", uv, (2 / .7, .32 / .7, 1))
+_, smear, _ = scan(st, "smear", "smear003", uv, (2 / 1.7, .32 / 1.4, 1), 1.571)
+st.set("Base Color", tint(st, c, (1.25, 1.24, 1.21))); st.set("Tangent", st.node("Tangent", direction_type="UV_MAP"))
+st.set("Roughness", st.math("ADD", st.math("MULTIPLY", rough, .42), st.ramp(smear, .25, .8, -.02, .16))); st.bump(st.noise(st.pos(), 1.6, 1), .005, .5, .004)
+
+fl = OBJ["Floor"].data.materials[0]; ft = fl.node_tree; F = Mat.__new__(Mat); F.t, F.m = ft, fl
+F.b = next(n for n in ft.nodes if n.type == "BSDF_PRINCIPLED"); cell = next(n for n in ft.nodes if n.type == "COMBXYZ").outputs[0]
+joint = F.b.inputs["Base Color"].links[0].from_node      # existing mix of stone and joints: swap in scanned stone
+c, rough, nrm = scan(F, "terrazzo", "terrazzo001", F.node("VectorMath", F.pos(), F.node("VectorMath", cell, (3.7, 5.3, 0), operation="MULTIPLY"), operation="ADD"), (1 / .8, 1 / .8, 1))
+shade = F.mix(F.node("TexWhiteNoise", cell), (.60, .555, .50), (.68, .63, .57))
+F.link(tint(F, c, shade), joint.inputs[6])
 back = Mat("Backing", Base_Color=(.018, .015, .013), Roughness=.95)
 cube("Backing", (.5, 12.37, 2.43), (34, .03, 3.7), back.m)
 master = cube("Batten", (0, 0, 0), (.072, .055, 3.42), oak.m, .004, 2)
@@ -82,29 +114,39 @@ mr = nt.nodes.new("ShaderNodeMapRange"); [setattr(mr.inputs[i], "default_value",
 ad = nt.nodes.new("ShaderNodeMath")
 for x, y in ((geo.outputs[0], mp.inputs[0]), (mp.outputs[0], sn.inputs[0]), (sn.outputs[0], mr.inputs[0]), (mr.outputs[0], ad.inputs[0]), (old, ad.inputs[1]), (ad.outputs[0], bsdf.inputs["Roughness"])): nt.links.new(x, y)
 
-# Suitcases on the belt.
-def shell(name, colour, rough):
-    m = Mat(name, Base_Color=colour, Coat_Weight=.25, Coat_Roughness=.2); n = m.noise(m.pos(), 11, 8)
-    m.set("Roughness", m.ramp(n, .35, .75, rough, rough + .22)); m.bump(m.noise(m.pos(), 420, 2), .0004, .5); return m.m
-rubber, alloy = OBJ["Rubber"].data.materials[0], OBJ["LampTrim"].data.materials[0]
-def suitcase(at, turn, size, mat, lean=0):
-    w, h, d = size; e = bpy.data.objects.new("Suitcase", None); scene.collection.objects.link(e)
-    for s in (-1, 1): cube("Half", (0, 0, s * d * .249), (w, h, d * .494), mat, .03, 6, e)
-    cube("Zip", (0, 0, 0), (w * .985, h * .985, d * .05), rubber, .008, 2, e)
-    for s in (-1, 1):
-        for i in range(9): cube("Rib", ((i - 4) * w * .092, 0, s * (d * .5 + .001)), (w * .04, h * .8, .012), mat, .005, 2, e)
-    for sx in (-1, 1):
-        for sz in (-1, 1): cube("Wheel", (sx * w * .4, -h * .5 - .025, sz * d * .34), (.028, .055, .05), rubber, .012, 3, e)
-        cube("Corner", (sx * w * .47, h * .47, 0), (.03, .03, d * .93), rubber, .012, 3, e)
-    cube("Grip", (0, h * .5 + .032, 0), (.15, .018, .026), rubber, .008, 3, e)
-    for sx in (-1, 1): cube("Grip end", (sx * .07, h * .5 + .015, 0), (.018, .04, .024), rubber, .006, 2, e)
-    cube("Side grip", (w * .5 + .028, 0, 0), (.018, .15, .026), rubber, .008, 3, e)
-    cube("Lock", (w * .5 + .003, h * .22, 0), (.012, .07, .045), alloy, .004, 2, e)
-    e.location = (*at, .362 + d / 2); e.rotation_euler = (0, lean, turn)
-sage, sand, ink = shell("Sage", (.13, .19, .155), .28), shell("Sand", (.55, .46, .35), .3), shell("Ink", (.018, .022, .035), .25)
-suitcase((4.27, 7.0), .12, (.46, .68, .27), sage); suitcase((2.35, 10.63), 1.75, (.42, .60, .24), sand)
-suitcase((-1.55, 10.66), 1.42, (.48, .72, .29), ink); suitcase((-3.42, 6.5), -.18, (.42, .62, .24), sand)
-
+# Luggage from the CC0 library.
+def load(path, frame=None):
+    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(a.assets, path)); new = [o for o in bpy.data.objects if o not in before]
+    for o in [o for o in new if o.name.startswith("Icosphere")]: new.remove(o); bpy.data.objects.remove(o)
+    if frame is not None: scene.frame_set(frame)
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+    pts = []
+    for o in new:
+        if o.type != "MESH": continue
+        e = o.evaluated_get(dg); me = e.to_mesh(); pts += [e.matrix_world @ v.co for v in me.vertices]; e.to_mesh_clear()
+    lo, hi = (Vector([f(q[i] for q in pts) for i in range(3)]) for f in (min, max))
+    root = bpy.data.objects.new("Prop", None); scene.collection.objects.link(root)
+    for o in new:
+        if o.parent is None: o.matrix_world = Matrix.Translation(-Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))) @ o.matrix_world; o.parent = root
+    return root, new, hi - lo
+def recolour(objs, hue=.5, sat=1.0, val=1.0, only="shell"):
+    for o in objs:
+        if o.type != "MESH" or only not in o.name.lower(): continue
+        for slot in o.material_slots:
+            m = slot.material = slot.material.copy(); nt = m.node_tree; b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"); k = b.inputs["Base Color"]
+            h = nt.nodes.new("ShaderNodeHueSaturation"); h.inputs["Hue"].default_value, h.inputs["Saturation"].default_value, h.inputs["Value"].default_value = hue, sat, val
+            if k.links: nt.links.new(k.links[0].from_socket, h.inputs["Color"])
+            else: h.inputs["Color"].default_value = k.default_value
+            nt.links.new(h.outputs[0], k)
+def rest(path, at, turn, flat=True, z=.362, **colour):
+    root, objs, size = load(path)
+    if colour: recolour(objs, **colour)
+    if flat: root.rotation_euler = (math.pi / 2, 0, turn); root.location = (at[0] - math.sin(turn) * size.z / 2, at[1] + math.cos(turn) * size.z / 2, z + size.y / 2)
+    else: root.rotation_euler = (0, 0, turn); root.location = (*at, z)
+SPIN, CARRY, DUFFEL = "case/spinner-suitcase.glb", "case2/hard-shell-suitcase-02.gltf", "duffel/canvas-duffel/canvas-duffel.glb"
+rest(SPIN, (4.27, 7.3), .14); rest(DUFFEL, (4.22, 9.0), 1.25, False)
+rest(SPIN, (2.3, 10.63), 1.75, hue=.97, sat=.75, val=1.5); rest(CARRY, (-1.5, 10.66), 1.42); rest(DUFFEL, (-3.42, 8.2), 1.75, False)
+rest(SPIN, (-3.42, 6.1), -.2, sat=.12, val=.35); rest(CARRY, (-1.75, 6.75), .5, False, 0)
 # Generic signage.
 def text(body, at, rot, size, mat, width):
     c = bpy.data.curves.new("Sign", "FONT"); c.body = body; c.size = size; c.align_x = "CENTER"; c.align_y = "CENTER"; c.materials.append(mat)
@@ -170,11 +212,21 @@ for key in a.views.split(","):
     cam.location = pos; cd.lens = lens; cd.sensor_width = 36; cd.clip_start = .05
     cam.rotation_euler = (math.radians(85.96), 0, math.radians(.54)) if at is None else (Vector(at) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
     # Focus on the billboard; only the closer angles are shallow enough to notice, so artwork is always sharp.
-    cd.dof.use_dof = True; cd.dof.aperture_fstop = {"belt": .8, "corner": 1.0}.get(key, 2.8); cd.dof.aperture_blades = 9
+    cd.dof.use_dof = True; cd.dof.aperture_fstop = {"belt": 4.0, "corner": 4.0}.get(key, 11); cd.dof.aperture_blades = 9
     cd.dof.focus_distance = (Vector((.43, Y, 2.085)) - Vector(pos)).length
     scene.camera = cam; bpy.context.view_layer.update()
     project = lambda pts: [[round(q.x, 5), round(1 - q.y, 5), round(q.z, 4)] for q in (world_to_camera_view(scene, cam, Vector(v)) for v in pts)]
     meta[key] = {"name": name, "board": project(board), "small": project(small)}
     json.dump(meta, open(os.path.join(a.dir, "views-%s.json" % a.views.replace(",", "-")), "w"), indent=1)
-    files.file_name = key; R.filepath = os.path.join(os.path.abspath(a.dir), key + "-beauty.png"); bpy.ops.render.render(write_still=False)
-    print("PASSES", key, flush=True)
+    # Large sizes are rendered as overlapping tiles (joined by pack_passes.py). Finished tiles are kept, so a stopped run can resume.
+    nx, ny = map(int, a.tiles.split("x")); W, H = R.resolution_x, R.resolution_y; EDGE = 32 if nx * ny > 1 else 0
+    for n in range(nx * ny):
+        if a.only and str(n) not in a.only.split(","): continue
+        c, r = n % nx, n // nx; stem = key if nx * ny == 1 else "%s.t%d" % (key, n)
+        if nx * ny > 1 and os.path.exists(os.path.join(a.dir, stem + ".done")): continue
+        x0, x1 = max(0, c * W // nx - EDGE), min(W, (c + 1) * W // nx + EDGE); y0, y1 = max(0, r * H // ny - EDGE), min(H, (r + 1) * H // ny + EDGE)
+        R.use_border = R.use_crop_to_border = nx * ny > 1
+        R.border_min_x, R.border_max_x, R.border_min_y, R.border_max_y = x0 / W, x1 / W, 1 - y1 / H, 1 - y0 / H
+        files.file_name = stem; R.filepath = os.path.join(os.path.abspath(a.dir), stem + "-beauty.png"); bpy.ops.render.render(write_still=False)
+        if nx * ny > 1: json.dump({"box": [x0, y0, x1, y1], "size": [W, H]}, open(os.path.join(a.dir, stem + ".done"), "w"))
+        print("PASSES", stem, flush=True)

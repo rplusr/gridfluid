@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Baggage hall billboard mockup</title>
-<meta name="claude:search" content="An interactive billboard mockup for an unbranded airport baggage hall. Drop in artwork and see it on a wide wall screen from four camera angles, with its colour glow and floor reflections. Adjust room light, daylight, warmth, shadow strength and shadow direction, then save PNGs. Built from path-traced Blender light layers, like an online PSD mockup.">
+<meta name="claude:search" content="An interactive billboard mockup for an unbranded airport baggage hall. Drop in an image or video and see it on a wide wall screen from four camera angles, with its colour glow and floor reflections. Adjust room light, daylight, warmth, shadow strength and shadow direction, then save stills or MP4 video at up to 6K. Built from path-traced Blender light layers, like an online PSD mockup.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
@@ -36,7 +36,7 @@ h2{font-size:16px;font-weight:600;margin:0 0 10px}
 .note{margin:0;color:var(--soft);font-size:14px}
 label.row{display:grid;grid-template-columns:1fr auto;font-size:15px;padding-top:8px}output{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
 label.row input{grid-column:1/-1;width:100%;height:28px;margin:0;accent-color:var(--ink)}
-#save{display:grid;gap:8px}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#save{display:grid;gap:8px}#save h2,#save .seg{margin-bottom:2px}#job{display:grid;gap:8px}#play{margin-bottom:10px}[inert]{opacity:.45}.busy #left{opacity:1}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 body.drop::after{content:"Drop your artwork";position:fixed;inset:12px;display:grid;place-items:center;background:var(--lime);color:#141414;font-size:32px;border-radius:8px;opacity:.94;pointer-events:none}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;padding-top:4px}#left{padding:0 0 12px}#frame{border-radius:0;position:sticky;top:0;max-height:none}#views{gap:8px;padding:0 20px}#left{display:contents}#frame{order:-2;z-index:1;width:100%}#views{order:-1;width:100%}#views button{font-size:13px}}
 </style>
@@ -48,9 +48,10 @@ body.drop::after{content:"Drop your artwork";position:fixed;inset:12px;display:g
 <aside>
 <section><h2>Artwork</h2>
 <div class="seg" id="target"><button data-v="board" aria-pressed="true">Billboard</button><button data-v="small" aria-pressed="false">Side screen</button></div>
-<label id="pick">Add your artwork<input id="file" type="file" accept="image/*"></label>
+<label id="pick">Add an image or video<input id="file" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mov"></label>
 <div id="samples"></div>
 <div class="seg" id="fit"><button data-v="cover" aria-pressed="true">Fill</button><button data-v="contain" aria-pressed="false">Show all</button></div>
+<button class="quiet" id="play" hidden>Pause video</button>
 <p class="note" id="note" role="status"></p></section>
 <section><h2>Light</h2>
 <div class="seg" id="moods"><button data-v="day">Day</button><button data-v="evening">Evening</button><button data-v="night">Night</button></div>
@@ -62,7 +63,9 @@ body.drop::after{content:"Drop your artwork";position:fixed;inset:12px;display:g
 <section><h2>Shadows</h2>
 <label class="row">Strength<output></output><input id="shade" type="range" min="0" max="100" value="40"></label>
 <label class="row">Light comes from<output></output><input id="angle" type="range" min="-100" max="100" value="-70"></label></section>
-<section id="save"><button class="go" id="one">Save this angle</button><button class="quiet" id="all">Save all four</button><button class="quiet" id="reset">Reset light and shadows</button><p class="note" id="saved" role="status"></p></section>
+<section id="save"><h2>Save</h2>
+<div class="seg" id="size"><button data-v="hd">HD</button><button data-v="uhd">4K</button><button data-v="six">6K</button></div>
+<button class="go" id="film" hidden>Save video</button><button class="go" id="one">Save this angle</button><button class="quiet" id="all">Save all four</button><button class="quiet" id="reset">Reset light and shadows</button><div id="job"><p class="note" id="saved" role="status"></p><button class="quiet" id="cancel" hidden>Cancel</button></div></section>
 </aside>
 </main>
 <script type="module" src="./studio.js"></script>
