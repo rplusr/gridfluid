@@ -1,0 +1,17 @@
+{
+  "about": "Assets the mockup agent may use. Every source here is CC0, checked on 2026-12-22: free for products you sell, no credit needed. Add an asset only after checking its licence on its own site.",
+  "polyhaven": {
+    "licence": "CC0, https://polyhaven.com/license",
+    "models": ["modular_street_seating", "metal_trash_can", "security_camera_01", "industrial_storage_cart", "potted_plant_01", "potted_plant_04", "cardboard_box_01", "mounted_fluorescent_lights", "modern_ceiling_lamp_01", "street_lamp_01", "utility_box_01", "wheelchair_01"],
+    "textures": ["concrete_floor_worn_001", "brushed_concrete", "asphalt_02", "large_floor_tiles_02", "dirty_carpet", "grey_plaster_02", "brick_wall_001", "factory_brick"],
+    "hdris": ["rostock_laage_airport", "subway_entrance", "modern_evening_street", "mall_parking_lot", "studio_small_09", "photo_studio_01"]
+  },
+  "ambientcg": {
+    "licence": "CC0, https://docs.ambientcg.com/license/",
+    "surfaces": ["Scratches001", "Scratches003", "Scratches005", "Fingerprints004", "Smear002", "SurfaceImperfections015", "Leaking012A", "Leaking016A", "TireTracks001", "AsphaltDamageSet001", "Sticker001"]
+  },
+  "makehuman": {
+    "licence": "CC0 for these packs, https://static.makehumancommunity.org/about/license.html. Other packs on the site need credit, so don't add them without checking.",
+    "people": ["makehuman_system_assets", "skins01", "skins02", "hair01", "shirts01", "pants01", "suits01", "shoes01", "poses01"]
+  }
+}
