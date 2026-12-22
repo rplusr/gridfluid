@@ -1,16 +1,18 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { buildHall, ROOM, VIEWS } from './scene.js';
+import { buildHall, GLOW_X, ROOM, VIEWS } from './scene.js';
+import { createStudio } from './studio.js';
 
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)');
 const LENS = 1387 / 2000; // focal length over image width, 24 mm equivalent
 
 const floorShader = {
   name: 'PolishedTiles',
-  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
+  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null },
+    uRoom: { value: new THREE.Color(1, 1, 1) }, uGlow: { value: [0, 1, 2, 3].map(() => new THREE.Color(0, 0, 0)) }, uX: { value: GLOW_X } },
   vertexShader: `uniform mat4 textureMatrix; varying vec4 vUv4; varying vec3 vW;
     void main(){ vUv4 = textureMatrix*vec4(position,1.); vW=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `uniform sampler2D tDiffuse; varying vec4 vUv4; varying vec3 vW;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 uRoom, uGlow[4]; uniform float uX[4]; varying vec4 vUv4; varying vec3 vW;
     float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
     float line(float v,float w){ float f=fwidth(v); float d=abs(fract(v-.5)-.5); return (1.-smoothstep(w,w+f*1.2,d))*min(1.,w*2.5/f+.12); }
     void main(){
@@ -30,7 +32,9 @@ const floorShader = {
         r+=min(texture2D(tDiffuse,uv+wob+vec2((float(k)+j)*.0035,(float(i)+j)*.0085)).rgb,vec3(1.5))*w; n+=w; }
       r/=n;
       float pool=.74+.3*exp(-pow((-vW.z-7.)/5.,2.));
-      vec3 c=base*pool*(1.-.58*g)+r*fres*(1.-.6*g);
+      vec3 lit=pool*uRoom;
+      for(int i=0;i<4;i++){ vec3 d=vec3(uX[i],2.,-12.2)-vW; float q=dot(d,d); lit+=uGlow[i]*max(0.,-d.z)*d.y*2.2/(q*q)*9.; } // light thrown by the artwork
+      vec3 c=base*lit*(1.-.58*g)+r*fres*(1.-.6*g);
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -41,15 +45,17 @@ const load = src => new Promise((ok, no) => new THREE.TextureLoader().load(src, 
 
 async function main() {
   const renderer = new THREE.WebGLRenderer({ canvas: $('stage'), antialias: true, powerPreference: 'high-performance' });
-  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const [billboard, screen] = await Promise.all([load('./tex/billboard.jpg'), load('./tex/screen.jpg'), document.fonts?.load('500 74px Barlow').catch(() => {})]);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x111114);
   const hall = buildHall({ billboard, screen }); scene.add(hall.root);
 
   // Steel, gold and baubles reflect the hall itself.
   const cube = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }), probe = new THREE.CubeCamera(.1, 60, cube);
-  probe.position.set(.4, 1.1, -6.5); scene.add(probe); probe.update(renderer, scene);
-  scene.environment = new THREE.PMREMGenerator(renderer).fromCubemap(cube.texture).texture; scene.environmentIntensity = 1.15;
+  probe.position.set(.4, 1.1, -6.5); scene.add(probe); const pmrem = new THREE.PMREMGenerator(renderer);
+  let env = null;
+  const reflect = () => { probe.update(renderer, scene); const next = pmrem.fromCubemap(cube.texture); scene.environment = next.texture; env?.dispose(); env = next; };
+  reflect(); scene.environmentIntensity = 1.15;
 
   const mirror = new Reflector(hall.floor.geometry, { shader: floorShader, textureWidth: 1024, textureHeight: 1024, multisample: 0, clipBias: .001 });
   mirror.position.copy(hall.floor.position); mirror.rotation.copy(hall.floor.rotation);
@@ -75,12 +81,12 @@ async function main() {
   const apply = (c = cam, s = S) => { c.position.copy(s.pos); c.rotation.set(s.pitch, s.yaw, 0, 'YXZ'); c.fov = s.fov; c.updateProjectionMatrix(); };
 
   // Live thumbnails, shot from each camera.
-  const TW = 320, THh = 200; renderer.setPixelRatio(1); renderer.setSize(TW, THh, false); probeCam.aspect = TW / THh; probeCam.near = .05; probeCam.far = 80;
+  const TW = 320, THh = 200; probeCam.aspect = TW / THh; probeCam.near = .05; probeCam.far = 80;
   $('views').innerHTML = VIEWS.map((v, i) => `<button id="v-${v.id}" data-i="${i}" aria-pressed="false"><img alt="" width="320" height="200"><span>${v.name}</span></button>`).join('');
-  poses.forEach((p, i) => {
+  const shoot = () => { renderer.setPixelRatio(1); renderer.setSize(TW, THh, false); poses.forEach((p, i) => {
     apply(probeCam, { ...p, fov: fovFor(p.v, TW / THh) }); renderer.render(scene, probeCam);
     $('views').children[i].firstChild.src = renderer.domElement.toDataURL('image/jpeg', .82);
-  });
+  }); };
 
   function mark() {
     [...$('views').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === current && !moved)));
@@ -117,7 +123,7 @@ async function main() {
   el.addEventListener('wheel', e => { e.preventDefault(); walk(clamp(-e.deltaY * .004, -.5, .5), 0); }, { passive: false });
   const keys = new Set();
   addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches?.('input')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches?.('input:not(#wipe),select')) return;
     const n = +e.key; if (n >= 1 && n <= VIEWS.length) return go(n - 1);
     const k = e.key.toLowerCase(); if (/^(w|a|s|d|q|e|arrow.*)$/.test(k)) { keys.add(k); if (k.startsWith('arrow')) e.preventDefault(); }
   });
@@ -134,7 +140,14 @@ async function main() {
     const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); cam.aspect = w / h;
     S.fov = fovFor(poses[current].v, cam.aspect); if (tween) tween.to.fov = S.fov; dirty = true;
   }
-  addEventListener('resize', size); size();
+  addEventListener('resize', size);
+  let later = 0;
+  await createStudio({ hall, floor: mirror.material.uniforms, billboard, screen,
+    changed: () => {
+      renderer.shadowMap.needsUpdate = true; dirty = true; clearTimeout(later);
+      if (document.body.classList.contains('ready')) later = setTimeout(() => { reflect(); shoot(); size(); }, 350); // steel reflections and thumbnails catch up
+    } });
+  reflect(); shoot(); size();
   const fromHash = () => Math.max(0, VIEWS.findIndex(v => '#' + v.id === location.hash));
   addEventListener('hashchange', () => go(fromHash())); go(fromHash(), true);
 

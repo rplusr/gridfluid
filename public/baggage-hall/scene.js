@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 export const ROOM = { left: -16.5, right: 17.5, far: 12.4, back: -9, ceiling: 4.3 };
 const L = -2.8, R = 3.6, FAR = 10, NEAR = -1.5, INNER = 0.6; // front face of the main carousel
 const PITCH = 10.7;                                          // spacing to the neighbouring carousels
+export const GLOW_X = [-2.95, -.7, 1.56, 3.8]; // one light per quarter of the billboard
 const LEDGE = 0.575, OUTER = 1.36;
 
 export const VIEWS = [
@@ -218,13 +219,23 @@ export function buildHall({ billboard, screen, forExport = false }) {
   add(new THREE.ExtrudeGeometry(star, { depth: .02, bevelSize: .015, bevelThickness: .035, bevelSegments: 1 }), M.gold, 0, 2.76, -.01, tree);
 
   // ---- Lights (Unreal builds its own rig, so these are for the viewer).
+  const lights = { glows: [], spots: [] };
   if (!forExport) {
-    root.add(new THREE.HemisphereLight(0xeef1fa, 0xc3c4cc, 1.75));
-    for (const [x, z] of [[-3.83, 8.9], [.73, 8.4], [5.23, 8.9], [-3.83, 3], [5.23, 3]]) { const s = new THREE.SpotLight(0xfff4e6, 24, 9, .95, .9, 1.7); s.position.set(x, 4.25, -z); s.target.position.set(x, 0, -z); root.add(s, s.target); }
-    const spill = new THREE.PointLight(0xffa040, 2.5, 5, 1.8); spill.position.set(.4, 2, -11.2); root.add(spill);
+    lights.hemi = new THREE.HemisphereLight(0xeef1fa, 0xc3c4cc, 1.75); root.add(lights.hemi);
+    for (const [x, z] of [[-3.83, 8.9], [.73, 8.4], [5.23, 8.9], [-3.83, 3], [5.23, 3]]) { const s = new THREE.SpotLight(0xfff4e6, 24, 9, .95, .9, 1.7); s.position.set(x, 4.25, -z); s.target.position.set(x, 0, -z); root.add(s, s.target); lights.spots.push(s); }
+    for (const x of GLOW_X) { const g = new THREE.PointLight(0xffa040, 1, 6, 1.6); g.position.set(x, 2, -11.5); root.add(g); lights.glows.push(g); } // coloured by the artwork
+    // The one light that casts shadows. Its position, strength and softness are set from the panel.
+    const key = lights.key = new THREE.SpotLight(0xffffff, 1, 0, .8, .7, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.near = 1; key.shadow.camera.far = 30; key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.target.position.set(-.6, .6, -10); root.add(key, key.target);
+    const open = /^(Wall|Ceiling|CoveLight|SlotDark|LampTrim|Downlight|Floor|FairyLights)$/;
+    root.traverse(o => { if (o.isMesh && !open.test(o.material.name)) o.castShadow = o.receiveShadow = true; });
+    // The floor and wall have their own shading, so shadows land on clear sheets just in front of them.
+    const sheet = lights.sheet = new THREE.ShadowMaterial({ opacity: .4, depthWrite: false });
+    const onFloor = add(new THREE.PlaneGeometry(W, D), sheet, CX, .003, CZ), onWall = add(new THREE.PlaneGeometry(W, ROOM.ceiling), sheet, CX, ROOM.ceiling / 2, -ROOM.far + .004);
+    onFloor.rotation.x = -Math.PI / 2; onFloor.receiveShadow = onWall.receiveShadow = true;
     const warm = new THREE.PointLight(0xffd9a0, 5, 4, 1.6); warm.position.set(-4, 2.4, -10); root.add(warm);
   }
-  return { root, floor, setBelt, total };
+  return { root, floor, setBelt, total, lights };
 }
 
 /** One mesh per material with every transform baked in: clean, predictable assets for Unreal. */
