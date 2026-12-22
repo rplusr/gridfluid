@@ -22,12 +22,25 @@ void main(){ // alpha = fine surface detail that the smaller artwork layers lack
 const FS = `#version 300 es
 precision highp float; precision highp sampler2DArray;
 in vec2 at; out vec4 o;
-uniform sampler2D B,tB,tS; uniform sampler2DArray A; uniform vec3 gA[17]; uniform vec4 part; uniform float grain; uniform mat3 hB,hS; uniform float glow,seed; uniform vec3 mean; uniform vec2 res; uniform bool hasS;
+uniform sampler2D B,tB,tS; uniform sampler2DArray A; uniform vec3 gA[17]; uniform vec4 part; uniform bool graded; uniform mat3 hB,hS; uniform float glow; uniform vec2 res; uniform bool hasS;
 vec2 uv;
 vec3 dec(vec3 c){ return pow(c,vec3(2.2)); }
 vec2 warp(mat3 h){ vec3 q=h*vec3(uv,1.); return q.z>0.?q.xy/q.z:vec2(-9.); }
 float inside(vec2 a){ vec2 f=max(fwidth(a),1e-5), e=smoothstep(-f*.5,f*.5,a)*smoothstep(-f*.5,f*.5,1.-a); return e.x*e.y; }
 vec3 neutral(vec3 c){ float x=min(c.r,min(c.g,c.b)),k=x<.08?x-6.25*x*x:.04; c-=k; float p=max(c.r,max(c.g,c.b)); if(p<.76)return c; float d=.24,n=1.-d*d/(p+d-.76); c*=n/p; float g=1.-1./(.15*(p-n)+1.); return mix(c,vec3(n),g); }
+// The Paste grade: bright clean daylight, no grain, glow or haze. blender/grade.py is the same maths for stills: change both together.
+const float EXPOSURE=1.42; // half a stop, before the highlight roll-off
+vec3 grade(vec3 c){
+  const vec3 Y=vec3(.2126,.7152,.0722);
+  c=clamp(c,0.,1.); vec3 t=pow(c,vec3(.84)); c=mix(t,t*t*(3.-2.*t),.24);                           // brighter midtones, lifted shadows, black and white stay put
+  float l=dot(c,Y), hi=max(c.r,max(c.g,c.b)), sat=hi>0.?(hi-min(c.r,min(c.g,c.b)))/hi:0.;
+  c=mix(vec3(l),c,1.05+.24*(1.-sat)*smoothstep(.04,.2,sat));                                      // small saturation lift, more for muted colours, none for greys
+  float r=max(0.,c.r-max(c.g,c.b)); r*=1.-.85*clamp((c.g-c.b)/max(c.r-c.b,1e-4),0.,1.);              // full on reds and pinks, little on wood and brass
+  float b=max(0.,c.b-max(c.r,c.g));
+  c+=r*vec3(.03,.10,-.07)+b*vec3(-.06,.20,.02);                                                    // reds to vermilion, skin to peach-gold, blues to cyan
+  l=dot(c,Y); c*=mix(vec3(1.),vec3(1.004,.996,.968),smoothstep(.55,.95,l));                         // ivory whites
+  return clamp(c,0.,1.);
+}
 void main(){
   uv=part.xy+at*part.zw; vec4 b=texture(B,vec2(at.x,1.-at.y)); vec3 c=vec3(0.);
   for(int i=0;i<17;i++) c+=dec(texture(A,vec3(uv,i)).rgb)*gA[i];
@@ -35,10 +48,11 @@ void main(){
   vec2 a=warp(hB), s=warp(hS); float ma=inside(a), ms=hasS?inside(s):0.;
   vec3 ab=dec(textureGrad(tB,a,dFdx(a),dFdy(a)).rgb), as=dec(textureGrad(tS,s,dFdx(s),dFdy(s)).rgb);
   c=mix(c,ab*1.08*glow+c*.25,ma); c=mix(c,as*.95*glow+c*.25,ms);
-  vec2 q=max(abs(a-.5)-.5,0.)*vec2(4.2,1.); c+=mean*glow*.045*exp(-length(q)*3.2)*(1.-ma);       // lens glow around the screen
-  vec2 v=uv-.5; c*=1.-dot(v,v)*.34;                                                               // lens falloff
+  if(graded) c*=mix(EXPOSURE,1.,max(ma,ms));
+  vec2 v=uv-.5; c*=1.-dot(v,v)*.16;                                                               // very slight edge falloff
   c=pow(neutral(c),vec3(1./2.2));
-  float n=fract(sin(dot(floor(uv*res),vec2(12.9898,78.233))+seed)*43758.5453)-.5; c+=n*grain*(1.-c.g*.6); // sensor grain
+  if(graded) c=mix(grade(c),c,max(ma,ms));                                                        // artwork keeps its own colours
+  float n=fract(sin(dot(floor(uv*res),vec2(12.9898,78.233)))*43758.5453)-.5; c+=n/255.;             // under one 8-bit step: stops banding, not visible as grain
   o=vec4(c,1.);
 }`;
 
@@ -94,7 +108,7 @@ async function main() {
   });
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   const art = {}; for (const k in ART) art[k] = { c: canvas(...ART[k]), few: canvas(160, 40), t: gl.createTexture(), src: null, pick: '', fit: 'cover', clip: null };
-  let tiles = [], sideMean = [0, 0, 0], mean = [0, 0, 0], target = 'board', current = 0, live = null, queued = 0, size = 'uhd', busy = false;
+  let tiles = [], sideMean = [0, 0, 0], target = 'board', current = 0, live = null, queued = 0, size = 'uhd', busy = false, graded = true;
   const wide = x => x.videoWidth || x.width, high = x => x.videoHeight || x.height;
 
   // Put a picture or video frame on a screen, and measure the light it gives off.
@@ -112,7 +126,7 @@ async function main() {
     const f = few.getContext('2d', { willReadFrequently: true }), fw = few.width, fh = few.height; f.imageSmoothingQuality = 'high'; f.drawImage(c, 0, 0, fw, fh);
     const average = (x, y, ww, hh) => { const d = f.getImageData(x, y, ww, hh).data, t = [0, 0, 0]; for (let p = 0; p < d.length; p += 4) for (let j = 0; j < 3; j++) t[j] += (d[p + j] / 255) ** 2.2; return t.map(v => v / (ww * hh)); };
     if (k === 'small') sideMean = average(0, 0, fw, fh);
-    else { tiles = []; for (let r = 0; r < ROWS; r++) for (let i = 0; i < COLS; i++) tiles.push(average(i * fw / COLS, r * fh / ROWS, fw / COLS, fh / ROWS)); mean = [0, 1, 2].map(j => tiles.reduce((s, t) => s + t[j], 0) / tiles.length); }
+    else { tiles = []; for (let r = 0; r < ROWS; r++) for (let i = 0; i < COLS; i++) tiles.push(average(i * fw / COLS, r * fh / ROWS, fw / COLS, fh / ROWS)); }
   }
 
   const val = id => +$(id).value;
@@ -133,11 +147,11 @@ async function main() {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); return t;
   }
   function resize(w, h) { if (stage.width !== w || stage.height !== h) { stage.width = w; stage.height = h; } if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h) throw new Error('size'); }
-  function compose(v, A, base, part, w, h, seed = 1.7, grain = .018) {
+  function compose(v, A, base, part, w, h) {
     const { u } = final, glow = val('glow') / 100; gl.useProgram(final.g);
-    gl.uniform3fv(u('gA'), [...tiles, sideMean].flatMap((c, i) => c.map(x => x * glow * v.artScale[i]))); gl.uniform4fv(u('part'), part); gl.uniform1f(u('grain'), grain);
+    gl.uniform3fv(u('gA'), [...tiles, sideMean].flatMap((c, i) => c.map(x => x * glow * v.artScale[i]))); gl.uniform4fv(u('part'), part); gl.uniform1i(u('graded'), +graded);
     gl.uniformMatrix3fv(u('hB'), false, v.hB); gl.uniformMatrix3fv(u('hS'), false, v.hS); gl.uniform1i(u('hasS'), +v.hasS);
-    gl.uniform1f(u('glow'), glow); gl.uniform1f(u('seed'), seed); gl.uniform3fv(u('mean'), mean); gl.uniform2f(u('res'), w, h);
+    gl.uniform1f(u('glow'), glow); gl.uniform2f(u('res'), w, h);
     bind(0, gl.TEXTURE_2D, base.t); bind(1, gl.TEXTURE_2D_ARRAY, A); bind(2, gl.TEXTURE_2D, art.board.t); bind(3, gl.TEXTURE_2D, art.small.t);
     gl.viewport(Math.round(part[0] * w), Math.round((1 - part[1] - part[3]) * h), Math.round(part[2] * w), Math.round(part[3] * h)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
@@ -174,6 +188,7 @@ async function main() {
     for (const b of $('fit').children) b.setAttribute('aria-pressed', String(b.dataset.v === A.fit));
     for (const b of $('samples').children) b.setAttribute('aria-pressed', String(b.dataset.v === A.pick));
     $('fit').hidden = A.pick !== 'own'; $('play').hidden = !A.clip; $('play').textContent = A.clip?.paused ? 'Play video' : 'Pause video';
+    for (const b of $('grade').children) b.setAttribute('aria-pressed', String((b.dataset.v === 'on') === graded));
     for (const b of $('size').children) b.setAttribute('aria-pressed', String(b.dataset.v === size));
     const film = Object.values(art).some(a => a.clip); $('film').hidden = !film || !canFilm || blocked; $('one').className = $('film').hidden ? 'go' : 'quiet';
     $('note').textContent = target === 'board' ? 'Image or video. Best at 4.2:1, such as 6144 × 1458 for 6K. Files stay in your browser.' : 'Image or video. Best at 2:1, such as 2048 × 1024. Files stay in your browser.';
@@ -201,6 +216,7 @@ async function main() {
   $('target').onclick = e => { if (e.target.dataset.v) { target = e.target.dataset.v; mark(); } };
   $('fit').onclick = e => { if (e.target.dataset.v) { art[target].fit = e.target.dataset.v; paint(target); mark(); update(); } };
   $('size').onclick = e => { if (e.target.dataset.v) { size = e.target.dataset.v; mark(); } };
+  $('grade').onclick = e => { if (e.target.dataset.v) { graded = e.target.dataset.v === 'on'; relit = true; mark(); update(); } };
   $('play').onclick = () => { const c = art[target].clip; if (c) c.paused ? c.play().catch(() => {}) : c.pause(); };
   $('samples').onclick = e => { if (e.target.dataset.v) use(sample(e.target.dataset.v, ...ART[target]), e.target.dataset.v); };
   $('moods').onclick = e => { if (e.target.dataset.v) set(MOODS[e.target.dataset.v]); };
@@ -244,19 +260,18 @@ async function main() {
   async function film() {
     const v = views[current], [w, h, label] = SIZES[size], open = [], base = []; let out;
     try {
-      say('Reading your video'); let fps = 0, length = 0, sound = null;
+      say('Reading your video'); let fps = 0, length = 0;
       for (const k in art) if (art[k].clip) {
         const input = new MB.Input({ source: new MB.BlobSource(art[k].file), formats: MB.ALL_FORMATS }), track = await input.getPrimaryVideoTrack(); if (!track || !await track.canDecode()) throw new Error('decode');
         const start = await track.getFirstTimestamp(), d = await track.computeDuration() - start, rate = (await track.computePacketStats(120)).averagePacketRate;
         open.push({ k, input, start, d, sink: new MB.CanvasSink(track, { poolSize: 2 }) }); fps = Math.max(fps, rate); length = Math.max(length, d);
-        if (k === 'board' || !sound) { const a = await input.getPrimaryAudioTrack(); if (a) sound = { a, d, start }; }
       }
       fps = Math.min(60, Math.max(1, [24, 25, 30, 50, 60].find(x => Math.abs(x - fps) < .4) ? Math.round(fps) === 24 && fps < 23.99 ? 24000 / 1001 : Math.round(fps) === 30 && fps < 29.98 ? 30000 / 1001 : Math.round(fps) : fps));
       length = Math.min(length, MAX_SECONDS); const frames = Math.max(1, Math.round(length * fps)), bitrate = Math.min(120e6, Math.max(8e6, w * h * fps * .08)) | 0;
       const codecs = []; for (const c of ['avc', 'hevc', 'av1', 'vp9']) if (await MB.canEncodeVideo(c, { width: w, height: h, bitrate })) codecs.push(c);
       if (!codecs.length) throw new Error('encode');
       resize(w, h); await parts(v, w, h, async (b, part, A, n = 0) => { say(`Preparing ${label}: part ${n + 1} of ${NX * NY}`); base.push([b, part]); });
-      const A = live.A, frame = async (n, seq) => { for (const [i, o] of open.entries()) { const f = seq ? (await seq[i].next()).value : null; if (f) paint(o.k, f.canvas, true); } for (const [b, part] of base) compose(v, A, b, part, w, h, 1 + n % 48 * .37, .008); if (lost) throw new Error('size'); };
+      const A = live.A, frame = async (n, seq) => { for (const [i, o] of open.entries()) { const f = seq ? (await seq[i].next()).value : null; if (f) paint(o.k, f.canvas, true); } for (const [b, part] of base) compose(v, A, b, part, w, h); if (lost) throw new Error('size'); };
       for (const k in art) if (!art[k].clip) paint(k, art[k].src, true);
       const reader = o => (async function* () { // loop the shorter clip until the longer one ends
         for (let n = 0; n < frames;) { const run = Math.min(frames - n, Math.max(1, Math.round(o.d * fps))); yield* o.sink.canvasesAtTimestamps(Array.from({ length: run }, (_, i) => o.start + Math.min(i / fps, o.d - 1e-3) + 1e-4)); n += run; }
@@ -267,9 +282,7 @@ async function main() {
         try {
           out = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() });
           const pic = new MB.CanvasSource(stage, { codec, bitrate, keyFrameInterval: 2 }); out.addVideoTrack(pic, { frameRate: fps });
-          const kind = sound && await sound.a.getCodec(), keep = kind && out.format.getSupportedAudioCodecs().includes(kind), wave = keep ? new MB.EncodedAudioPacketSource(kind) : null; if (wave) out.addAudioTrack(wave);
           await out.start();
-          if (wave) { const config = await sound.a.getDecoderConfig(); for await (const q of new MB.EncodedPacketSink(sound.a).packets()) { const t = Math.max(0, q.timestamp - sound.start); if (t >= length) break; await wave.add(q.clone({ timestamp: t }), { decoderConfig: config }); } wave.close(); }
           const began = performance.now();
           for (let n = 0; n < frames; n++) {
             check(); await frame(n, seq); await pic.add(n / fps, 1 / fps);
@@ -280,7 +293,7 @@ async function main() {
       }
       if (!used) throw error || new Error('encode');
       await deliver(`baggage-hall-${v.id}-${label.toLowerCase()}.mp4`, new Blob([out.target.buffer], { type: 'video/mp4' }));
-      return `Saved ${label} video${sound ? ' with sound' : ''}.` + ({ av1: ' It uses AV1, which some older players cannot open.', vp9: ' It uses VP9: open it in Chrome or VLC, because QuickTime cannot.' }[used] || '');
+      return `Saved ${label} video.` + ({ av1: ' It uses AV1, which some older players cannot open.', vp9: ' It uses VP9: open it in Chrome or VLC, because QuickTime cannot.' }[used] || '');
     } finally { for (const [b] of base) gl.deleteTexture(b.t); for (const o of open) o.input.dispose?.(); }
   }
   const PROBLEMS = { cancelled: 'Cancelled. Nothing was saved.', size: 'This device cannot draw a picture that large. Choose a smaller size.', decode: 'This browser can play that video but not read its frames. Try an MP4 (H.264) or WebM.', encode: 'This browser cannot make a video that large. Choose a smaller size, or use Chrome on a computer.' };
