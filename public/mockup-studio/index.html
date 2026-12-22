@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Baggage hall billboard mockup</title>
+<meta name="claude:search" content="An interactive billboard mockup for an unbranded airport baggage hall. Drop in artwork and see it on a wide wall screen from four camera angles, with its colour glow and floor reflections. Adjust room light, daylight, warmth, shadow strength and shadow direction, then save PNGs. Built from path-traced Blender light layers, like an online PSD mockup.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fafafa,#121212);--ink:light-dark(#141414,#f3f3f3);--soft:light-dark(#5c5c5c,#a9a9a9);--line:light-dark(#e2e2e2,#2d2d2d);--fill:light-dark(#efefef,#222);--lime:#d4ff4f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Inter,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:16px 20px}
+h1{font-size:24px;font-weight:400;letter-spacing:-.01em;line-height:1.2;margin:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;border-top:1px solid var(--line)}
+#left{padding:20px}
+#frame{position:relative;aspect-ratio:4/3;max-height:calc(100dvh - 240px);margin:auto;background:#1b1b1b;border-radius:3px;overflow:hidden}
+#stage{display:block;width:100%;height:100%}
+#busy{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;color:#fff;text-align:center}
+#views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px auto 0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#views button{padding:0;text-align:left;font-size:14px}
+#views canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:3px;background:#1b1b1b;margin-bottom:6px;outline:2px solid transparent;outline-offset:2px}
+#views button[aria-pressed=true] canvas{outline-color:var(--ink)}#views button[aria-pressed=true]{font-weight:600}
+aside{border-left:1px solid var(--line);padding:20px;display:grid;gap:24px;align-content:start}
+h2{font-size:16px;font-weight:600;margin:0 0 10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;background:var(--fill);border-radius:8px;padding:2px;margin-bottom:10px}
+.seg button{min-height:44px;border-radius:6px;font-size:15px}.seg button[aria-pressed=true]{background:var(--bg);font-weight:600;box-shadow:0 1px 2px #0003}
+.go,#pick{display:grid;place-items:center;width:100%;min-height:48px;border-radius:24px;background:var(--lime);color:#141414;font-weight:600;cursor:pointer}
+.go:hover,#pick:hover{filter:brightness(.95)}#pick:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.quiet{width:100%;min-height:44px;border-radius:22px;border:1px solid var(--line)}.quiet:hover{background:var(--fill)}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#samples{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}#samples button{height:44px;border-radius:4px;background-size:cover;background-position:center;outline:2px solid transparent;outline-offset:2px}#samples button[aria-pressed=true]{outline-color:var(--ink)}
+.note{margin:0;color:var(--soft);font-size:14px}
+label.row{display:grid;grid-template-columns:1fr auto;font-size:15px;padding-top:8px}output{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+label.row input{grid-column:1/-1;width:100%;height:28px;margin:0;accent-color:var(--ink)}
+#save{display:grid;gap:8px}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+body.drop::after{content:"Drop your artwork";position:fixed;inset:12px;display:grid;place-items:center;background:var(--lime);color:#141414;font-size:32px;border-radius:8px;opacity:.94;pointer-events:none}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;padding-top:4px}#left{padding:0 0 12px}#frame{border-radius:0;position:sticky;top:0;max-height:none}#views{gap:8px;padding:0 20px}#left{display:contents}#frame{order:-2;z-index:1;width:100%}#views{order:-1;width:100%}#views button{font-size:13px}}
+</style>
+</head>
+<body>
+<header><h1>Baggage hall billboard</h1><p class="note">Path-traced in Blender. Artwork, glow and shadows update live.</p></header>
+<main>
+<div id="left"><div id="frame"><canvas id="stage" role="img" aria-label="Mockup of your artwork on the baggage hall billboard"></canvas><p id="busy" role="status">Loading the light layers…</p></div><nav id="views" aria-label="Camera angles"></nav></div>
+<aside>
+<section><h2>Artwork</h2>
+<div class="seg" id="target"><button data-v="board" aria-pressed="true">Billboard</button><button data-v="small" aria-pressed="false">Side screen</button></div>
+<label id="pick">Add your artwork<input id="file" type="file" accept="image/*"></label>
+<div id="samples"></div>
+<div class="seg" id="fit"><button data-v="cover" aria-pressed="true">Fill</button><button data-v="contain" aria-pressed="false">Show all</button></div>
+<p class="note" id="note" role="status"></p></section>
+<section><h2>Light</h2>
+<div class="seg" id="moods"><button data-v="day">Day</button><button data-v="evening">Evening</button><button data-v="night">Night</button></div>
+<label class="row">Screen brightness<output></output><input id="glow" type="range" min="0" max="200" value="100"></label>
+<label class="row">Room light<output></output><input id="room" type="range" min="0" max="150" value="85"></label>
+<label class="row">Ceiling glow<output></output><input id="cove" type="range" min="0" max="200" value="100"></label>
+<label class="row">Daylight<output></output><input id="day" type="range" min="0" max="200" value="100"></label>
+<label class="row">Colour temperature<output></output><input id="warmth" type="range" min="-100" max="100" value="0"></label></section>
+<section><h2>Shadows</h2>
+<label class="row">Strength<output></output><input id="shade" type="range" min="0" max="100" value="40"></label>
+<label class="row">Light comes from<output></output><input id="angle" type="range" min="-100" max="100" value="-70"></label></section>
+<section id="save"><button class="go" id="one">Save this angle</button><button class="quiet" id="all">Save all four</button><button class="quiet" id="reset">Reset light and shadows</button><p class="note" id="saved" role="status"></p></section>
+</aside>
+</main>
+<script type="module" src="./studio.js"></script>
+</body>
+</html>
