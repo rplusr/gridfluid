@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Baggage hall in 3D</title>
+<meta name="claude:search" content="A walkable 3D recreation of an airport baggage hall at Christmas, built from one photo: steel carousel, polished tiles, tree and a lit orange billboard. Switch between seven camera angles, look and walk around freely, run the belt, or wipe between the 3D scene and the original photo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Jost:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff;--panel:#17171bdb;--orange:#f59a1b}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#111114;color:var(--ink);font:400 16px/1.4 Jost,Futura,"Century Gothic",sans-serif}
+#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;opacity:0;transition:opacity .7s}
+#stage:active{cursor:grabbing}.ready #stage{opacity:1}
+#photo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;clip-path:inset(0 calc(100% - var(--x)) 0 0);pointer-events:none}
+#wipe{position:fixed;inset:0;width:100%;height:100%;margin:0;appearance:none;background:none;cursor:ew-resize;outline-offset:-4px}
+#wipe::-webkit-slider-thumb{appearance:none;width:3px;height:100vh;background:#fff;box-shadow:0 0 12px #0008}
+#wipe::-moz-range-thumb{width:3px;height:100vh;border:0;border-radius:0;background:#fff}
+#status{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:20px}.ready #status{display:none}
+header{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:16px;pointer-events:none}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+header button{pointer-events:auto;min-height:44px;padding:0 18px;border-radius:22px;background:var(--panel)}
+header button:hover{background:#2b2b31}header button[aria-pressed=true]{background:var(--orange);color:#17120a;font-weight:500}
+header button:disabled{opacity:.45;cursor:default}
+footer{position:fixed;left:0;right:0;bottom:0;padding:0 0 12px;pointer-events:none}
+#help{margin:0 0 6px;text-align:center;font-size:14px;text-shadow:0 1px 5px #000,0 0 2px #000}
+#views{display:flex;gap:10px;overflow-x:auto;padding:6px 16px;pointer-events:auto;scrollbar-width:none;width:fit-content;max-width:100%;margin:auto;position:relative}
+#views button{flex:none;width:136px;padding:4px 4px 6px;border-radius:10px;background:var(--panel);text-align:center;font-size:15px;transition:background .2s}
+#views img{display:block;width:100%;height:auto;border-radius:7px;margin-bottom:4px}
+#views button:hover{background:#2b2b31}#views button[aria-pressed=true]{background:var(--orange);color:#17120a;font-weight:500}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none!important}
+.touch{display:none}@media(pointer:coarse){.touch{display:inline}.mouse{display:none}}
+@media(max-width:600px),(max-height:520px){#views button{width:104px;font-size:14px}header{padding:12px}header button{padding:0 14px}}
+@media(max-height:420px){#help{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="stage" aria-label="3D baggage hall. Drag to look around, use W A S D to walk."></canvas>
+<img id="photo" src="./tex/photo.jpg" alt="The original photo of the baggage hall" hidden>
+<input id="wipe" type="range" min="0" max="100" value="50" step="0.1" aria-label="Wipe between photo and 3D scene" hidden>
+<p id="status" role="status">Building the hall…</p>
+<header><h1>Baggage hall in 3D</h1>
+<button id="reset" hidden>Back to view</button>
+<button id="compare" aria-pressed="false">Compare with photo</button>
+<button id="run" aria-pressed="false">Run belt</button></header>
+<footer><p id="help"><span class="mouse">Drag to look, scroll or WASD to walk, 1–7 to switch</span><span class="touch">Drag to look, pinch to walk</span></p>
+<nav id="views" aria-label="Camera views"></nav></footer>
+<script type="module" src="./viewer.js"></script>
+</body>
+</html>

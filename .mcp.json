@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "voyager": { "type": "http", "url": "https://mcp.voyager.so/mcp" }
+  }
+}
