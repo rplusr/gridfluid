@@ -1,6 +1,6 @@
 """Turns the hall into an unbranded mockup scene and renders every light as its own layer.
 
-  python blender/mockup_passes.py --dir out --size 1280 --samples 96 [--views front,left,right,close]
+  python blender/mockup_passes.py --dir out --size 1280 --samples 96 [--views original]
 The browser studio (public/mockup-studio) mixes these layers back together, so light stays editable after rendering.
 Each view becomes one EXR per light. Run blender/pack_passes.py afterwards.
 """
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 ap = argparse.ArgumentParser()
 ap.add_argument("--dir", default="passes"); ap.add_argument("--size", type=int, default=1280); ap.add_argument("--samples", type=int, default=96)
-ap.add_argument("--views", default="front,left,right,close"); ap.add_argument("--save", default=""); ap.add_argument("--device", choices=("auto", "cpu"), default="auto"); ap.add_argument("--check", action="store_true", help="draw rough layout sketches and report the framing, without rendering"); ap.add_argument("--tiles", default="1x1", help="columns x rows; 6K needs 3x2 to fit in 16 GB"); ap.add_argument("--only", default="", help="tile numbers to render"); ap.add_argument("--assets", default="assets", help="folder of downloaded CC0 assets, see blender/ASSETS.md")
+ap.add_argument("--views", default="original"); ap.add_argument("--save", default=""); ap.add_argument("--device", choices=("auto", "cpu"), default="auto"); ap.add_argument("--check", action="store_true", help="draw rough layout sketches and report the framing, without rendering"); ap.add_argument("--tiles", default="1x1", help="columns x rows; 6K needs 3x2 to fit in 16 GB"); ap.add_argument("--only", default="", help="tile numbers to render"); ap.add_argument("--assets", default="assets", help="folder of downloaded CC0 assets, see blender/ASSETS.md")
 a = ap.parse_args(argv)
 sys.argv = [sys.argv[0]]
 base = runpy.run_path(os.path.join(HERE, "build_hall.py"))
@@ -72,7 +72,7 @@ oak.set("Roughness", oak.ramp(grain, .3, .7, .38, .58)); oak.bump(grain, .0012, 
 sep = oak.t.nodes.new("ShaderNodeSeparateXYZ"); oak.link(p, sep.inputs[0])
 flat = oak.node("CombineXYZ", oak.math("ADD", sep.outputs[0], oak.math("MULTIPLY", info, 7.0)), oak.math("ADD", sep.outputs[2], oak.math("MULTIPLY", info, 13.0)))
 c, rough, nrm = scan(oak, "oak", "oak-veneer-01", flat, (1 / 1.83, 1 / 1.83, 1))
-oak.set("Base Color", tint(oak, c, oak.mix(info, (.62, .55, .50), (.98, .92, .86)))); oak.set("Roughness", rough)
+oak.set("Base Color", tint(oak, c, oak.mix(info, (1.04, .99, .94), (1.40, 1.36, 1.30)))); oak.set("Roughness", rough)
 
 st = Mat("Steel", Metallic=1.0, Anisotropic=.7); uv = st.node("UVMap")   # u is metres / 2, v spans the panel height
 c, rough, nrm = scan(st, "steel", "metal009", uv, (2 / .7, .32 / .7, 1))
@@ -194,6 +194,8 @@ panel("Small", "screen", [tuple(small[i]) for i in (3, 2, 1, 0)])
 VIEWS = {"front": ("Front", (.43, 2.6, 1.75), .94, (.5, .47), (0, 1)), "left": ("Left", (-5.6, 5.3, 1.55), .94, (.5, .48), (0, 1)),
          "right": ("Right", (7.6, 6.0, 1.5), .94, (.5, .48), (0, 1)), "close": ("Close", (5.9, 8.3, 1.45), 1.0, (.44, .5), (.42, 1))}
 
+ORIGINAL = dict(pos=(0, 0, 1.7), pitch=85.96, yaw=.54, lens=25)      # the reference photo's camera: straight on, 4:3
+
 def frame(cam, pos, share, centre, part):
     """Set the aim and lens so that part of the billboard fills the given share of the frame."""
     xs = [X0 + (X1 - X0) * p for p in part]; pts = [Vector((x, Y, z)) for x in xs for z in (Z0, Z1)]; aim = Vector((sum(xs) / 2, Y, (Z0 + Z1) / 2)); cam.location = pos
@@ -243,13 +245,15 @@ def sketch(key, cam, w, h, save):
     if save: im = bpy.data.images.new("sketch", w, h); im.pixels.foreach_set(px.ravel()); im.filepath_raw = os.path.join(os.path.abspath(a.dir), key + "-layout.png"); im.file_format = "PNG"; im.save()
     xs = [min(1, max(0, p[0])) for p in meta[key]["board"]]; wide = max(xs) - min(xs); covered = hidden / max(1, face)
     print("FRAMING %s: %.0f mm, artwork is %.0f%% of the picture, %.1f%% of it hidden" % (key, cam.data.lens, 100 * face / (w * h), 100 * covered), flush=True)
-    if wide < .66 or covered > .02: sys.exit("%s: the artwork has to be the subject. It fills %.0f%% of the width (at least 66%%) and %.1f%% of it is hidden (at most 2%%)." % (key, 100 * wide, 100 * covered))
+    if covered > .02 or (wide < .66 and key != "original"): sys.exit("%s: the artwork has to be the subject. It fills %.0f%% of the width (at least 66%%) and %.1f%% of it is hidden (at most 2%%)." % (key, 100 * wide, 100 * covered))
 
 meta = {}
 for key in a.views.split(","):
-    name, pos, share, centre, part = VIEWS[key]
+    name, pos, share, centre, part = VIEWS[key] if key != "original" else ("Original", ORIGINAL["pos"], 0, None, (0, 1))
     cd = bpy.data.cameras.new(name); cam = bpy.data.objects.new("Mockup " + name, cd); scene.collection.objects.link(cam)
-    cd.sensor_width = 36; cd.clip_start = .05; frame(cam, pos, share, centre, part)
+    cd.sensor_width = 36; cd.clip_start = .05
+    if key == "original": cam.location = pos; cd.lens = ORIGINAL["lens"]; cam.rotation_euler = (math.radians(ORIGINAL["pitch"]), 0, math.radians(ORIGINAL["yaw"])); bpy.context.view_layer.update()
+    else: frame(cam, pos, share, centre, part)
     # Focused on the artwork, and stopped down enough that the far end of it stays sharp from the side.
     cd.dof.use_dof = True; cd.dof.aperture_fstop = 11; cd.dof.aperture_blades = 9
     cd.dof.focus_distance = -(cam.matrix_world.inverted() @ Vector(((X0 + (X1 - X0) * sum(part) / 2), Y, 2.085))).z

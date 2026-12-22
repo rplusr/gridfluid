@@ -49,7 +49,9 @@ def tiled(key):
     return small, hi, W, H
 
 os.makedirs(out, exist_ok=True); meta = {"main": MAIN, "art": ART, "views": []}
-for key in ("front", "left", "right", "close"):
+if os.path.exists(out + "/scene.json"):      # keep the settings the editor needs: title, artwork size and times of day
+    meta = {**{k: v for k, v in json.load(open(out + "/scene.json")).items() if k in ("name", "artwork", "moods")}, **meta}
+for key in ("original", "front", "left", "right", "close"):
     big = tiled(key) if key in views else None
     if big:
         small, hi, W, H = big; v = dict(id=key, **views[key]); meta.update(size=[PW, PH], artSize=[AW, AH], hi={"tiles": [3, 2], "size": [W, H]}); os.makedirs(out + "/6k", exist_ok=True)
