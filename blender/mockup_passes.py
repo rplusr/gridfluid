@@ -169,6 +169,9 @@ for key in a.views.split(","):
     cd = bpy.data.cameras.new(name); cam = bpy.data.objects.new("Mockup " + name, cd); scene.collection.objects.link(cam)
     cam.location = pos; cd.lens = lens; cd.sensor_width = 36; cd.clip_start = .05
     cam.rotation_euler = (math.radians(85.96), 0, math.radians(.54)) if at is None else (Vector(at) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
+    # Focus on the billboard; only the closer angles are shallow enough to notice, so artwork is always sharp.
+    cd.dof.use_dof = True; cd.dof.aperture_fstop = {"belt": .8, "corner": 1.0}.get(key, 2.8); cd.dof.aperture_blades = 9
+    cd.dof.focus_distance = (Vector((.43, Y, 2.085)) - Vector(pos)).length
     scene.camera = cam; bpy.context.view_layer.update()
     project = lambda pts: [[round(q.x, 5), round(1 - q.y, 5), round(q.z, 4)] for q in (world_to_camera_view(scene, cam, Vector(v)) for v in pts)]
     meta[key] = {"name": name, "board": project(board), "small": project(small)}
