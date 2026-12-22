@@ -49,7 +49,7 @@ def tiled(key):
     return small, hi, W, H
 
 os.makedirs(out, exist_ok=True); meta = {"main": MAIN, "art": ART, "views": []}
-for key in ("wide", "front", "belt", "corner"):
+for key in ("front", "left", "right", "close"):
     big = tiled(key) if key in views else None
     if big:
         small, hi, W, H = big; v = dict(id=key, **views[key]); meta.update(size=[PW, PH], artSize=[AW, AH], hi={"tiles": [3, 2], "size": [W, H]}); os.makedirs(out + "/6k", exist_ok=True)

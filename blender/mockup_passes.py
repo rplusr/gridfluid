@@ -1,6 +1,6 @@
 """Turns the hall into an unbranded mockup scene and renders every light as its own layer.
 
-  python blender/mockup_passes.py --dir out --size 1280 --samples 96 [--views wide,front,belt,corner]
+  python blender/mockup_passes.py --dir out --size 1280 --samples 96 [--views front,left,right,close]
 The browser studio (public/mockup-studio) mixes these layers back together, so light stays editable after rendering.
 Each view becomes one EXR per light. Run blender/pack_passes.py afterwards.
 """
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 ap = argparse.ArgumentParser()
 ap.add_argument("--dir", default="passes"); ap.add_argument("--size", type=int, default=1280); ap.add_argument("--samples", type=int, default=96)
-ap.add_argument("--views", default="wide,front,belt,corner"); ap.add_argument("--save", default=""); ap.add_argument("--tiles", default="1x1", help="columns x rows; 6K needs 3x2 to fit in 16 GB"); ap.add_argument("--only", default="", help="tile numbers to render"); ap.add_argument("--assets", default="assets", help="folder of downloaded CC0 assets, see blender/ASSETS.md")
+ap.add_argument("--views", default="front,left,right,close"); ap.add_argument("--save", default=""); ap.add_argument("--device", choices=("auto", "cpu"), default="auto"); ap.add_argument("--check", action="store_true", help="draw rough layout sketches and report the framing, without rendering"); ap.add_argument("--tiles", default="1x1", help="columns x rows; 6K needs 3x2 to fit in 16 GB"); ap.add_argument("--only", default="", help="tile numbers to render"); ap.add_argument("--assets", default="assets", help="folder of downloaded CC0 assets, see blender/ASSETS.md")
 a = ap.parse_args(argv)
 sys.argv = [sys.argv[0]]
 base = runpy.run_path(os.path.join(HERE, "build_hall.py"))
@@ -188,9 +188,34 @@ nrm = Vector((uy, ux, 0)); small = [v + nrm * .002 for v in small]
 panel("Small", "screen", [tuple(small[i]) for i in (3, 2, 1, 0)])
 
 # ------------------------------------------------------------------ four angles
-VIEWS = {"wide": ("Wide", (0, 0, 1.7), None, 25), "front": ("Front", (.42, 4.6, 1.6), (.43, 12.3, 1.86), 29),
-         "belt": ("On the belt", (4.25, 3.1, .92), (2.55, 11.6, 1.32), 29), "corner": ("Corner", (7.7, 1.9, 3.35), (-1.3, 10.6, 1.05), 28)}
+# The artwork is the subject and the hall is only context. Each angle says where to stand and how much of the
+# frame the artwork fills; the lens and aim are worked out from that, so moving to the side never means zooming out.
+# (name, camera position, share of the frame's width, artwork's centre in the frame, part of the billboard to frame)
+VIEWS = {"front": ("Front", (.43, 2.6, 1.75), .94, (.5, .47), (0, 1)), "left": ("Left", (-5.6, 5.3, 1.55), .94, (.5, .48), (0, 1)),
+         "right": ("Right", (7.6, 6.0, 1.5), .94, (.5, .48), (0, 1)), "close": ("Close", (5.9, 8.3, 1.45), 1.0, (.44, .5), (.42, 1))}
+
+def frame(cam, pos, share, centre, part):
+    """Set the aim and lens so that part of the billboard fills the given share of the frame."""
+    xs = [X0 + (X1 - X0) * p for p in part]; pts = [Vector((x, Y, z)) for x in xs for z in (Z0, Z1)]; aim = Vector((sum(xs) / 2, Y, (Z0 + Z1) / 2)); cam.location = pos
+    for _ in range(60):
+        cam.rotation_euler = (aim - cam.location).to_track_quat("-Z", "Y").to_euler(); bpy.context.view_layer.update()
+        q = [world_to_camera_view(scene, cam, p) for p in pts]; u, v = [p.x for p in q], [1 - p.y for p in q]
+        cam.data.lens *= (share / (max(u) - min(u))) ** .7
+        d = (aim - cam.location).length; w = d * 36 / cam.data.lens; m = cam.matrix_world.to_3x3()
+        aim += m @ Vector((((max(u) + min(u)) / 2 - centre[0]) * w * .7, (centre[1] - (max(v) + min(v)) / 2) * w * .75 * .7, 0))
 R, C = scene.render, scene.cycles
+def use_gpu():
+    """Use this computer's graphics card if Blender supports it, otherwise the processor."""
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA", "METAL", "HIP", "ONEAPI"):
+        try: prefs.compute_device_type = kind
+        except TypeError: continue
+        prefs.refresh_devices(); cards = [d for d in prefs.devices if d.type == kind]
+        if cards:
+            for d in prefs.devices: d.use = d.type == kind
+            scene.cycles.device = "GPU"; return "%s (%s)" % (cards[0].name, kind)
+    return "the processor (no supported graphics card found)"
+if not a.check: print("RENDERING ON", "the processor" if a.device == "cpu" else use_gpu(), flush=True)
 R.compositor_device = "CPU"
 R.resolution_x, R.resolution_y = a.size, a.size * 3 // 4; C.samples = a.samples; C.adaptive_threshold = .015; C.use_denoising = False
 for passname in ("denoising_store_passes",): setattr(vl.cycles, passname, True)
@@ -205,19 +230,35 @@ for g in GROUPS:
 os.makedirs(a.dir, exist_ok=True); files.directory = os.path.abspath(a.dir)
 if a.save: bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.save), compress=True)
 
+def sketch(key, cam, w, h, save):
+    """Trace one ray per pixel: grey shapes with the artwork in lime. Stops if the artwork isn't clearly the subject."""
+    import numpy as np
+    deps = bpy.context.evaluated_depsgraph_get(); m = cam.matrix_world; o = m.translation; rot = m.to_3x3(); k = 36 / cam.data.lens; px = np.zeros((h, w, 4), np.float32); px[..., 3] = 1
+    hidden = face = 0
+    for y in range(h):
+        for x in range(w):
+            d = (rot @ Vector((((x + .5) / w - .5) * k, ((y + .5) / h - .5) * k * h / w, -1))).normalized(); hit, at, n, _, ob, _ = scene.ray_cast(deps, o, d)
+            t = (Y - o.y) / d.y if d.y > 0 else 0; p = o + d * t; on = t > 0 and X0 < p.x < X1 and Z0 < p.z < Z1; face += on; art = hit and ob.name.startswith("Tile"); hidden += on and not art
+            px[y, x, :3] = (.83, 1, .31) if art else (.1, .35, .8) if hit and ob.name.startswith("Small") else [.12 + .5 * abs(n.dot(d))] * 3 if hit else 0
+    if save: im = bpy.data.images.new("sketch", w, h); im.pixels.foreach_set(px.ravel()); im.filepath_raw = os.path.join(os.path.abspath(a.dir), key + "-layout.png"); im.file_format = "PNG"; im.save()
+    xs = [min(1, max(0, p[0])) for p in meta[key]["board"]]; wide = max(xs) - min(xs); covered = hidden / max(1, face)
+    print("FRAMING %s: %.0f mm, artwork is %.0f%% of the picture, %.1f%% of it hidden" % (key, cam.data.lens, 100 * face / (w * h), 100 * covered), flush=True)
+    if wide < .66 or covered > .02: sys.exit("%s: the artwork has to be the subject. It fills %.0f%% of the width (at least 66%%) and %.1f%% of it is hidden (at most 2%%)." % (key, 100 * wide, 100 * covered))
+
 meta = {}
 for key in a.views.split(","):
-    name, pos, at, lens = VIEWS[key]
+    name, pos, share, centre, part = VIEWS[key]
     cd = bpy.data.cameras.new(name); cam = bpy.data.objects.new("Mockup " + name, cd); scene.collection.objects.link(cam)
-    cam.location = pos; cd.lens = lens; cd.sensor_width = 36; cd.clip_start = .05
-    cam.rotation_euler = (math.radians(85.96), 0, math.radians(.54)) if at is None else (Vector(at) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
-    # Focus on the billboard; only the closer angles are shallow enough to notice, so artwork is always sharp.
-    cd.dof.use_dof = True; cd.dof.aperture_fstop = {"belt": 4.0, "corner": 4.0}.get(key, 11); cd.dof.aperture_blades = 9
-    cd.dof.focus_distance = (Vector((.43, Y, 2.085)) - Vector(pos)).length
+    cd.sensor_width = 36; cd.clip_start = .05; frame(cam, pos, share, centre, part)
+    # Focused on the artwork, and stopped down enough that the far end of it stays sharp from the side.
+    cd.dof.use_dof = True; cd.dof.aperture_fstop = 11; cd.dof.aperture_blades = 9
+    cd.dof.focus_distance = -(cam.matrix_world.inverted() @ Vector(((X0 + (X1 - X0) * sum(part) / 2), Y, 2.085))).z
     scene.camera = cam; bpy.context.view_layer.update()
     project = lambda pts: [[round(q.x, 5), round(1 - q.y, 5), round(q.z, 4)] for q in (world_to_camera_view(scene, cam, Vector(v)) for v in pts)]
     meta[key] = {"name": name, "board": project(board), "small": project(small)}
     json.dump(meta, open(os.path.join(a.dir, "views-%s.json" % a.views.replace(",", "-")), "w"), indent=1)
+    sketch(key, cam, *((480, 360, True) if a.check else (120, 90, False)))
+    if a.check: continue
     # Large sizes are rendered as overlapping tiles (joined by pack_passes.py). Finished tiles are kept, so a stopped run can resume.
     nx, ny = map(int, a.tiles.split("x")); W, H = R.resolution_x, R.resolution_y; EDGE = 32 if nx * ny > 1 else 0
     for n in range(nx * ny):
