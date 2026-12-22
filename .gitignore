@@ -3,3 +3,10 @@ dist
 .DS_Store
 *.tsbuildinfo
 /assets/
+/.venv/
+/refs/
+/passes/
+/packed/
+/previews/
+/previews-packed/
+__pycache__
