@@ -140,6 +140,9 @@ def kerning(prof, adv, w):
             for j in range(max(0, i - 4), min(len(prof[b]), i + 5)):
                 if prof[b][j][0] is not None: best = min(best, ((adv[a] - prof[a][i][1] + prof[b][j][0]) ** 2 + ((i - j) * STEP) ** 2) ** .5 if adv[a] - prof[a][i][1] + prof[b][j][0] > 0 else -1)
         return best
+    def overlap(a, b):
+        return max(prof[a][i][1] - adv[a] - prof[b][j][0] for i in range(len(prof[a])) if prof[a][i][1] is not None
+                   for j in range(max(0, i - 4), min(len(prof[b]), i + 5)) if prof[b][j][0] is not None)
     ref = {("l", "l"): white("n", "n"), ("u", "u"): white("H", "H"), ("u", "l"): (white("H", "H") + white("n", "n")) / 2}
     ref[("l", "u")] = ref[("u", "l")]; floor = 60 - (w - 62) * .25; out = {}
     kind = lambda c: "u" if c.isupper() or not c.isalpha() else "l"
@@ -151,7 +154,7 @@ def kerning(prof, adv, w):
             if k < 0: k = min(0, max(k, floor - gap(a, b)))
             if a == 'r' and b in 'nmuirpkhlb': k = max(k, 0)      # rn must never read as m
             k = max(-130, min(30, k))
-            if b == 'j': k = max(k, 160 if gap(a, b) < 0 else min(120, floor - 12 - gap(a, b)))      # its tail must clear whatever it hangs under
+            if b == 'j': k = max(k, floor - 12 + overlap(a, b) if gap(a, b) < 0 else min(120, floor - 12 - gap(a, b)))      # its tail must clear whatever it hangs under
             if abs(k) >= 10: out[a, b] = round(k)
     return out
 
