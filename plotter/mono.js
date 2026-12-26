@@ -8,10 +8,10 @@ const OPEN = 0.54;               // how much of the last quarter an open letter 
 // Half-widths, measured from the middle of the letter to the middle of the stroke.
 export const MONO = {
   slab: true, C: 242, c: 230, K: 198, foot: -130, tick: 98, hook: .74,
-  O: 228, D: 214, H: 209, B: 200, E: 196, S: 206, T: 224, A: 234, X: 232, M: 212, W: 234, Z: 208, J: 190,
-  o: 212, b: 204, n: 195, a: 192, s: 198, v: 226, x: 212, z: 194, w: 232, m: 238, k: 186,
+  O: 228, D: 214, H: 209, B: 200, E: 196, S: 206, T: 224, A: 234, X: 232, M: 212, W: 228, Z: 210, J: 200,
+  o: 212, b: 204, n: 195, a: 198, s: 206, v: 228, x: 220, z: 204, w: 222, m: 220, k: 192,
   fig: 203, corner: 270, dip: 270, mid: 440, wmid: 350,
-  at: { ring: 240, high: 370, eye: 106, tall: 156, mid: 330 }, ae: 243, ask: 196, pound: 145,
+  at: { ring: 240, high: 370, eye: 106, tall: 156, mid: 330 }, ae: 246, oe: 246, ask: 196, pound: 145,
 };
 export function mono(p = MONO) {
   const c = 300, n = Math.round, g = {};
@@ -39,7 +39,7 @@ export function mono(p = MONO) {
   g.O = O(p.O, 700, k);
   g.Q = g.O + `\nM ${c + n(p.O * .2)} 185 L ${c + n(p.O * .96)} ${p.foot}`;
   g.C = C(p.C, 700, k);          // opening a letter takes ink off its side, so C and c start a little wider than O and o
-  { const b = Math.min(k, 270); g.G = `${from(c, 700, c + p.O, 700 - k)} H ${c - p.O} ${700 - k} ${side(c - p.O, 700 - k, k)}V ${c} 0 H ${c + p.O} ${b} L ${c + p.O} 320 L ${c + 15} 320`; }
+  { const b = Math.min(k, 270); g.G = `${from(c, 700, c + p.O, 700 - k)} H ${c - p.O} ${700 - k} ${side(c - p.O, 700 - k, k)}V ${c} 0 H ${c + p.O} ${Math.min(b, 260)} V ${c + p.O - 60} 320 L ${c + 15} 320`; }
   l = c - p.D; r = c + p.D; m = r - n(p.D * 1.24);
   g.D = `M ${l} 0 L ${l} 700 L ${m} 700 H ${r} ${700 - k} ${side(r, 700 - k, k)}V ${m} 0 Z`;
   l = c - p.B; r = c + p.B; m = r - 190;
@@ -73,7 +73,7 @@ export function mono(p = MONO) {
   g.o = O(p.o, 500, 250);
   g.c = C(p.c, 500, 250);
   l = c - n(p.o * .97); r = c + n(p.o * .97);      // the bar fills e's right side, so it needs a little less width
-  g.e = `M ${l + 2} 275 L ${r} 275 V ${c} 500 H ${l} 250 V ${c} 0 ${to(c, 0, r, 250)}`;
+  g.e = `M ${l + 2} 268 L ${r - 62} 268 H ${r} 332 V ${c} 500 H ${l} 250 V ${c} 0 C ${c + 66} 0 ${c + 136} 26 ${c + 182} 90`;
   l = c - p.b; r = c + p.b;
   const bowl = (x, z) => `M ${x} 250 V ${c} 500 H ${z} 250 V ${c} 0 H ${x} 250`;
   g.b = `M ${l} 740 L ${l} 0\n${bowl(l, r)}`;
@@ -90,8 +90,8 @@ export function mono(p = MONO) {
   // m's arches are half as wide, so they spring from higher up. At n's height they would come to a point
   { const y = p.slab ? 345 : 320, half = (a, b) => `M ${a} ${y} V ${n((a + b) / 2) + 3} 500 H ${b} ${y} L ${b} 0`;
     g.m = `M ${l} 500 L ${l} 0\n${half(l, c)}\n${half(c, r)}`; }
-  { const x = p.slab ? 255 : 195, w = p.slab ? 164 : p.n - 22;
-    g.r = `${p.slab ? `M 120 500 L ${x} 500 L ${x} 0\nM 108 0 L 440 0` : `M ${x} 500 L ${x} 0`}\nM ${x} 295 V ${x + w - 14} 500 ${to(x + w - 14, 500, x + 2 * w - 20, 330, .5)}`; }
+  { const x = p.slab ? 238 : 195, w = p.slab ? 178 : p.n - 22;
+    g.r = `${p.slab ? `M 100 500 L ${x} 500 L ${x} 0\nM 92 0 L 452 0` : `M ${x} 500 L ${x} 0`}\nM ${x} 295 V ${x + w - 14} 500 ${to(x + w - 14, 500, x + 2 * w - 20, 330, .5)}`; }
   l = c - p.a; r = c + p.a; m = c + 5;
   // The roof leans out over the bowl and stops early; the bowl sits low, so the white can get in
   { const roof = c + n(p.a * .06), belly = c - n(p.a * .12), bar = 286;
@@ -107,7 +107,7 @@ export function mono(p = MONO) {
   if (p.slab) {
     g['ı'] = `M 124 500 L 300 500 L 300 0\nM 92 0 L 508 0`;
     g.l = `M 124 740 L 300 740 L 300 0\nM 92 0 L 508 0`;
-    g.j = `M 178 500 L 378 500 L 378 -30 V 223 -240 L 124 -240\nO 378 680 33`;
+    g.j = `M 138 500 L 378 500 L 378 -30 V 223 -240 L 112 -240\nO 378 680 33`;
     g.f = `M 516 740 L 420 740 H 265 585 L 265 0\nM 96 500 L 492 500`;
     g.t = `M 255 680 L 255 155 V 410 0 L 504 0\nM 92 500 L 492 500`;
   } else {
@@ -139,9 +139,9 @@ export function mono(p = MONO) {
     g['@'] = `M ${x} ${mid} V ${c} ${mid + tall} H ${c - eye} ${mid} V ${c} ${low} H ${x} ${mid}\nM ${x} ${mid + n(tall * .72)} L ${x} ${turnY} V ${n((x + R) / 2)} ${low} H ${R} ${turnY} L ${R} ${mid} V ${c} ${mid + high} H ${L} ${mid} V ${c} ${mid - high} ${to(c, mid - high, R, mid, .42)}`; }
 
   // Joined letters: two bowls either side of one spine, ending like a and e
-  { const w = p.ae, L = c - w, R = c + w, i = n(c - w / 2), j = n(c + w / 2), tail = `M ${c} ${p.slab ? 160 : 180} V ${j} 0 ${to(j, 0, R, 250)}`;
-    g['æ'] = `${from(i, 500, L + 4, 290, .5)} H ${c} ${p.slab ? 345 : 320} L ${c} ${p.slab ? 160 : 180} V ${i - 10} 0 H ${L} 138 V ${i - 10} 275 L ${R} 275 V ${j} 500 H ${c} ${p.slab ? 345 : 320}\n${tail}`;
-    g['œ'] = `M ${c} ${p.slab ? 345 : 320} V ${i} 500 H ${L} 250 V ${i} 0 H ${c} ${p.slab ? 160 : 180} L ${c} ${p.slab ? 345 : 320} V ${j} 500 H ${R} 275 L ${c} 275\n${tail}`; }
+  { const w = p.ae, L = c - w, R = c + w, i = n(c - w / 2), j = n(c + w / 2), tail = `M ${c} ${p.slab ? 160 : 180} V ${j} 0 C ${n(j + (R - j) * .32)} 0 ${n(j + (R - j) * .66)} 26 ${n(R - (R - j) * .12)} 94`;
+    g['æ'] = `${from(i, 500, L + 4, 290, .5)} H ${c} ${p.slab ? 345 : 320} L ${c} ${p.slab ? 160 : 180} V ${i - 10} 0 H ${L} 138 V ${i - 10} 275 L ${R - 36} 275 H ${R} 311 V ${j} 500 H ${c} ${p.slab ? 345 : 320}\n${tail}`;
+    g['œ'] = `M ${c} ${p.slab ? 345 : 320} V ${i} 500 H ${L} 250 V ${i} 0 H ${c} ${p.slab ? 160 : 180} L ${c} ${p.slab ? 345 : 320} V ${j} 500 H ${R} 311 V ${R - 36} 275 L ${c} 275\n${tail}`; }
 
   // Alternate ampersand: E and t in two strokes, the t growing out of the foot of the E
   { const w = p.ask + 6, x = c - 30, R = x + w + 22; g['\ue000'] = `${from(x, 700, x + w - 18, 545)} H ${x - w + 22} 535 V ${x} 360 L ${R + 78} 360\nM ${x} 360 H ${x - w} 180 V ${x + 6} 0 H ${R} 185 L ${R} 500`; }
@@ -157,7 +157,7 @@ export function mono(p = MONO) {
   { const t = p.tick, tick = (x, y) => `\nM ${x + 8} ${y} L ${x - 10} ${y - 125}`;
     g['ď'] = p.slab ? g.d.replace(/(-?\d+) (-?\d+)/g, (_, x, y) => `${x - 30} ${y}`) + tick(c + p.b + 52, 750) : g.d + tick(c + p.b + t, 750); g['ľ'] = g.l + tick(c + t + 14, 750); g['ť'] = g.t + tick((p.slab ? 255 : 265) + t + 22, 765); g['Ľ'] = g.L + tick(c - p.E + t + 40, 710); }
 
-  { const w = p.slab ? 218 : 312, s = p.slab ? 288 : c + 40, L = s - w, R = s + (p.slab ? 238 : 214), q = p.corner;      // half an O against an E
+  { const w = p.slab ? 226 : 312, s = p.slab ? 288 : c + 40, L = s - w, R = s + (p.slab ? 250 : 214), q = p.corner;      // half an O against an E
     g['Œ'] = `M ${R} 700 L ${s} 700 H ${L} ${700 - q} ${side(L, 700 - q, q)}V ${s} 0 L ${R} 0\nM ${s} 700 L ${s} 0\nM ${s} 360 L ${R - 36} 360`; }
   { const R = c + p.o - 6, L = c - p.o + 6, x = n(c + p.o * .38), y = 230 + 230 * Math.sqrt(2 / 3 * (R - x) / BEND / (R - c));      // leaves the bowl at the bowl's own bend
     g['ð'] = `M ${c - 105} 740 C ${x} 690 ${R} ${y} ${R} 230 V ${c} 0 H ${L} 230 V ${c} 460 H ${R} 230\nM ${c - 34} 598 L ${c + 168} 716`; }

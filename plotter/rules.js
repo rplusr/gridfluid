@@ -22,7 +22,7 @@ export const SANS = {
   O: 340, D: 290, H: 267, B: 231, E: 211, S: 236, T: 250, A: 314, X: 286, M: 334, W: 452, Z: 226, J: 196,
   o: 252, b: 244, n: 212, a: 184, s: 180, v: 240, x: 228, z: 194, w: 394, m: 396, k: 198,
   fig: 238, corner: 350, dip: 190, mid: 700, wmid: 500,
-  at: { ring: 372, high: 372, eye: 164, tall: 164, mid: 328 }, ae: 402, ask: 218, pound: 160,
+  at: { ring: 372, high: 372, eye: 164, tall: 164, mid: 328 }, ae: 440, oe: 470, ask: 218, pound: 160,
 };
 
 export function letters(p) {
@@ -180,9 +180,9 @@ export function letters(p) {
     g['@'] = `M ${x} ${mid} V ${c} ${mid + tall} H ${c - eye} ${mid} V ${c} ${low} H ${x} ${mid}\nM ${x} ${mid} L ${x} ${turnY} V ${n((x + R) / 2)} ${low} H ${R} ${turnY} L ${R} ${mid} V ${c} ${mid + high} H ${L} ${mid} V ${c} ${mid - high} ${to(c, mid - high, R, mid, .42)}`; }
 
   // Joined letters: two round letters that touch at one point, ending like a and e
-  { const w = p.ae, L = c - w, R = c + w, i = n(c - w / 2), j = n(c + w / 2), e = `M ${c} 264 L ${R} 264 V ${j} 500 H ${c} 250 V ${j} 0 ${to(j, 0, R, 250)}`;
-    g['æ'] = `${from(i, 500, L + 4, 290, .5)} H ${c} 250\nM ${c} 264 L ${i - 10} 264 H ${L} 132 V ${i - 10} 0 H ${c} 250\n${e}`;
-    g['œ'] = `M ${c} 250 V ${i} 500 H ${L} 250 V ${i} 0 H ${c} 250\n${e}`; }
+  { const pair = w => { const L = c - w, R = c + w, i = n(c - w / 2), j = n(c + w / 2), q = p.slab ? 40 : 68; return { L, i, e: `M ${c} 264 L ${R - q} 264 H ${R} ${264 + q} V ${j} 500 H ${c} 250 V ${j} 0 C ${n(j + (R - j) * .32)} 0 ${n(j + (R - j) * .66)} 26 ${n(R - (R - j) * .12)} 88` }; };
+    { const { L, i, e } = pair(p.ae); g['æ'] = `${from(i, 500, L + 4, 290, .5)} H ${c} 250\nM ${c} 264 L ${i - 10} 264 H ${L} 132 V ${i - 10} 0 H ${c} 250\n${e}`; }
+    { const { L, i, e } = pair(p.oe); g['œ'] = `M ${c} 250 V ${i} 500 H ${L} 250 V ${i} 0 H ${c} 250\n${e}`; } }      // each half stays close to the width of its own letter
   { const l = c - (p.slab ? 192 : 200), x = p.slab ? 290 : 285, a = p.slab ? 150 : 158, b = p.slab ? 202 : 218, m = n((l + x + a) / 2);
     g['ß'] = `M ${l} 0 L ${l} 580 V ${m} 756 H ${x + a} 578 V ${x - 10} 408 L ${x - 45} 408\nM ${x - 10} 408 H ${x + b} 204 V ${x} 0 L ${x - 14} 0`; }
   // Clearer I and l, for when they must not be confused
@@ -206,8 +206,9 @@ export function letters(p) {
   { const t = p.tick, tick = (x, y) => `\nM ${x + 8} ${y} L ${x - 10} ${y - 125}`;
     g['ď'] = p.slab ? g.d.replace(/(-?\d+) (-?\d+)/g, (_, x, y) => `${x - 30} ${y}`) + tick(c + p.b + 52, 750) : g.d + tick(c + p.b + t, 750); g['ľ'] = g.l + tick(c + t + 14, 750); g['ť'] = g.t + tick((p.slab ? 255 : 265) + t + 22, 765); g['Ľ'] = g.L + tick(c - p.E + t + 40, 710); }
 
-  { const w = p.slab ? 218 : 312, s = p.slab ? 288 : c + 40, L = s - w, R = s + (p.slab ? 238 : 214), q = p.slab ? 280 : p.corner;      // half an O against an E
-    g['Œ'] = `M ${R} 700 L ${s} 700 H ${L} ${700 - q} ${side(L, 700 - q, q)}V ${s} 0 L ${R} 0\nM ${s} 680 L ${s} 20\nM ${s} 360 L ${R - 36} 360`; }
+  { const s = c + 60, L = s - 432, R = s + 335, turn = L + p.O, q = p.corner, foot = s - 440;      // half an O against an E, and half an A against the same E
+    g['Œ'] = `M ${R} 700 L ${turn} 700 H ${L} ${700 - q} ${side(L, 700 - q, q)}V ${turn} 0 L ${R} 0\nM ${s} 680 L ${s} 20\nM ${s} 360 L ${R - 36} 360`;
+    g['Æ'] = `M ${R} 700 L ${s - 10} 700 L ${foot} 0\nM ${s} 700 L ${s} 0 L ${R} 0\nM ${n(foot + 430 * 200 / 700)} 200 L ${s} 200\nM ${s} 360 L ${R - 36} 360`; }
   { const R = c + p.o - 6, L = c - p.o + 6, x = n(c + p.o * .38), y = 230 + 230 * Math.sqrt(2 / 3 * (R - x) / BEND / (R - c));      // leaves the bowl at the bowl's own bend
     g['ð'] = `M ${c - 105} 756 C ${x} 690 ${R} ${y} ${R} 230 V ${c} 0 H ${L} 230 V ${c} 460 H ${R} 230\nM ${c - 34} 598 L ${c + 168} 716`; }
   { const w = p.slab ? 210 : 256, u = n(w * .44); g['#'] = `M ${c - u + 34} 700 L ${c - u - 34} 0\nM ${c + u + 34} 700 L ${c + u - 34} 0\nM ${c - w + 12} 470 L ${c + w + 12} 470\nM ${c - w - 12} 230 L ${c + w - 12} 230`; }

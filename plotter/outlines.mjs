@@ -10,7 +10,7 @@ Object.assign(CROWD, { '@': .5, '\ue000': .8, '⌫': .25, W: .62, M: .76, B: .82
 const ROOMY = { ...CROWD, ...set('mwWMBæœÆŒ', .94), '@': .66, '%': .7, a: .84 };   // the proportional cut gives them space instead
 const CAPS = new Set('\ue001\ue003ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ØÆŒÐĐÞŁẞß&@%€£$¥§¶#');
 // Proportional cut: the few symbols the rules don't draw, widened to match.
-const WIDE = { '%': 1.38, '&': 1.2, Æ: 1.4, ẞ: 1.12, '—': 1.4 };
+const WIDE = { '%': 1.38, '&': 1.2, ẞ: 1.12, '—': 1.4 };
 
 // Round letters stay round as they get bolder: they keep their outside width, and the rest give their counters a little room
 const ROUND = new Set('OQCGobcdepqgØøœæÐ0689\ue001');
