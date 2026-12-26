@@ -24,7 +24,7 @@ from fontTools.ttLib import TTFont
 from ttfautohint import ttfautohint
 
 HERE = Path(__file__).parent
-VERSION, K = "1.400", 2                                # 2000 units per em
+VERSION, K = "1.500", 2                                # 2000 units per em
 WEIGHTS = {"Thin": (100, 22), "Light": (300, 42), "Regular": (400, 62), "Medium": (500, 82), "Bold": (700, 110)}
 FAMILIES = {"mono": "Gridfluid Mono", "sans": "Gridfluid Sans"}
 
@@ -104,6 +104,7 @@ def profile(cmds):
         if a: at = a[-1]
     return rows
 
+AIR = 9                                                # extra room on each side of every letter: the overall looseness of the Sans
 CAP = 130                                              # white deeper than this stops counting
 def rows_for(*chars): return (0, 500) if any(c.islower() for c in chars) else (0, 700)
 def depths(prof, side, zone, edge):
@@ -117,10 +118,14 @@ def bearings(ch, prof, w, alt=False):
         (lo, hi, l, _), r = bearings("n", prof, w), JOINS[ch]; return lo, hi, r[0], r[1]
     xs = [v for r in prof for v in r if v is not None]; lo, hi = min(xs), max(xs)
     if ch == "j": lo = min(r[0] for r in prof[-LO // STEP:(500 - LO) // STEP] if r[0] is not None)      # the tail hangs under its neighbour
-    room = (106 if ch.isupper() else 90 if ch in "ijlı" else 80) - (w - 62) * .28; zone = rows_for(ch) if ch.isalpha() else (0, 500) if alt else (0, 700)      # a hanging figure is spaced where the lowercase is
-    side = lambda s, e: max(room - (.74 if ch.isupper() else .9) * sum(d := depths(prof, s, zone, e)) / len(d), (62 if ch in "EFZ" and s else 36 if ch == "e" else 32 if ch.isupper() else 25) if ch.isalpha() else 34 if ch in "0123456789$€£¥¢%#&@+=/\\" else 52)
-    return lo, hi, side(0, lo), side(1, hi) - (17 if ch == 'c' else 0)      # c's open side holds white of its own
+    room = (106 if ch.isupper() else 90 if ch in "ijlı" else 80) - (w - 62) * .28; room += AIR; zone = rows_for(ch) if ch.isalpha() else (0, 500) if alt else (0, 700)      # a hanging figure is spaced where the lowercase is
+    side = lambda s, e: max(room - (.74 if ch.isupper() else .9) * sum(d := depths(prof, s, zone, e)) / len(d), (62 if ch in "EFZ" and s else 36 if ch == "e" else 32 if ch.isupper() else 25) + AIR if ch.isalpha() else 34 if ch in "0123456789$€£¥¢%#&@+=/\\" else 52)
+    return lo, hi, side(0, lo) + (11 if ch == 'a' else 0), side(1, hi) - (17 if ch == 'c' else 0)      # c's open side holds white of its own
 
+TRIM = {}                                               # what area alone gets wrong, by the shapes that meet: + opens a pair, - closes it
+for left, right, by in (("nmhuaiobpdqgecs", "vy", -20), ("nmhuaiobpdqgec", "w", -13), ("vyw", "oecdqgnmupr", -17), ("AL", "vyw", -30), ("Z", "oecdqgu", -16), ("X", "vyw", -14),
+                        ("AL", "TVWY", -20), ("TVWYP", "AJ", -20), ("Z", "OCGQ", -14), ("X", "OCGQ", -10), ("AKLRX", "AZX", 20), ("TVYW", "TVYW", 12), ("KX", "aszx", 14), ("CSB", "asz", 8), ("nmhuaidqgobpecsl", "a", 18), ("K", "bhijklmnprz", 14), ("E", "oecdqg", -10)):
+    TRIM |= {x + y: by for x in left for y in right}
 JOINS = {}                                              # filled per weight: outer bearings of tt, ff and ft
 RISE = 85
 BASELINE = 29                                           # the pen line runs along 0, so its lower edge is lifted on to the baseline
@@ -157,14 +162,15 @@ def kerning(prof, adv, w, figures=()):
                 # The eye judges a pair by the white between and by the closest point, so both count. Every pair is brought
                 # to the balance of nn, HH or Hn, but never closer than `least`
                 low = a.islower() and b.islower(); r0 = ref[kind(a), kind(b)]; off = r0 - (.75 * white(a, b) + .25 * min(max(near, 0), 260))
-                least = (88 if a in 'ilnmhudajqg' and b in 'tf' else 60 if a == 'r' and b in 'nmuirpkhlb' else 44 if a == 'r' else 66 if b in 'tf' and a not in 'tfkvwxyz' else 64 if a in 'vwy' and b in 'aoecdqg' or b in 'vwy' and a in 'oebp' else 54 if a in 'tfk' or b in 'tfvwy' else 66) if low else 104 if a + b == 'TT' else 78 if a.isupper() and b.isupper() else 58
+                least = (88 if a in 'ilnmhudajqg' and b in 'tf' else 66 if a == 'r' and b in 'nmuirpkhlb' else 44 if a == 'r' else 66 if b in 'tf' and a not in 'tfkvwxyz' else 64 if a in 'vwy' and b in 'aoecdqg' or b in 'vwy' and a in 'oebp' else 54 if a in 'tfk' or b in 'tfvwy' else 66) if low else 104 if a + b == 'TT' else 78 if a.isupper() and b.isupper() else 58
                 if a in 'TYVWKFP' and b.islower() or a + b in ('AY', 'YA', 'AV', 'VA', 'AT', 'TA', 'LT', 'LY', 'LV', 'LW', 'PA', 'FA'): off -= 24      # an open cap leaves white the profile stops counting
+                least += 1.6 * AIR; off += TRIM.get(a + b, 0)
                 k = (1.4 if off < 0 else .8) * off
                 if near >= 0: k = max(k, least - slim - near) if k < 0 else k
                 if 0 <= near < least - slim: k = max(k, least - slim - near)
                 # r is all air under a short arm. The letter after it tucks in, and the letter before comes a touch closer
                 if low and near > 0:
-                    if a == 'r': k = least - slim - near if least == 60 else max(min(k, 0) - 30, least - slim - near)
+                    if a == 'r': k = least - slim - near if b in 'nmuirpkhlb' else max(min(k, 0) - 30, least - slim - near)
                     elif b == 'r': k -= 10
                 if a == 'f' and b in 'lihkbj': k = max(k, (90 if b == 'l' else 78) - slim - near)      # a hook beside a tall stem
                 k = max(-140, min(40, k))
@@ -217,7 +223,7 @@ def build(font, sets):
         maths = [c for c in "+−=×÷±<>≤≥≠" if c in place]; mw = max(place[c][1] for c in maths)      # signs share one width too
         for c in maths: place[c] = (place[c][0] + (mw - place[c][1]) / 2, mw)
         for c, b in zip(chars, bases): dx, adv[c] = place[b]; art[c] = shift(art[c], dx); prof[c] = profile(art[c])
-        space = 262; pairs = kerning(prof, adv, w, [*"0123456789", *sets["hang"].values()]); near = [{'a': 'q'}.get(alike[b], alike[b]) for b in bases]      # an alternate kerns like the letter it stands in for, and a one-stroke a like q
+        space = 272; pairs = kerning(prof, adv, w, [*"0123456789", *sets["hang"].values()]); near = [{'a': 'q'}.get(alike[b], alike[b]) for b in bases]      # an alternate kerns like the letter it stands in for, and a one-stroke a like q
         fea = kern_feature(pairs, chars, [n if b != alike[b] else b for n, b in zip(near, bases)], names, sets["join"]) + "\nfeature tnum {\n" + "\n".join(f"  sub {n[:-3]} by {n};" for n in tab if n[:-3] not in {names[z] for z in sets["hang"].values()} | {names["\ue001"]}) + "\n} tnum;"
         fea += "\nfeature liga {\n" + "\n".join(f"  sub {t[0]} {t[1]} by {names[z]};" for t, z in sets["join"].items()) + "\n} liga;"
     # dashes and guillemets sit at lowercase height; the case feature lifts them for capitals
