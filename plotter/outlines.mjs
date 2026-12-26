@@ -1,5 +1,5 @@
 // Pen lines to weighted outlines, with optical corrections. Prints JSON for build_fonts.py.
-import { CHARSET, CIRCLED, BOXED, ALT, ZERO, CLEAR, EASE, parts, compile } from './font.js';
+import { charset, like, STROKE, HANG, DRAWING, CIRCLED, BOXED, ALT, ZERO, CLEAR, EASE, parts, compile } from './font.js';
 import { outline } from './curves.js';
 
 const BASE = 62;
@@ -24,14 +24,14 @@ const warp = nodes => y => {
 };
 
 function glyph(ch, w, sans) {
-  const { base, code, marks } = parts(ch, sans);
+  const { base: drawn, code, marks } = parts(ch, sans), base = like(drawn), hang = drawn !== base && /\d/.test(base), box = DRAWING[drawn];
   const own = w > BASE ? BASE + (w - BASE) * ((sans ? ROOMY : CROWD)[base] ?? 1) : w, half = (own - BASE) / 2, grow = Math.max(half, 0);
   // Heights stay put as the pen widens: the line moves in by half the added weight.
-  let fy = warp('.,:;…‚„'.includes(base) ? [[sans ? 25 : 28, (sans ? 25 : 28) + half]] : '!?'.includes(base) ? [[sans ? 25 : 28, (sans ? 25 : 28) + half], [190, 190 + 2.2 * grow], [700, 700 - half]]
+  let fy = warp(hang ? [['012'.includes(base) ? 0 : -200, ('012'.includes(base) ? 0 : -200) + half], [500, 500 - half]] : '.,:;…‚„'.includes(base) ? [[sans ? 25 : 28, (sans ? 25 : 28) + half]] : '!?'.includes(base) ? [[sans ? 25 : 28, (sans ? 25 : 28) + half], [190, 190 + 2.2 * grow], [700, 700 - half]]
     : '¡¿'.includes(base) ? [[-190, -190 + half], [320, 320 - 2.2 * grow], [490, 490 - half]]
     : '○◉□⌫'.includes(base) ? [[0, 0]] : base === '\ue000' ? [[0, half], [700, 700 - half]] : base === '@' ? [[-42, -42 + half], [700, 700 - half]] : CAPS.has(base) ? [[0, half], [700, 700 - half]] : /\p{L}/u.test(base) ? [[0, half], [500, 500 - half]] : [[0, 0]]);
   const wide = sans ? (WIDE[base] ?? 1) * (1 + (ROUND.has(base) ? -half / 700 : half / 1100)) : 'mwMWæœÆŒ'.includes(base) ? 1 - Math.max(0, half - 3) / 240 : 1 - half / 300;      // wide letters use the whole cell
-  const fx = x => 300 + (x - 300) * wide;
+  const fx = box ? x => x : x => 300 + (x - 300) * wide;
   // Horizontals look heavier than verticals, so the pen is a touch flatter than it is wide.
   const flat = 1 - 0.06 * Math.min(1, w / 62) - 0.03 * Math.max(0, (w - 62) / 48);
   const out = [];
@@ -46,7 +46,7 @@ function glyph(ch, w, sans) {
     let shape = outline(curves, pen);
     if (st.ring) {                                    // a dot whose hole would close is simply solid
       const xs = st.segs.map(g => g.p[0]), hole = (Math.max(...xs) - Math.min(...xs)) / 2 - pen / 2;
-      if (hole < 15 || hole + pen / 2 <= 40 || base === '•') shape = [shape.sort((a, b) => Math.max(...b.map(q => q[0])) - Math.max(...a.map(q => q[0])))[0]];
+      if (hole < 15 || hole + pen / 2 <= 40 || '•●'.includes(base)) shape = [shape.sort((a, b) => Math.max(...b.map(q => q[0])) - Math.max(...a.map(q => q[0])))[0]];
     }
     out.push(...shape.map(c => c.map(q => q.map((v, i) => i % 2 ? v * f : v))));
   } };
@@ -56,7 +56,7 @@ function glyph(ch, w, sans) {
     run(body.slice(0, 1), pen, x => 300 + (x - 300) * h, y => 350 + (y - 350) * h); run(body.slice(1), Math.min(w * .9, BASE * .9 + Math.max(0, w - BASE) * (sans ? .45 : .2)), x => x, y => y);
   } else if ('ďľťĽ'.includes(base)) {                  // the tick stays slim and steps clear of a heavier stem
     run(body.slice(0, -1), own, fx, fy); run(body.slice(-1), Math.min(w, 58), x => fx(x) + grow * .75, y => y);
-  } else if (base === '\ue001' || base === '0' && body.length > 1) { run(body.slice(0, 1), own, fx, fy); run(body.slice(1), Math.min(own, 64), x => 300 + (x - 300) * (1 - grow / 55), y => 350 + (y - 350) * (1 - grow / 120)); }
+  } else if (base === '\ue001' || base === '0' && !hang && body.length > 1) { run(body.slice(0, 1), own, fx, fy); run(body.slice(1), Math.min(own, 64), x => 300 + (x - 300) * (1 - grow / 55), y => 350 + (y - 350) * (1 - grow / 120)); }
   else run(body, own, fx, fy);
   if (marks) {
     const pen = Math.min(w, 84), all = compile(marks), top = s => Math.max(...s.segs.map(g => g.p[7])) > 300;
@@ -66,5 +66,6 @@ function glyph(ch, w, sans) {
 }
 
 const weights = JSON.parse(process.argv[2]);
-console.log(JSON.stringify({ chars: CHARSET, circled: CIRCLED, boxed: BOXED, alt: ALT, zero: ZERO, clear: CLEAR, bases: CHARSET.map(c => parts(c).base),
-  fonts: ['mono', 'sans'].flatMap(cut => Object.entries(weights).map(([style, w]) => ({ cut, style, w, glyphs: CHARSET.map(c => glyph(c, w, cut === 'sans')) }))) }));
+console.log(JSON.stringify({ circled: CIRCLED, boxed: BOXED, alt: ALT, zero: ZERO, clear: CLEAR, stroke: STROKE, hang: HANG,
+  fonts: ['mono', 'sans'].flatMap(cut => { const sans = cut === 'sans', chars = charset(sans), bases = chars.map(c => parts(c, sans).base), alike = chars.map((c, i) => like(bases[i]));
+    return Object.entries(weights).map(([style, w]) => ({ cut, style, w, chars, bases, alike, glyphs: chars.map(c => glyph(c, w, sans)) })); }) }));

@@ -68,7 +68,7 @@ function ease(half, back) {
 export function overshoot(segs, over) {
   const n = segs.length, s = segs.map(g => ({ ...g, p: [...g.p] })), closed = near(s[0].p.slice(0, 2), s[n - 1].p.slice(6));
   for (let i = closed ? 0 : 1; i < n; i++) {
-    const A = s[(i + n - 1) % n], B = s[i], y = B.p[1]; if (![0, 500, 700, 740, -240].includes(y)) continue;
+    const A = s[(i + n - 1) % n], B = s[i], y = B.p[1]; if (![0, 500, 700, 740, -200, -240].includes(y)) continue;
     const ya = A.p[1], yb = B.p[7], side = Math.sign(y - ya); if (!side || side !== Math.sign(y - yb)) continue;
     if (A.kind !== B.kind) continue;
     if (A.kind === 'line') { if (A.p[0] === A.p[6] || B.p[0] === B.p[6]) continue; A.p[5] = A.p[7] = B.p[1] = B.p[3] = y + side * over; continue; }

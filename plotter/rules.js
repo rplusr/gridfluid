@@ -19,9 +19,9 @@ const OPEN = 0.54;               // how much of the last quarter an open letter 
 // Proportional cut. Built on the round O at 0.88 of the cap height and o as a near circle.
 export const SANS = {
   slab: false, C: 344, c: 257, K: 246, foot: -60, tick: 108, hook: .74,
-  O: 340, D: 290, H: 267, B: 224, E: 204, S: 230, T: 262, A: 314, X: 286, M: 334, W: 480, Z: 226, J: 196,
-  o: 252, b: 244, n: 212, a: 208, s: 180, v: 240, x: 228, z: 194, w: 384, m: 396, k: 198,
-  fig: 238, corner: 350, dip: 190, mid: 560, wmid: 390,
+  O: 340, D: 290, H: 267, B: 224, E: 204, S: 230, T: 262, A: 314, X: 286, M: 334, W: 470, Z: 226, J: 196,
+  o: 252, b: 244, n: 212, a: 208, s: 180, v: 240, x: 228, z: 194, w: 376, m: 396, k: 198,
+  fig: 238, corner: 350, dip: 190, mid: 700, wmid: 500,
   at: { ring: 372, high: 372, eye: 164, tall: 164, mid: 328 }, ae: 402, ask: 218, pound: 160,
 };
 
@@ -94,7 +94,7 @@ export function letters(p) {
   g.S = S(p.S, 700, 360);
   g.V = `M ${c - p.A} 700 L ${c} 0 L ${c + p.A} 700`;
   g.A = `M ${c - p.A} 0 L ${c} 700 L ${c + p.A} 0\nM ${n(c - p.A * 5 / 7)} 200 L ${n(c + p.A * 5 / 7)} 200`;
-  g.W = `M ${c - p.W} 700 L ${c - n(p.W * .52)} 0 L ${c} ${p.mid} L ${c + n(p.W * .52)} 0 L ${c + p.W} 700`;
+  g.W = `M ${c - p.W} 700 L ${c - n(p.W * .5)} 0 L ${c} ${p.mid} L ${c + n(p.W * .5)} 0 L ${c + p.W} 700`;
   g.X = `M ${c - p.X + 8} 700 L ${c + p.X} 0\nM ${c + p.X - 8} 700 L ${c - p.X} 0`;
   g.Y = `M ${c - p.X} 700 L ${c} 320 L ${c + p.X} 700\nM ${c} 320 L ${c} 0`;
   g.Z = `M ${c - p.Z + 10} 700 L ${c + p.Z - 8} 700 L ${c - p.Z} 0 L ${c + p.Z} 0`;
@@ -121,7 +121,7 @@ export function letters(p) {
   { const y = p.slab ? 345 : 320, half = (a, b) => `${leave(a, n((a + b) / 2) + 2, 500, y)} H ${b} ${y} L ${b} 0`;
     g.m = `M ${l} 500 L ${l} 0\n${half(l, c)}\n${half(c, r)}`; }
   { const x = p.slab ? 255 : 195, w = p.slab ? 168 : p.n - 10;
-    g.r = `${p.slab ? `M 135 500 L ${x} 500 L ${x} 0\nM 125 0 L 425 0` : `M ${x} 500 L ${x} 0`}\n${leave(x, x + w - 14, 500, 290)} ${to(x + w - 14, 500, x + 2 * w - 14, 310, .52)}`; }
+    g.r = `${p.slab ? `M 135 500 L ${x} 500 L ${x} 0\nM 125 0 L 425 0` : `M ${x} 500 L ${x} 0`}\n${leave(x, x + 158, 500, 290)} ${to(x + 158, 500, x + 316, 330, .24)}`; }      // the arm stops just past its crest, so it never hangs
   l = c - p.a; r = c + p.a; m = c + 5;
   // The roof leans out over the bowl and stops early; the bowl sits low, so the white can get in
   { const roof = c + n(p.a * .06), belly = c - n(p.a * .12), bar = 286;
@@ -131,7 +131,7 @@ export function letters(p) {
   g.y = `M ${c - p.v} 500 L ${c} 0\nM ${c + p.v} 500 L ${n(c - p.v * .48)} -240`;
   g.x = `M ${c - p.x + 5} 500 L ${c + p.x} 0\nM ${c + p.x - 5} 500 L ${c - p.x} 0`;
   g.z = `M ${c - p.z + 6} 500 L ${c + p.z - 6} 500 L ${c - p.z} 0 L ${c + p.z} 0`;
-  g.w = `M ${c - p.w} 500 L ${c - n(p.w * .52)} 0 L ${c} ${p.wmid} L ${c + n(p.w * .52)} 0 L ${c + p.w} 500`;
+  g.w = `M ${c - p.w} 500 L ${c - n(p.w * .5)} 0 L ${c} ${p.wmid} L ${c + n(p.w * .5)} 0 L ${c + p.w} 500`;
   l = c - p.k; r = c + p.k;
   { const y0 = 185, t = .24; g.k = `M ${l} 740 L ${l} 0\nM ${r - 14} 500 L ${l} ${y0}\nM ${n(l + t * (r - 14 - l))} ${n(y0 + t * (500 - y0))} L ${r + 6} 0`; }
   if (p.slab) {
@@ -143,9 +143,9 @@ export function letters(p) {
   } else {
     g['ı'] = `M 300 500 L 300 0`;
     g.l = `M 300 740 L 300 0`;
-    g.j = `M 300 500 L 300 -90 V 160 -240 ${to(160, -240, 20, -90)}\nO 300 680 20`;
-    g.f = `${from(402, 740, 524, 605)} H 280 605 L 280 0\nM 172 500 L 428 500`;
-    g.t = `M 265 670 L 265 145 V 385 0 ${to(385, 0, 505, 145, .34)}\nM 158 500 L 422 500`;
+    g.j = `M 300 500 L 300 -95 V 160 -240 L 128 -240\nO 300 680 20`;
+    g.f = `M 442 740 L 415 740 H 280 598 L 280 0\nM 172 500 L 428 500`;
+    g.t = `M 265 670 L 265 135 V 390 0 L 422 0\nM 158 500 L 422 500`;
   }
   g.i = `${g['ı']}\nO 300 680 20`;
   g['ȷ'] = g.j.split('\n')[0];
@@ -207,6 +207,21 @@ export function letters(p) {
   { const R = c + p.o - 6, L = c - p.o + 6, x = n(c + p.o * .38), y = 230 + 230 * Math.sqrt(2 / 3 * (R - x) / BEND / (R - c));      // leaves the bowl at the bowl's own bend
     g['ð'] = `M ${c - 105} 740 C ${x} 690 ${R} ${y} ${R} 230 V ${c} 0 H ${L} 230 V ${c} 460 H ${R} 230\nM ${c - 34} 598 L ${c + 168} 716`; }
   { const w = p.slab ? 210 : 256, u = n(w * .44); g['#'] = `M ${c - u + 34} 700 L ${c - u - 34} 0\nM ${c + u + 34} 700 L ${c + u - 34} 0\nM ${c - w + 12} 470 L ${c + w + 12} 470\nM ${c - w - 12} 230 L ${c + w - 12} 230`; }
+
+  // One-stroke letters: no spur where a stem meets its curve, so the pen never lifts (m needs a second arch)
+  { const L = c - p.b, R = c + p.b, l = c - p.n, r = c + p.n, x = p.slab ? 255 : 195, w = p.n - 10, y = p.slab ? 345 : 320;
+    const over = `V ${c} 500 H ${L} 250 V ${c} 0 H ${R} 250`, under = `V ${c} 0 H ${L} 250 V ${c} 500 H ${R} 250`;
+    g.one = {
+      a: `M ${R} 0 L ${R} 250 ${over}`, q: `M ${R} -240 L ${R} 250 ${over}`, d: `M ${R} 740 L ${R} 250 ${under}`,
+      p: `M ${L} -240 L ${L} 250 V ${c} 500 H ${R} 250 V ${c} 0 H ${L} 250`, b: `M ${L} 740 L ${L} 250 V ${c} 0 H ${R} 250 V ${c} 500 H ${L} 250`,
+      g: `${from(c, -240, L, 0, .5)} H ${R} 0 L ${R} 250 ${over}`,
+      n: `M ${l} 0 L ${l} 290 V ${c} 500 H ${r} 290 L ${r} 0`, u: `M ${l} 500 L ${l} 210 V ${c} 0 H ${r} 210 L ${r} 500`,
+      r: `M ${x} 0 L ${x} 290 V ${x + 170} 500 ${to(x + 170, 500, x + 330, 330, .24)}`,
+      m: `M ${c - p.m} 0 L ${c - p.m} ${y} V ${n(c - p.m / 2)} 500 H ${c} ${y} L ${c} 0\n${leave(c, n(c + p.m / 2) + 2, 500, y)} H ${c + p.m} ${y} L ${c + p.m} 0`,
+    }; }
+  // Hanging figures: 0 1 2 are as tall as a lowercase letter, 3 4 5 7 9 hang below the line, 6 and 8 stand up as they are
+  { const move = (s, kx, ky, dy) => s.replace(/(-?\d+) (-?\d+)/g, (_, x, y) => `${n(c + (x - c) * kx)} ${n(y * ky + dy)}`);
+    g.hang = { 0: O(n(p.o * .94), 500, 250), 1: `M ${c - 110} 405 L ${c + 30} 500 L ${c + 30} 0`, 2: move(g[2], .9, 5 / 7, 0), ...Object.fromEntries([3, 4, 5, 7, 9].map(d => [d, move(g[d], 1, 1, -200)])) }; }
 
   // Letters made from letters
   g['Ø'] = g.O + `\nM ${c - n(p.O * .94)} -50 L ${c + n(p.O * .94)} 750`;

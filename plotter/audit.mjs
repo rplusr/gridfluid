@@ -1,8 +1,8 @@
 // Measures every smooth join in the pen lines: node plotter/audit.mjs
-import { CHARSET, EASE, parts, compile } from './font.js';
+import { charset, EASE, parts, compile } from './font.js';
 import { frame } from './curves.js';
 let joins = 0, corners = 0, kink = 0, jump = 0, gap = 0; const bad = [];
-for (const c of CHARSET) for (const sans of [false, true]) for (const over of [0, 10]) for (const st of compile(parts(c, sans).code, { over, ease: sans ? EASE.sans : EASE.mono })) {
+for (const sans of [false, true]) for (const c of charset(sans)) for (const over of [0, 10]) for (const st of compile(parts(c, sans).code, { over, ease: sans ? EASE.sans : EASE.mono })) {
   const s = st.segs, n = s.length, closed = n > 1 && Math.hypot(s[0].p[0] - s[n - 1].p[6], s[0].p[1] - s[n - 1].p[7]) < 1e-6;
   for (const g of s) if (g.kind === 'curve') {                     // a bend much tighter than both its ends is a spike
     const k = Array.from({ length: 21 }, (_, i) => Math.abs(frame(g.p, i / 20).k)), end = Math.max(k[0], k[20], 0.0025), top = Math.max(...k);

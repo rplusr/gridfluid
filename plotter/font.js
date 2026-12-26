@@ -64,10 +64,10 @@ M 250 510 L 90 350 L 250 190`,
 M 140 420 L 300 580 L 460 420`,
 '↓': `M 300 580 L 300 120
 M 140 280 L 300 120 L 460 280`,
-'↗': `M 140 190 L 460 510
-M 210 510 L 460 510 L 460 260`,
-'↘': `M 140 510 L 460 190
-M 210 190 L 460 190 L 460 440`,
+'↗': `M 110 160 L 490 540
+M 190 540 L 490 540 L 490 240`,
+'↘': `M 110 540 L 490 160
+M 190 160 L 490 160 L 490 460`,
 '{': `M 410 780 L 375 780 H 290 695 L 290 440 V 190 350 H 290 260 L 290 5 V 375 -80 L 410 -80`,
 '}': `M 190 780 L 225 780 H 310 695 L 310 440 V 410 350 H 310 260 L 310 5 V 225 -80 L 190 -80`,
 '<': `M 480 560 L 120 350 L 480 140`,
@@ -114,10 +114,10 @@ M 410 560 L 190 140`,
 M 130 110 L 470 110`,
 '≥': `M 130 620 L 470 430 L 130 240
 M 130 110 L 470 110`,
-'↖': `M 460 190 L 140 510
-M 390 510 L 140 510 L 140 260`,
-'↙': `M 460 510 L 140 190
-M 390 190 L 140 190 L 140 440`,
+'↖': `M 490 160 L 110 540
+M 410 540 L 110 540 L 110 240`,
+'↙': `M 490 540 L 110 160
+M 410 160 L 110 160 L 110 460`,
 'Æ': `M 530 700 L 300 700 L 60 0
 M 310 700 L 310 0 L 535 0
 M 135 220 L 310 220
@@ -149,7 +149,7 @@ M 350 600 L 440 710`,
 // Arrows that turn, and a few signs that go with them
 Object.assign(G, {
 '↔': `M 80 350 L 520 350\nM 215 485 L 80 350 L 215 215\nM 385 485 L 520 350 L 385 215`,
-'↕': `M 300 120 L 300 580\nM 165 445 L 300 580 L 435 445\nM 165 255 L 300 120 L 435 255`,
+'↕': `M 300 80 L 300 620\nM 150 470 L 300 620 L 450 470\nM 150 230 L 300 80 L 450 230`,
 '↩': `M 80 260 L 395 260 H 520 385 V 395 510 L 330 510\nM 240 420 L 80 260 L 240 100`,
 '↪': `M 520 260 L 205 260 H 80 385 V 205 510 L 270 510\nM 360 420 L 520 260 L 360 100`,
 '↵': `M 520 570 L 520 260 L 80 260\nM 240 420 L 80 260 L 240 100`,
@@ -159,6 +159,20 @@ Object.assign(G, {
 '⌫': `M 230 560 L 525 560 L 525 140 L 230 140 L 75 350 Z\nM 305 430 L 445 270\nM 445 430 L 305 270`,
 '○': `O 300 350 210`, '◉': `O 300 350 210\nO 300 350 25`, '□': `M 95 145 L 95 555 L 505 555 L 505 145 Z`,
 });
+
+// Line drawing, for boxes and diagrams typed in the Mono. Strokes run to the edges of the cell and the line, so
+// neighbours join: 0 to 600 across, ROOF to BED down (one line at the font's own line height).
+const [ROOF, BED] = [991, -289], ARM = { l: 'L 0 350', r: 'L 600 350', u: `L 300 ${ROOF}`, d: `L 300 ${BED}` };
+const arms = s => s.split(' ').map(a => a.length === 2 ? `M ${ARM[a[0]].slice(2)} L 300 350 ${ARM[a[1]]}` : a).join('\n');
+export const DRAWING = {
+  '─': `M 0 350 L 600 350`, '│': `M 300 ${ROOF} L 300 ${BED}`,
+  '┌': arms('rd'), '┐': arms('ld'), '└': arms('ru'), '┘': arms('lu'),
+  '├': `M 300 ${ROOF} L 300 ${BED}\nM 300 350 L 600 350`, '┤': `M 300 ${ROOF} L 300 ${BED}\nM 0 350 L 300 350`,
+  '┬': `M 0 350 L 600 350\nM 300 350 L 300 ${BED}`, '┴': `M 0 350 L 600 350\nM 300 350 L 300 ${ROOF}`, '┼': `M 0 350 L 600 350\nM 300 ${ROOF} L 300 ${BED}`,
+  '╭': `M 600 350 L 540 350 H 300 110 L 300 ${BED}`, '╮': `M 0 350 L 60 350 H 300 110 L 300 ${BED}`,
+  '╰': `M 600 350 L 540 350 H 300 590 L 300 ${ROOF}`, '╯': `M 0 350 L 60 350 H 300 590 L 300 ${ROOF}`,
+};
+Object.assign(G, DRAWING, { '●': `O 300 350 190` });
 const RAISE = 190, BELOW = ['\u0326', '\u0327', '\u0328'];
 
 const lift = (src, dy) => !dy ? src : src.split('\n').map(line => {
@@ -175,7 +189,7 @@ const FOOT = p => ({ i: 300, a: 300 + p.a, A: 300 + p.A - 6, u: 300 + p.n, E: 30
 const LATVIAN = 'gGkKlLnNrR';                        // these take a comma, and g wears it on top
 const REACH = { '\u0308': [650, 690], '\u0307': [650, 690], '\u0304': [650, 650], '\u030a': [605, 725], '\u0303': [620, 710], '\u0306': [605, 710] };      // lowest and highest pen line; the rest run 600 to 700
 const DOTLESS = { i: 'ı', j: 'ȷ' }, bare = (b, marks) => DOTLESS[b] && marks.some(m => !BELOW.includes(m)) ? DOTLESS[b] : b;
-function accents(base, marks, p) {
+function accents(base, marks, p, foot = FOOT(p)) {
   const up = base === base.toUpperCase() && base !== base.toLowerCase(); let floor = 0;
   return marks.map(m => {
     if (m === '\u0327' && LATVIAN.includes(base)) return base === 'g' ? `M 325 725 L 280 605` : MARKS['\u0326'];
@@ -184,7 +198,7 @@ function accents(base, marks, p) {
       const [lo, hi] = REACH[m] || [600, 700], dot = p === MONO && lo === 650 && hi === 690 ? 13 : 0; dy = up ? RAISE : base === 'l' ? 240 : 0;
       if (floor) dy = Math.max(dy, floor - lo + dot); floor = hi + dot + dy + 116;
     }
-    const s = lift(p === MONO ? MARKS[m] : MARKS[m].replace(/670 33/g, `670 ${DOT.mark}`), dy), to = m === '\u0328' && FOOT(p)[base]; if (!to) return s;
+    const s = lift(p === MONO ? MARKS[m] : MARKS[m].replace(/670 33/g, `670 ${DOT.mark}`), dy), to = m === '\u0328' && foot[base]; if (!to) return s;
     let i = 0; return s.replace(/[A-Z]|-?\d+/g, t => { if (/[A-Z]/.test(t)) { i = 0; return t; } return i++ % 2 ? t : String(+t + to - 400); });
   }).join('\n');
 }
@@ -236,6 +250,7 @@ const SANS = { ...Object.fromEntries([...'.:;!…¡¿÷·'].map(c => [c, G[c].re
 const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', FIG = '0123456789', code = (s, at) => [...s].map((c, i) => [c, String.fromCodePoint(at + i)]);
 export const CIRCLED = Object.fromEntries([...code(AZ, 0x24b6), ...code(AZ.toLowerCase(), 0x24d0), ['0', '⓪'], ...code(FIG.slice(1), 0x2460)]);
 export const BOXED = Object.fromEntries([...code(AZ, 0x1f130), ...code(AZ.toLowerCase(), 0xe100), ...code(FIG, 0xe130)]);
+// Sans only: one-stroke letters, with every accented form, and hanging figures. ALTERNATE says which letter each one stands in for
 export const ALT = { '&': '\ue000' }, ZERO = { 0: '\ue001' }, CLEAR = { l: '\ue002', I: '\ue003' };
 const FRAMES = {
   mono: { ring: 250, k: .47, w: 235, h: 335, r: 120, kb: .62 },
@@ -263,10 +278,19 @@ export const SHEET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01
 export const CHARSET = [...new Set([...Object.keys(G), ...Array.from({ length: 0x24f - 0xa0 }, (_, i) => String.fromCodePoint(0xa1 + i))])]
   .filter(c => [...c].length === 1 && source(c)).sort((a, b) => a.codePointAt() - b.codePointAt());
 
+const ALTERNATE = {}, step = at => (ch, i) => { const e = String.fromCodePoint(at + i); ALTERNATE[e] = ch; return [ch, e]; };
+export const STROKE = Object.fromEntries(CHARSET.filter(c => SANS.one[bare(c.normalize('NFD')[0], [])] && !G[c] || SANS.one[c]).map(step(0xe200)));
+export const HANG = Object.fromEntries(Object.keys(SANS.hang).map(step(0xe300)));
+export const like = c => ALTERNATE[c] ?? c;
+/** What each cut can draw: the alternates belong to the Sans, line drawing to the Mono. */
+export const charset = sans => sans ? [...CHARSET.filter(c => !DRAWING[c]), ...Object.keys(ALTERNATE)] : CHARSET;
+
 /** Code of a character split into its letter and its accents, which the font builder weights separately. */
 export const EASE = { sans: .34, mono: .42 };          // how far a curve's ease reaches back into the straight before it
 export function parts(ch, sans = false) {
-  const g = c => sans && SANS[c] || G[c];
+  const g = c => sans && SANS[c] || G[c], was = ALTERNATE[ch];
+  if (was && SANS.hang[was]) return { base: ch, code: SANS.hang[was], marks: '' };
+  if (was) { const [b, ...m] = was.normalize('NFD'); return { base: STROKE[b], code: SANS.one[b], marks: accents(b, m, WIDER, { a: 300 + WIDER.b, u: 300 + WIDER.n }) }; }
   if (G[ch]) return { base: ch, code: g(ch), marks: '' };
   const [b, ...m] = ch.normalize('NFD'), base = bare(b, m);
   return { base, code: g(base), marks: accents(b, m, sans ? WIDER : MONO) };
