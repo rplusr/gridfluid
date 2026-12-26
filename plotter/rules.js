@@ -17,10 +17,10 @@ const OPEN = 0.54;               // how much of the last quarter an open letter 
 // Half-widths, measured from the middle of the letter to the middle of the stroke.
 export const MONO = {
   slab: true, tick: 98, hook: .74,
-  O: 218, D: 205, H: 200, B: 192, E: 188, S: 196, T: 218, A: 226, X: 212, M: 212, W: 236, Z: 200, J: 165,
-  o: 204, b: 196, n: 186, a: 180, s: 178, v: 200, x: 192, z: 184, w: 234, m: 222, k: 186,
-  fig: 194, corner: 270, dip: 270, mid: 470, wmid: 350,
-  at: { ring: 240, high: 370, eye: 106, tall: 156, mid: 330 }, ae: 240, ask: 178, pound: 145,
+  O: 218, D: 205, H: 200, B: 192, E: 188, S: 196, T: 218, A: 226, X: 212, M: 212, W: 242, Z: 200, J: 165,
+  o: 204, b: 196, n: 186, a: 180, s: 178, v: 200, x: 192, z: 184, w: 240, m: 230, k: 186,
+  fig: 194, corner: 270, dip: 270, mid: 440, wmid: 350,
+  at: { ring: 240, high: 370, eye: 106, tall: 156, mid: 330 }, ae: 243, ask: 178, pound: 145,
 };
 // Proportional cut. Built on the round O at 0.88 of the cap height and o as a near circle.
 export const SANS = {
@@ -105,7 +105,9 @@ export function letters(p) {
   g.h = `M ${l} 740 L ${l} 0\n${arch(l, r)}`;
   g.u = `M ${l} 500 L ${l} 205 V ${c - 5} 0 H ${r} 205\nM ${r} 500 L ${r} 0`;
   l = c - p.m; r = c + p.m;
-  g.m = `M ${l} 500 L ${l} 0\n${arch(l, c)}\n${arch(c, r)}`;
+  // m's arches are half as wide, so they spring from higher up. At n's height they would come to a point
+  { const y = p.slab ? 345 : 320, half = (a, b) => `M ${a} ${y} V ${n((a + b) / 2) + 3} 500 H ${b} ${y} L ${b} 0`;
+    g.m = `M ${l} 500 L ${l} 0\n${half(l, c)}\n${half(c, r)}`; }
   { const x = p.slab ? 255 : 195, w = p.slab ? 164 : p.n - 22;
     g.r = `${p.slab ? `M 135 500 L ${x} 500 L ${x} 0\nM 125 0 L 425 0` : `M ${x} 500 L ${x} 0`}\nM ${x} 295 V ${x + w - 14} 500 ${to(x + w - 14, 500, x + 2 * w - 20, 330, .5)}`; }
   l = c - p.a; r = c + p.a; m = c + 5;
@@ -154,9 +156,9 @@ export function letters(p) {
     g['@'] = `M ${x} ${mid} V ${c} ${mid + tall} H ${c - eye} ${mid} V ${c} ${low} H ${x} ${mid}\nM ${x} ${mid + n(tall * .72)} L ${x} ${turnY} V ${n((x + R) / 2)} ${low} H ${R} ${turnY} L ${R} ${mid} V ${c} ${mid + high} H ${L} ${mid} V ${c} ${mid - high} ${to(c, mid - high, R, mid, .42)}`; }
 
   // Joined letters: two bowls either side of one spine, ending like a and e
-  { const w = p.ae, L = c - w, R = c + w, i = n(c - w / 2), j = n(c + w / 2), tail = `M ${c} 180 V ${j} 0 ${to(j, 0, R, 250)}`;
-    g['æ'] = `${from(i, 500, L + 4, 290, .5)} H ${c} 320 L ${c} 180 V ${i - 10} 0 H ${L} 138 V ${i - 10} 275 L ${R} 275 V ${j} 500 H ${c} 320\n${tail}`;
-    g['œ'] = `M ${c} 320 V ${i} 500 H ${L} 250 V ${i} 0 H ${c} 180 L ${c} 320 V ${j} 500 H ${R} 275 L ${c} 275\n${tail}`; }
+  { const w = p.ae, L = c - w, R = c + w, i = n(c - w / 2), j = n(c + w / 2), tail = `M ${c} ${p.slab ? 160 : 180} V ${j} 0 ${to(j, 0, R, 250)}`;
+    g['æ'] = `${from(i, 500, L + 4, 290, .5)} H ${c} ${p.slab ? 345 : 320} L ${c} ${p.slab ? 160 : 180} V ${i - 10} 0 H ${L} 138 V ${i - 10} 275 L ${R} 275 V ${j} 500 H ${c} ${p.slab ? 345 : 320}\n${tail}`;
+    g['œ'] = `M ${c} ${p.slab ? 345 : 320} V ${i} 500 H ${L} 250 V ${i} 0 H ${c} ${p.slab ? 160 : 180} L ${c} ${p.slab ? 345 : 320} V ${j} 500 H ${R} 275 L ${c} 275\n${tail}`; }
 
   // Alternate ampersand: E and t in two strokes, the t growing out of the foot of the E
   { const w = p.ask + 6, x = c - 30, R = x + w + 22; g['\ue000'] = `${from(x, 700, x + w - 18, 545)} H ${x - w + 22} 535 V ${x} 360 L ${R + 78} 360\nM ${x} 360 H ${x - w} 180 V ${x + 6} 0 H ${R} 185 L ${R} 500`; }

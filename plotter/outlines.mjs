@@ -6,7 +6,7 @@ const BASE = 62;
 const set = (chars, v) => Object.fromEntries([...chars].map(c => [c, v]));
 // Crowded letters take on less of the extra weight, so they don't turn into dark spots.
 const CROWD = { ...set('aegs', .95), ...set('M8Bß®©¥£¢*ẞ', .88), ...set('mwW@%#&$€æœÆŒ¶', .76), '§': .75 };
-Object.assign(CROWD, { '@': .5, '\ue000': .8, '⌫': .25, W: .62, M: .76, B: .82, m: .72 });
+Object.assign(CROWD, { '@': .5, '\ue000': .8, '⌫': .25, W: .62, M: .76, B: .82, m: .6, æ: .46, œ: .5 });
 const ROOMY = { ...CROWD, ...set('mwWMBæœÆŒ', .94), '@': .66, '%': .85 };   // the proportional cut gives them space instead
 const CAPS = new Set('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ØÆŒÐĐÞŁẞß&@%€£$¥§¶#');
 // Proportional cut: the few symbols the rules don't draw, widened to match.
@@ -27,7 +27,7 @@ function glyph(ch, w, sans) {
   let fy = warp('.,:;…‚„'.includes(base) ? [[28, 28 + half]] : '!?'.includes(base) ? [[28, 28 + half], [190, 190 + 2.2 * grow], [700, 700 - half]]
     : '¡¿'.includes(base) ? [[-190, -190 + half], [320, 320 - 2.2 * grow], [482, 482 - half]]
     : '○◉□⌫'.includes(base) ? [[0, 0]] : base === '\ue000' ? [[0, half], [700, 700 - half]] : base === '@' ? [[-42, -42 + half], [700, 700 - half]] : CAPS.has(base) ? [[0, half], [700, 700 - half]] : /\p{L}/u.test(base) ? [[0, half], [500, 500 - half]] : [[0, 0]]);
-  const wide = sans ? (WIDE[base] ?? 1) * (1 + half / 420) : 1 - half / 210;
+  const wide = sans ? (WIDE[base] ?? 1) * (1 + half / 420) : 'mwMWæœÆŒ'.includes(base) ? 1 - Math.max(0, half - 3) / 240 : 1 - half / 210;      // wide letters use the whole cell
   const fx = x => 300 + (x - 300) * wide;
   // Horizontals look heavier than verticals, so the pen is a touch flatter than it is wide.
   const flat = 1 - 0.06 * Math.min(1, w / 62) - 0.03 * Math.max(0, (w - 62) / 48);
