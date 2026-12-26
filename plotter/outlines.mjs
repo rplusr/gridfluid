@@ -42,7 +42,11 @@ function glyph(ch, w, sans) {
       const dx = fx(cx) - cx, dy = cy === 680 ? 0 : fy(cy) - cy; X = x => x + dx; Y = y => y + dy;
     }
     const f = st.ring ? 1 : flat;
-    const curves = st.segs.map(g => g.p.map((v, i) => i % 2 ? Y(v) / f : X(v)));
+    let curves = st.segs.map(g => g.p.map((v, i) => i % 2 ? Y(v) / f : X(v)));
+    if (st.ring && w < 22) {                          // under a hairline pen a full dot shouts, so it shrinks with the pen. One on the baseline stays on it
+      const ends = curves.map(c => c.slice(0, 2)), xs = ends.map(e => e[0]), ys = ends.map(e => e[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, R = (Math.max(...xs) - Math.min(...xs)) / 2, k = (w + 2) / 24;
+      if (R < 40) curves = curves.map(c => c.map((v, i) => i % 2 ? cy + (v - cy) * k - (cy < 60 && cy > -60 ? R * (1 - k) : 0) : cx + (v - cx) * k));
+    }
     let shape = outline(curves, pen);
     if (st.ring) {                                    // a dot whose hole would close is simply solid
       const xs = st.segs.map(g => g.p[0]), hole = (Math.max(...xs) - Math.min(...xs)) / 2 - pen / 2;

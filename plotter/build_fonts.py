@@ -20,12 +20,13 @@ from fontTools.pens.areaPen import AreaPen
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from fontTools.ttLib import TTFont
+from fontTools.ttLib import TTFont, newTable
+from fontTools.ttLib.tables.ttProgram import Program
 from ttfautohint import ttfautohint
 
 HERE = Path(__file__).parent
-VERSION, K = "1.700", 2                                # 2000 units per em
-WEIGHTS = {"Thin": (100, 22), "Light": (300, 42), "Regular": (400, 62), "Medium": (500, 82), "Bold": (700, 110)}
+VERSION, K = "1.800", 2                                # 2000 units per em
+WEIGHTS = {"Ultralight": (100, 10), "Thin": (200, 22), "Light": (300, 42), "Regular": (400, 62), "Medium": (500, 82), "Bold": (700, 110)}
 FAMILIES = {"mono": "Gridfluid Mono", "sans": "Gridfluid Sans"}
 
 # ---------- outlines ----------
@@ -297,7 +298,10 @@ def build(font, sets):
     if fea: addOpenTypeFeaturesFromString(fb.font, fea)
     out = HERE / "fonts" / family.replace(" ", ""); out.mkdir(parents=True, exist_ok=True); path = out / f"{ps}.ttf"
     fb.save(path)
-    path.write_bytes(ttfautohint(in_buffer=path.read_bytes(), no_info=True, hinting_range_min=8, hinting_range_max=60, hinting_limit=200))
+    if w >= 40: path.write_bytes(ttfautohint(in_buffer=path.read_bytes(), no_info=True, hinting_range_min=8, hinting_range_max=60, hinting_limit=200))
+    else:                                               # Ultralight and Thin are finer than a pixel at small sizes: snapping only makes letters uneven, so they ship smooth and unhinted
+        f = TTFont(path); f["gasp"] = g = newTable("gasp"); g.version, g.gaspRange = 1, {65535: 15}
+        f["prep"] = q = newTable("prep"); q.program = Program(); q.program.fromBytecode(b"\xb8\x01\xff\x85\xb0\x04\x8d"); f["maxp"].maxStackElements = max(f["maxp"].maxStackElements, 1); f.save(path)      # keeps a line finer than a pixel from breaking up
     f = TTFont(path); f.flavor = "woff2"; f.save(path.with_suffix(".woff2")); t = f["glyf"]
     ys = [v for n in glyphs if n != "space" for v in (t[n].yMin, t[n].yMax)]
     print(f"{family} {style}: {len(glyphs)} glyphs, height {min(ys)//K} to {max(ys)//K}, hinted {'fpgm' in f}, kerning {str(len(pairs)) + ' pairs' if cut == 'sans' else 'none (fixed width)'}, O has {len(t['O'].coordinates)} points")

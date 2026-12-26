@@ -166,7 +166,7 @@ export function mono(p = MONO) {
   // Letters made from letters
   g['Ø'] = g.O + `\nM ${c - n(p.O * .94)} -50 L ${c + n(p.O * .94)} 750`;
   g['ø'] = g.o + `\nM ${c - p.o + 8} -45 L ${c + p.o - 8} 545`;
-  g['Ð'] = g['Đ'] = g.D + `\nM ${c - p.D - 72} 360 L ${c + 10} 360`;
+  g['Ð'] = g['Đ'] = g.D + `\nM ${c - p.D - 38} 360 L ${c + 10} 360`;
   g['đ'] = g.d + `\nM ${c + p.b - 175} 625 L ${c + p.b + 78} 625`;
   g['þ'] = g.b.replace(/L (\d+) 0\n/, 'L $1 -240\n');
   g['Þ'] = `M ${c - p.B} 700 L ${c - p.B} 0\nM ${c - p.B} 550 L ${c + p.B - 190} 550 H ${c + p.B} 360 V ${c + p.B - 190} 170 L ${c - p.B} 170`;

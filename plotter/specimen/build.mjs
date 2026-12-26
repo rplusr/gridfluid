@@ -4,7 +4,7 @@
 import { createRequire } from 'module'; import { writeFileSync, readFileSync } from 'fs'; import { fileURLToPath } from 'url'; import { dirname, join } from 'path';
 import { CHARSET, DRAWING, CIRCLED, BOXED, ALT, parts, compile } from '../font.js'; import { SANS } from '../rules.js'; import { MARKS, mark } from './marks.mjs'; import { COUNCILS } from './councils.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const W = [['Thin', 100, 22], ['Light', 300, 42], ['Regular', 400, 62], ['Medium', 500, 82], ['Bold', 700, 110]];
+const W = [['Ultralight', 100, 10], ['Thin', 200, 22], ['Light', 300, 42], ['Regular', 400, 62], ['Medium', 500, 82], ['Bold', 700, 110]];
 const face = ['Mono', 'Sans'].flatMap(c => W.map(([n, w]) => `@font-face{font-family:G${c};font-weight:${w};src:url(../fonts/Gridfluid${c}/Gridfluid${c}-${n}.ttf)}`)).join('');
 const LIME = '#f7f7f4', INK = '#101011', SHOAL = '#e2e2de', RED = '#ff4a12', SEA = INK, OCHRE = RED, GOLD = RED;      // four colours: white, black, warm grey, orange
 
@@ -33,17 +33,17 @@ const points = (ch, x, y, k, c, bg) => line(ch).flatMap(s => s.segs.map(g => { c
 { const top = Y(18), sx = X(0) + 7, sy = top + 7, sw = X(4) - U - sx, sh = 54, hz = sy + 36, cx = sx + sw * .64, R = 26, lines = []; const px = sx + sw + 8, pw = X(8) - U - 7 - px;
   for (let i = 0; i < 17; i++) { const y = hz - 1.5 - i * 1.5, d = R * R - (y - hz + 3) ** 2; if (d > 9 && y > sy + 4) lines.push(L(cx - Math.sqrt(d), y, cx + Math.sqrt(d), y, RED, .16 + i * .062)); }
   for (let i = 0; i < 8; i++) { const y = hz + 1.7 + i * 1.6 + i * i * .07, g = 15 - i * 1.5, w = .16 + i * .09; lines.push(L(sx + 5, y, cx - g, y, LIME, w), L(cx - g + 3, y, cx + g - 3, y, RED, w), L(cx + g, y, sx + sw - 5, y, LIME, w)); }
-  const knobs = W.map(([n], i) => { const x = px + pw * (i + .5) / 5, y = sy + 19, r = 8.4, a = v => (v * Math.PI) / 180, t = -135 + 270 * i / 4, p = (v, q) => [x + q * Math.sin(a(v)), y - q * Math.cos(a(v))]; const A = p(-135, r + 2.2), B = p(t, r + 2.2);
+  const knobs = W.map(([n], i) => { const x = px + pw * (i + .5) / W.length, y = sy + 19, r = 6.5, a = v => (v * Math.PI) / 180, t = -135 + 270 * i / (W.length - 1), p = (v, q) => [x + q * Math.sin(a(v)), y - q * Math.cos(a(v))]; const A = p(-135, r + 2.2), B = p(t, r + 2.2);
     return C(x, y, r, `fill="${INK}"`) + (i ? `<path d="M${A}A${r + 2.2} ${r + 2.2} 0 ${t > 45 ? 1 : 0} 1 ${B}" fill="none" stroke="${RED}" stroke-width=".9" stroke-linecap="round"/>` : '') + L(...p(t, r * .5), ...p(t, r * .84), LIME, .9) + st(x, y + 17, 9, n.toLowerCase(), INK, `${mid} font-weight="500"`); }).join('');
   const keys = [...'Gridfluatosen&R?84@gyk→%'], kw = (wide(8) - 14 - 11 * 2) / 12, ky = sy + sh + 6;
   const pads = keys.map((n, i) => { const x = sx + (i % 12) * (kw + 2), y = ky + (i / 12 | 0) * 21, on = i === 2, dk = i % 7 === 4; return `<rect x="${r2(x)}" y="${y + .5}" width="${r2(kw)}" height="19" rx="2.6" fill="${on ? '#c93508' : dk ? '#000' : '#bdbdb8'}"/><rect x="${r2(x)}" y="${y}" width="${r2(kw)}" height="19" rx="2.6" fill="${on ? RED : dk ? '#1d1d1f' : LIME}"/>` + st(x + kw / 2, y + 12.6, 27, n === '&' ? '&amp;' : n, dk ? LIME : INK, `${mid} font-weight="400"`); }).join('');
   const scale = [...Array(41)].map((_, i) => L(px + 3 + i * (pw - 6) / 40, sy + 44 - (i % 10 ? 0 : 2), px + 3 + i * (pw - 6) / 40, sy + 48, INK, i % 10 ? .18 : .35)).join('') + C(px + 3 + (pw - 6) * .62, sy + 52, 1.1, `fill="${RED}"`);
   page('Cover', RED, INK, art(`<rect x="${X(0)}" y="${top}" width="${wide(8)}" height="140" rx="9" fill="${SHOAL}"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="4" fill="${INK}"/>` + lines.join('') + L(sx + 5, hz, sx + sw - 5, hz, LIME, .2) + st(sx + 5, sy + 8, 8, '31.95° S', RED, mono) + st(sx + 5, sy + 12, 8, '115.86° E', RED, mono) + st(sx + sw - 5, sy + 8, 8, 'pen down', RED, `${mono} ${end}`) + knobs + scale + pads) +
-    T(0, 12, 'Gridfluid', { w: 500, s: 160, n: 6, fit: 1, ls: -.025 }) + T(6, 4, 'A single-line typeface<br>in two cuts and five weights', {}) + T(6, 7, 'Drawn on the edge<br>of the Indian Ocean', {}) + T(6, 11, 'Specimen 3<br>Summer 2026–27', {}), { bare: 1 }); }
+    T(0, 12, 'Gridfluid', { w: 500, s: 160, n: 6, fit: 1, ls: -.025 }) + T(6, 4, 'A single-line typeface<br>in two cuts and six weights', {}) + T(6, 7, 'Drawn on the edge<br>of the Indian Ocean', {}) + T(6, 11, 'Specimen 3<br>Summer 2026–27', {}), { bare: 1 }); }
 
 // ---------- 3 weights as soundings ----------
-page('Ten styles', SHOAL, INK, art(W.map((w, i) => rule(8 + i * 6, INK)).join('') + rule(38, INK) + W.map(([, , p], i) => C(X(7) + 6, Y(8 + i * 6) + 15, p / 26, `fill="${INK}"`)).join('')) +
-  W.map(([n, w], i) => T(0, 12.4 + i * 6 - .4, ['Cottesloe', 'Leighton', 'Rottnest', 'Fremantle', 'Kwinana'][i], { s: 60, w, lh: 4, n: 4, pre: 1 }) + T(4, 12 + i * 6, ['Cottesloe', 'Leighton', 'Rottnest', 'Fremantle', 'Kwinana'][i], { s: 44, w, lh: 4, n: 3, m: 1, pre: 1 }) + T(7, 9.5 + i * 6 - .5, `${n}`, { n: 1 }) + T(7, 9 + i * 6, String(w), { n: 1, al: 'right' })).join('') +
+page('Twelve styles', SHOAL, INK, art(W.map((w, i) => rule(8 + i * 5, INK)).join('') + rule(38, INK) + W.map(([, , p], i) => C(X(7) + 6, Y(8 + i * 5) + 15, p / 26, `fill="${INK}"`)).join('')) +
+  W.map(([n, w], i) => T(0, 11.8 + i * 5 - .4, ['Exmouth', 'Cottesloe', 'Leighton', 'Rottnest', 'Fremantle', 'Kwinana'][i], { s: 54, w, lh: 4, n: 4, pre: 1 }) + T(4, 11.4 + i * 5, ['Exmouth', 'Cottesloe', 'Leighton', 'Rottnest', 'Fremantle', 'Kwinana'][i], { s: 40, w, lh: 4, n: 3, m: 1, pre: 1 }) + T(7, 9.5 + i * 5 - .5, `${n}`, { n: 1 }) + T(7, 9 + i * 5, String(w), { n: 1, al: 'right' })).join('') +
   T(0, 6, 'Gridfluid Sans', { w: 500 }) + T(4, 6, 'Gridfluid Mono', { w: 500 }) + T(7, 6, 'Pen', { n: 1, w: 500 }) );
 
 // ---------- 4 one word ----------
@@ -67,9 +67,9 @@ page('One word', INK, GOLD, art(mark('Black swan', X(6), Y(6), wide(2), GOLD, .5
     T(0, 20, 'g', { m: 1, c: GOLD }) + T(0, 21, code.map(l => l.replace(/ (?=[MLHVCO] )/g, '\n  ')).join('\n'), { m: 1, n: 3, pre: 1, c: GOLD }) +
     T(0, 39, `${line('g').length} strokes, ${line('g').reduce((n, q) => n + q.segs.length, 0)} segments`, { m: 1, n: 3 })); }
 
-// ---------- 7 five nibs ----------
-page('Five nibs', OCHRE, INK, art(W.map(([n, , p], i) => { const k = .064, x = X(0) + i * wide(8) / 5 + 4, cx = x + 6.4; const ring = [...Array(5)].map((_, j) => C(cx, Y(36) - 2, 2 + j * 2.1, `fill="none" stroke="${INK}" stroke-width="${j === i ? .5 : .15}"`)).join(''); return pen('R', x - span('R')[0] * k, Y(22), k, p, INK) + ring + C(cx, Y(36) - 2, p * k / 2 * 1.0, `fill="${INK}"`); }).join('') + rule(25, INK)) +
-  T(0, 6, 'The path never changes. Only the pen does.', { s: 22, w: 500, lh: 2, n: 8 }) + W.map(([n, w, p], i) => `<div style="position:absolute;left:${r2(i * wide(8) / 5)}mm">${T(0, 27, n, { n: 1, w: 500 }) + T(0, 28, `${p} units`, { m: 1, n: 1 })}</div>`).join(''));
+// ---------- 7 six nibs ----------
+page('Six nibs', OCHRE, INK, art(W.map(([n, , p], i) => { const k = .056, x = X(0) + i * wide(8) / W.length + 4, cx = x + 6.4; const ring = [...Array(W.length)].map((_, j) => C(cx, Y(36) - 2, 2 + j * 1.8, `fill="none" stroke="${INK}" stroke-width="${j === i ? .5 : .15}"`)).join(''); return pen('R', x - span('R')[0] * k, Y(22), k, p, INK) + ring + C(cx, Y(36) - 2, p * k / 2 * 1.0, `fill="${INK}"`); }).join('') + rule(25, INK)) +
+  T(0, 6, 'The path never changes. Only the pen does.', { s: 22, w: 500, lh: 2, n: 8 }) + W.map(([n, w, p], i) => `<div style="position:absolute;left:${r2(i * wide(8) / W.length)}mm">${T(0, 27, n, { n: 1, w: 500 }) + T(0, 28, `${p} units`, { m: 1, n: 1 })}</div>`).join(''));
 
 // ---------- 8 the race ----------
 { const R = [['14 Sep', 'Liberty', 70], ['15 Sep', 'Liberty', 93], ['18 Sep', 'Australia II', 194], ['20 Sep', 'Liberty', 43], ['21 Sep', 'Australia II', 107], ['22 Sep', 'Australia II', 205], ['26 Sep', 'Australia II', 41]], t = s => `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`;
@@ -159,7 +159,7 @@ page('Kerning', INK, LIME, art(rule(7, LIME) + rule(23, LIME) + mark('Aviators',
   page('Languages', INK, LIME, art(LG.map((_, i) => rule(5 + i * 3.5, LIME, 0, 8, .15)).join('')) + LG.map(([a, b], i) => T(0, 7.5 + i * 3.5, a, { n: 1, c: GOLD }) + T(1, 7.5 + i * 3.5, b, { s: i % 3 === 2 ? 23 : 28, m: i % 3 === 2, w: [400, 700, 300, 500][i % 4], lh: 3, n: 7, pre: 1 })).join('')); }
 
 // ---------- 19 colophon ----------
-{ const rows = [['Family', 'Sans and Mono'], ['Weights', 'Thin, Light, Regular, Medium, Bold'], ['Characters', String(CHARSET.length + 1)], ['Features', 'kern, liga, calt, tnum, onum, zero, case, cpsp, ss01 to ss05'], ['Formats', 'TTF, WOFF2'], ['Version', '1.7, December 2026']];
+{ const rows = [['Family', 'Sans and Mono'], ['Weights', 'Ultralight, Thin, Light, Regular, Medium, Bold'], ['Characters', String(CHARSET.length + 1)], ['Features', 'kern, liga, calt, tnum, onum, zero, case, cpsp, ss01 to ss05'], ['Formats', 'TTF, WOFF2'], ['Version', '1.8, December 2026']];
   const hz = Y(20); let s = [...Array(18)].map((_, i) => L(0, hz + i * i * .33 + i * 1.6, 297, hz + i * i * .33 + i * 1.6, INK, .15 + i * .11)).join('') ; const R = 24; for (let i = 1; i < 11; i++) { const y = hz - i * 2.2, d = R * R - (i * 2.2) ** 2; if (d > 0) s += L(X(6) - Math.sqrt(d), y, X(6) + Math.sqrt(d), y, LIME, .3 + i * .15); }
   page('Colophon', RED, INK, `<div style="position:absolute;inset:0;overflow:hidden">${art(s + mark('Black swan', X(2), hz - 13.4, 16, INK, .4))}</div><div style="position:absolute;left:0;right:0;top:${Y(22)}mm;bottom:0;background:${LIME}"></div>` + T(0, 7, 'Knock off', { s: 40, w: 700, lh: 3, n: 4, ls: -.02 }) +
     rows.map(([a, b], i) => T(0, 25 + i * 2, a, { n: 1 }) + T(1, 25 + i * 2, b, { n: 3, w: 500 })).join('') + T(4, 25, 'Set on 8 columns with 5 mm gutters and a 5 mm baseline. Drawn in code, one stroke at a time.', {}) + T(4, 30, 'The Doctor, the Quokka Arms, the ticket and the tide are invented. Street signs follow a chart by u/Xephren; the marks on them are new drawings, not council logos.', {}) + T(6, 25, 'Race results: America’s Cup, 1983. Island map: © OpenStreetMap contributors, ODbL.', {}) + T(6, 30, 'Inspired by the light, the breweries and the big 1980s of Perth. Not connected with any company named or remembered here.', {})); }
