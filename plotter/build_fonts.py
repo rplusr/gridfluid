@@ -83,7 +83,7 @@ def shift(cmds, dx): return [(o, tuple((x + dx, y) for x, y in a)) for o, a in c
 
 # ---------- spacing and kerning by white area ----------
 
-STEP, LO, HI = 20, -200, 800
+STEP, LO, HI = 20, -300, 800          # must reach below the tails, or letters collide down there unseen
 
 def profile(cmds):
     """Leftmost and rightmost ink at each height."""
