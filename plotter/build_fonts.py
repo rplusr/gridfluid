@@ -1,0 +1,224 @@
+"""Build installable fonts from the pen instructions in font.js.
+
+    pip install fonttools booleanOperations brotli ttfautohint-py
+    python3 plotter/build_fonts.py      (needs node on the PATH)
+
+outlines.mjs does the drawing. This file merges overlaps, fits spacing and kerning by the
+white area between letters, writes the font tables and adds hinting.
+"""
+import json, os, subprocess, sys
+from concurrent.futures import ProcessPoolExecutor
+from itertools import repeat
+from pathlib import Path
+from booleanOperations import union
+from booleanOperations.booleanGlyph import BooleanGlyph
+from fontTools.agl import UV2AGL
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.fontBuilder import FontBuilder
+from fontTools.misc.bezierTools import splitCubicAtT
+from fontTools.pens.areaPen import AreaPen
+from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib import TTFont
+from ttfautohint import ttfautohint
+
+HERE = Path(__file__).parent
+VERSION, K = "1.000", 2                                # 2000 units per em
+WEIGHTS = {"Thin": (100, 22), "Light": (300, 42), "Regular": (400, 62), "Medium": (500, 82), "Bold": (700, 110)}
+FAMILIES = {"mono": "Gridfluid Mono", "sans": "Gridfluid Sans"}
+
+# ---------- outlines ----------
+
+def merge(contours):
+    """One clean outline from overlapping strokes, pinholes filled. Returns pen commands."""
+    g = BooleanGlyph(); pen = g.getPen()
+    for c in contours:
+        pen.moveTo(tuple(v * 10 for v in c[0][:2]))
+        for q in c:
+            q = [v * 10 for v in q]
+            if abs(q[0] - q[6]) + abs(q[1] - q[7]) < .01: continue
+            if q[:2] == q[2:4] and q[4:6] == q[6:]: pen.lineTo(tuple(q[6:]))
+            else: pen.curveTo(tuple(q[2:4]), tuple(q[4:6]), tuple(q[6:]))
+        pen.closePath()
+    rec = RecordingPen(); union(g.contours, rec_point := PointToRec(rec)); rec_point.done()
+    out, cur = [], []
+    for op, a in rec.value:
+        if op == "moveTo": cur = []
+        cur.append((op, tuple((x / 10, y / 10) for x, y in a)))
+        if op == "closePath":
+            area = AreaPen(); [getattr(area, o)(*b) for o, b in cur]
+            if abs(area.value) > 700: out += tidy(cur)
+    return out
+
+class PointToRec:
+    """Point pen that forwards to a segment pen."""
+    def __init__(self, rec):
+        from fontTools.pens.pointPen import PointToSegmentPen
+        self.p = PointToSegmentPen(rec); self.beginPath = self.p.beginPath; self.endPath = self.p.endPath; self.addPoint = self.p.addPoint
+    def done(self): pass
+
+def tidy(cmds):
+    """Drop slivers and points in the middle of straight lines."""
+    pts, start = [], cmds[0][1][0]
+    segs, at = [], start
+    for op, a in cmds[1:]:
+        if op == "closePath": a = (start,)
+        if abs(a[-1][0] - at[0]) + abs(a[-1][1] - at[1]) < .3:
+            if len(a) == 1 or op == "closePath": continue
+        segs.append([at, *a]); at = a[-1]
+    out = []
+    for s in segs:
+        if out: s[0] = out[-1][-1]
+        if len(s) == 2 and out and len(out[-1]) == 2:
+            (x0, y0), (x1, y1), (x2, y2) = out[-1][0], s[0], s[1]
+            L = ((x2 - x0) ** 2 + (y2 - y0) ** 2) ** .5
+            if L and abs((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0)) / L < .08: out[-1][1] = s[1]; continue
+        out.append(s)
+    r = [("moveTo", (out[0][0],))]
+    r += [("lineTo" if len(s) == 2 else "curveTo", tuple(s[1:])) for s in out]
+    return r + [("closePath", ())]
+
+def shift(cmds, dx): return [(o, tuple((x + dx, y) for x, y in a)) for o, a in cmds]
+
+# ---------- spacing and kerning by white area ----------
+
+STEP, LO, HI = 20, -200, 800
+
+def profile(cmds):
+    """Leftmost and rightmost ink at each height."""
+    rows = [[None, None] for _ in range((HI - LO) // STEP + 1)]
+    def hit(p, q):
+        n = max(1, int(abs(q[1] - p[1]) / 5) + 1)
+        for i in range(n + 1):
+            x, y = p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n; r = round((y - LO) / STEP)
+            if 0 <= r < len(rows):
+                a = rows[r]; a[0] = x if a[0] is None else min(a[0], x); a[1] = x if a[1] is None else max(a[1], x)
+    at = None
+    for op, a in cmds:
+        if op == "curveTo":
+            p = (at, *a); prev = at
+            for i in range(1, 17):
+                t = i / 16; u = 1 - t; q = tuple(u**3 * p[0][k] + 3*u*u*t * p[1][k] + 3*u*t*t * p[2][k] + t**3 * p[3][k] for k in (0, 1)); hit(prev, q); prev = q
+        elif op == "lineTo": hit(at, a[0])
+        if a: at = a[-1]
+    return rows
+
+CAP = 130                                              # white deeper than this stops counting
+def rows_for(*chars): return (0, 500) if any(c.islower() for c in chars) else (0, 700)
+def depths(prof, side, zone, edge):
+    out = []
+    for r in range((zone[0] - LO) // STEP, (zone[1] - LO) // STEP + 1):
+        v = prof[r][side]; out.append(CAP if v is None else min(CAP, abs(v - edge)))
+    return out
+
+def bearings(ch, prof, w):
+    xs = [v for r in prof for v in r if v is not None]; lo, hi = min(xs), max(xs)
+    room = (92 if ch.isupper() else 84) - (w - 62) * .28; zone = rows_for(ch) if ch.isalpha() else (0, 700)
+    side = lambda s, e: max(room - .62 * sum(d := depths(prof, s, zone, e)) / len(d), 12 if ch.isalpha() else 58)
+    return lo, hi, side(0, lo), side(1, hi)
+
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+PUNCT = ".,:;-–—‘’“”'\"/()?!«»‹›"
+
+def kerning(prof, adv, w):
+    """White area of each pair against the nn / HH / Hn rhythm. Keeps a minimum gap."""
+    def white(a, b, k=0):
+        zone = rows_for(a, b) if a.isalpha() and b.isalpha() else (0, 700)
+        g = []
+        for r in range((zone[0] - LO) // STEP, (zone[1] - LO) // STEP + 1):
+            R, L = prof[a][r][1], prof[b][r][0]
+            d = min(CAP, adv[a] - R if R is not None else CAP) + min(CAP, L if L is not None else CAP); g.append(min(d, 2 * CAP))
+        return sum(g) / len(g) + k
+    def gap(a, b):
+        best = 999
+        for i in range(len(prof[a])):
+            if prof[a][i][1] is None: continue
+            for j in range(max(0, i - 4), min(len(prof[b]), i + 5)):
+                if prof[b][j][0] is not None: best = min(best, ((adv[a] - prof[a][i][1] + prof[b][j][0]) ** 2 + ((i - j) * STEP) ** 2) ** .5 if adv[a] - prof[a][i][1] + prof[b][j][0] > 0 else -1)
+        return best
+    ref = {("l", "l"): white("n", "n"), ("u", "u"): white("H", "H"), ("u", "l"): (white("H", "H") + white("n", "n")) / 2}
+    ref[("l", "u")] = ref[("u", "l")]; floor = 60 - (w - 62) * .25; out = {}
+    kind = lambda c: "u" if c.isupper() or not c.isalpha() else "l"
+    for a in LETTERS + PUNCT:
+        for b in LETTERS + PUNCT:
+            if not (a.isalpha() or b.isalpha()): continue
+            k = 1.15 * (ref[kind(a), kind(b)] - white(a, b))
+            if not (a.isalpha() and b.isalpha()): k = min(k * .8, 0)
+            if k < 0: k = min(0, max(k, floor - gap(a, b)))
+            if a == 'r' and b in 'nmuirpkhlb': k = max(k, 0)      # rn must never read as m
+            k = max(-130, min(30, k))
+            if abs(k) >= 10: out[a, b] = round(k)
+    return out
+
+def kern_feature(pairs, chars, bases, names):
+    fam = {}
+    for c, b in zip(chars, bases): fam.setdefault("i" if b == "ı" else b, []).append(names[c])
+    row = lambda c, s: tuple(pairs.get((c, o) if s == 0 else (o, c), 0) for o in LETTERS + PUNCT)
+    groups = [{}, {}]
+    for s in (0, 1):
+        for c in LETTERS + PUNCT:
+            if any(row(c, s)): groups[s].setdefault(row(c, s), []).append(c)
+    fea, tag = [], [{}, {}]
+    for s in (0, 1):
+        for i, cs in enumerate(groups[s].values()):
+            t = f"@{'LR'[s]}{i}"; tag[s][cs[0]] = t
+            fea.append(f"{t} = [{' '.join(n for c in cs for n in fam[c])}];")
+    fea.append("feature kern {")
+    for a, ta in tag[0].items():
+        for b, tb in tag[1].items():
+            if pairs.get((a, b)): fea.append(f"  pos {ta} {tb} {pairs[a, b] * K};")
+    return "\n".join(fea + ["} kern;"])
+
+# ---------- the font file ----------
+
+def build(font, chars, bases):
+    cut, style, w = font["cut"], font["style"], font["w"]; family, wght = FAMILIES[cut], WEIGHTS[style][0]
+    names = {c: UV2AGL.get(ord(c), "uni%04X" % ord(c)) for c in chars}
+    art = {c: merge(g) for c, g in zip(chars, font["glyphs"])}; adv = {c: 600 for c in chars}; space = 600; fea = ""; tab = {}
+    if cut == "sans":
+        prof, place = {}, {}
+        for c, b in zip(chars, bases):
+            if c == b: lo, hi, l, r = bearings(c, profile(art[c]), w); place[c] = (l - lo, round(hi - lo + l + r))
+        fig = round(max(place[c][1] for c in "023456789"))           # tabular figures share one width, so columns line up
+        tab = {names[c] + ".tf": (shift(art[c], place[c][0] + (fig - place[c][1]) / 2), fig) for c in "0123456789"}
+        for c, b in zip(chars, bases): dx, adv[c] = place[b]; art[c] = shift(art[c], dx); prof[c] = profile(art[c])
+        space = 235; pairs = kerning(prof, adv, w); fea = kern_feature(pairs, chars, bases, names) + "\nfeature tnum {\n" + "\n".join(f"  sub {n[:-3]} by {n};" for n in tab) + "\n} tnum;"
+    def tt(cmds):
+        pen = TTGlyphPen(None); q = Cu2QuPen(pen, .3, reverse_direction=False)
+        for op, a in cmds: getattr(q, op)(*[(x * K, y * K) for x, y in a])
+        return pen.glyph(round=lambda v: int(v + .5 if v >= 0 else v - .5))
+    box = [("moveTo", ((100, 0),)), ("lineTo", ((100, 700),)), ("lineTo", ((500, 700),)), ("lineTo", ((500, 0),)), ("closePath", ()),
+           ("moveTo", ((140, 40),)), ("lineTo", ((460, 40),)), ("lineTo", ((460, 660),)), ("lineTo", ((140, 660),)), ("closePath", ())]
+    glyphs = {".notdef": tt(box), "space": TTGlyphPen(None).glyph(), **{names[c]: tt(art[c]) for c in chars}, **{n: tt(a) for n, (a, _) in tab.items()}}
+    width = {".notdef": 600, "space": space, **{names[c]: adv[c] for c in chars}, **{n: w_ for n, (_, w_) in tab.items()}}
+    fb = FontBuilder(1000 * K, isTTF=True)
+    fb.setupGlyphOrder(list(glyphs)); fb.setupCharacterMap({ord(c): n for c, n in names.items()} | {0x20: "space", 0xA0: "space"}); fb.setupGlyf(glyphs)
+    tbl = fb.font["glyf"]; fb.setupHorizontalMetrics({n: (width[n] * K, getattr(tbl[n], "xMin", 0) or 0) for n in glyphs})
+    asc, desc = 1000 * K, -270 * K; fb.setupHorizontalHeader(ascent=asc, descent=desc, lineGap=0)
+    linked = style in ("Regular", "Bold"); ps = f"{family.replace(' ', '')}-{style}"
+    name = {"familyName": family if linked else f"{family} {style}", "styleName": style if linked else "Regular", "uniqueFontIdentifier": f"{VERSION};{ps}",
+            "fullName": f"{family} {style}", "psName": ps, "version": f"Version {VERSION}"}
+    if not linked: name |= {"typographicFamily": family, "typographicSubfamily": style}
+    fb.setupNameTable(name)
+    fb.setupOS2(version=4, usWeightClass=wght, sTypoAscender=asc, sTypoDescender=desc, sTypoLineGap=0, usWinAscent=asc, usWinDescent=-desc, sxHeight=529 * K, sCapHeight=729 * K,
+                fsSelection=(0x20 if style == "Bold" else 0x40) | 0x80, fsType=0, achVendID="NONE", xAvgCharWidth=round(sum(width.values()) / len(width)) * K)
+    os2 = fb.font["OS/2"]; os2.panose.bFamilyType, os2.panose.bProportion = 2, 9 if cut == "mono" else 0; os2.recalcUnicodeRanges(fb.font)
+    fb.setupPost(isFixedPitch=int(cut == "mono"), underlinePosition=-150 * K, underlineThickness=w * K); fb.font["head"].macStyle = int(style == "Bold")
+    if fea: addOpenTypeFeaturesFromString(fb.font, fea)
+    out = HERE / "fonts" / family.replace(" ", ""); out.mkdir(parents=True, exist_ok=True); path = out / f"{ps}.ttf"
+    fb.save(path)
+    path.write_bytes(ttfautohint(in_buffer=path.read_bytes(), no_info=True, hinting_range_min=8, hinting_range_max=60, hinting_limit=200))
+    f = TTFont(path); f.flavor = "woff2"; f.save(path.with_suffix(".woff2")); t = f["glyf"]
+    ys = [v for n in glyphs if n != "space" for v in (t[n].yMin, t[n].yMax)]
+    print(f"{family} {style}: {len(glyphs)} glyphs, height {min(ys)//K} to {max(ys)//K}, hinted {'fpgm' in f}, kerning {str(len(pairs)) + ' pairs' if fea else 'none (fixed width)'}, O has {len(t['O'].coordinates)} points")
+    return pairs if fea else None
+
+if __name__ == "__main__":
+    js = subprocess.run(["node", "outlines.mjs", json.dumps({s: v[1] for s, v in WEIGHTS.items()})], cwd=HERE, capture_output=True, text=True)
+    if js.returncode: raise SystemExit(js.stderr)
+    data = json.loads(js.stdout)
+    if sys.argv[1:]: data["fonts"] = [f for f in data["fonts"] if f["style"] in sys.argv[1:]]      # e.g. build_fonts.py Regular Bold
+    with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as pool:       # leave one core free
+        for font, k in zip(data["fonts"], pool.map(build, data["fonts"], repeat(data["chars"]), repeat(data["bases"]))):
+            if k and font["style"] == "Regular": print("  ", {a + b: k.get((a, b), 0) for a, b in ("AV", "To", "Ty", "Wa", "LT", "PA", "rn", "nn", "oo", "no", "HH", "HO", "OO", "ov", "vo", "f’", "T.", "ry")})

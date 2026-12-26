@@ -1,0 +1,60 @@
+// Pen lines to weighted outlines, with optical corrections. Prints JSON for build_fonts.py.
+import { CHARSET, parts, compile } from './font.js';
+import { outline } from './curves.js';
+
+const BASE = 62;
+const set = (chars, v) => Object.fromEntries([...chars].map(c => [c, v]));
+// Crowded letters take on less of the extra weight, so they don't turn into dark spots.
+const CROWD = { ...set('aegs', .95), ...set('M8Bß®©¥£¢*ẞ', .88), ...set('mwW@%#&$€æœÆŒ¶', .76), '§': .6 };
+Object.assign(CROWD, { '@': .5, W: .62, M: .76, B: .82, m: .72 });
+const ROOMY = { ...CROWD, ...set('mwWMBæœÆŒ', .94), '@': .7, '%': .85 };   // the proportional cut gives them space instead
+const CAPS = new Set('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ØÆŒÐĐÞŁẞß&@%€£$¥§¶');
+// Proportional cut: the few symbols the rules don't draw, widened to match.
+const WIDE = { '@': 1.3, '%': 1.25, '&': 1.1, '#': 1.08, Æ: 1.4, Œ: 1.5, æ: 1.45, œ: 1.5, ß: 1.12, ẞ: 1.12, '£': 1.08, '©': 1.25, '®': 1.25, '—': 1.4 };
+
+const warp = nodes => y => {
+  if (y <= nodes[0][0]) return y + nodes[0][1] - nodes[0][0];
+  for (let i = 1; i < nodes.length; i++) if (y <= nodes[i][0]) { const [a, b] = nodes[i - 1], [c, d] = nodes[i]; return b + (y - a) * (d - b) / (c - a); }
+  const l = nodes.at(-1); return y + l[1] - l[0];
+};
+
+function glyph(ch, w, sans) {
+  const { base, code, marks } = parts(ch, sans);
+  const own = w > BASE ? BASE + (w - BASE) * ((sans ? ROOMY : CROWD)[base] ?? 1) : w, half = (own - BASE) / 2, grow = Math.max(half, 0);
+  // Heights stay put as the pen widens: the line moves in by half the added weight.
+  let fy = warp('.,:;…‚„'.includes(base) ? [[28, 28 + half]] : '!?'.includes(base) ? [[28, 28 + half], [190, 190 + 2.2 * grow], [700, 700 - half]]
+    : '¡¿'.includes(base) ? [[-190, -190 + half], [320, 320 - 2.2 * grow], [482, 482 - half]]
+    : CAPS.has(base) ? [[0, half], [700, 700 - half]] : /\p{L}/u.test(base) ? [[0, half], [500, 500 - half]] : [[0, 0]]);
+  const wide = sans ? (WIDE[base] ?? 1) * (1 + half / 420) : 1 - half / 210;
+  const fx = x => 300 + (x - 300) * wide;
+  // Horizontals look heavier than verticals, so the pen is a touch flatter than it is wide.
+  const flat = 1 - 0.06 * Math.min(1, w / 62) - 0.03 * Math.max(0, (w - 62) / 48);
+  const out = [];
+  const run = (strokes, pen, fx, fy) => { for (const st of strokes) {
+    let X = fx, Y = fy;
+    if (st.ring) {                                    // dots and rings move, but never stretch
+      const xs = st.segs.map(g => g.p[0]), ys = st.segs.map(g => g.p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+      const dx = fx(cx) - cx, dy = cy === 680 ? 0 : fy(cy) - cy; X = x => x + dx; Y = y => y + dy;
+    }
+    const f = st.ring ? 1 : flat;
+    const curves = st.segs.map(g => g.p.map((v, i) => i % 2 ? Y(v) / f : X(v)));
+    let shape = outline(curves, pen);
+    if (st.ring) {                                    // a dot whose hole would close is simply solid
+      const xs = st.segs.map(g => g.p[0]), hole = (Math.max(...xs) - Math.min(...xs)) / 2 - pen / 2;
+      if (hole < 15 || base === '•') shape = [shape.sort((a, b) => Math.max(...b.map(q => q[0])) - Math.max(...a.map(q => q[0])))[0]];
+    }
+    out.push(...shape.map(c => c.map(q => q.map((v, i) => i % 2 ? v * f : v))));
+  } };
+  const body = compile(code, { over: 10 });
+  if (base === '0') { run(body.slice(0, 1), own, fx, fy); run(body.slice(1), Math.min(own, 64), x => 300 + (x - 300) * (1 - grow / 55), y => 350 + (y - 350) * (1 - grow / 120)); }
+  else run(body, own, fx, fy);
+  if (marks) {
+    const pen = Math.min(w, 84), all = compile(marks), top = s => Math.max(...s.segs.map(g => g.p[7])) > 300;
+    run(all.filter(top), pen, x => x, y => y + grow); run(all.filter(s => !top(s)), pen, x => x, y => y > -20 ? y + half : y);
+  }
+  return out;
+}
+
+const weights = JSON.parse(process.argv[2]);
+console.log(JSON.stringify({ chars: CHARSET, bases: CHARSET.map(c => parts(c).base),
+  fonts: ['mono', 'sans'].flatMap(cut => Object.entries(weights).map(([style, w]) => ({ cut, style, w, glyphs: CHARSET.map(c => glyph(c, w, cut === 'sans')) }))) }));
