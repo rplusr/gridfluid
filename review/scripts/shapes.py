@@ -34,6 +34,7 @@ def white(a, b, k=0, cap=120, near=False):
     """Mean white between two glyphs over the band they share. Beyond the furthest edge of each letter, white counts only to `cap` deep."""
     lo, hi = max(zone(a["ch"])[0], zone(b["ch"])[0]), min(zone(a["ch"])[1], zone(b["ch"])[1]); ys = range(lo, hi + 1, STEP); A, B = a["prof"], b["prof"]
     ra = [a["adv"] - A[y][1] if y in A else None for y in ys]; lb = [B[y][0] if y in B else None for y in ys]
+    if all(v is None for v in ra) or all(v is None for v in lb): return float('nan')      # a thin dash can fall between two samples
     ma, mb = min(v for v in ra if v is not None), min(v for v in lb if v is not None)
     return float(np.mean([min(ma + cap, ma + cap if u is None else u) + min(mb + cap, mb + cap if v is None else v) for u, v in zip(ra, lb)])) + k
 def nearest(a, b, k=0): return a["shape"].distance(affinity.translate(b["shape"], a["adv"] + k, 0))

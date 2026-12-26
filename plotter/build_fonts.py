@@ -24,7 +24,7 @@ from fontTools.ttLib import TTFont
 from ttfautohint import ttfautohint
 
 HERE = Path(__file__).parent
-VERSION, K = "1.600", 2                                # 2000 units per em
+VERSION, K = "1.700", 2                                # 2000 units per em
 WEIGHTS = {"Thin": (100, 22), "Light": (300, 42), "Regular": (400, 62), "Medium": (500, 82), "Bold": (700, 110)}
 FAMILIES = {"mono": "Gridfluid Mono", "sans": "Gridfluid Sans"}
 
@@ -106,6 +106,9 @@ def profile(cmds):
 
 AIR = 9                                                # extra room on each side of every letter: the overall looseness of the Sans
 CAP = 130                                              # white deeper than this stops counting
+def full(cmds):
+    global HI
+    old = HI; HI = 1300; r = profile(cmds); HI = old; return r
 def rows_for(*chars): return (0, 500) if any(c.islower() for c in chars) else (0, 700)
 def depths(prof, side, zone, edge):
     out = []
@@ -124,13 +127,21 @@ def bearings(ch, prof, w, alt=False):
 
 TRIM = {}                                               # what area alone gets wrong, by the shapes that meet: + opens a pair, - closes it
 for left, right, by in (("nmhuaiobpdqgecs", "vy", -20), ("nmhuaiobpdqgec", "w", -13), ("vyw", "oecdqgnmupr", -17), ("AL", "vyw", -30), ("Z", "oecdqgu", -16), ("X", "vyw", -14),
-                        ("AL", "TVWY", -20), ("TVWYP", "AJ", -20), ("Z", "OCGQ", -14), ("X", "OCGQ", -10), ("AKLRX", "AZX", 20), ("TVYW", "TVYW", 12), ("KX", "aszx", 14), ("CSB", "asz", 8), ("nmhuaidqgobpecsl", "a", 18), ("K", "bhijklmnprz", 14), ("E", "oecdqg", -10)):
+                        ("AL", "TVWY", -20), ("TVWYP", "AJ", -20), ("Z", "OCGQ", -14), ("X", "OCGQ", -10), ("AKLRX", "AZX", 20), ("TVYW", "TVYW", -8), ("FEZ", "TVWYXZJ", -14), ("KX", "aszx", 14), ("CSB", "asz", 8), ("nmhuaidqgobpecsl", "a", 18), ("K", "bhijklmnprz", 14), ("E", "oecdqg", -10)):
     TRIM |= {x + y: by for x in left for y in right}
 JOINS = {}                                              # filled per weight: outer bearings of tt, ff and ft
 RISE = 85
 BASELINE = 29                                           # the pen line runs along 0, so its lower edge is lifted on to the baseline
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 PUNCT = ".,:;-–—‘’“”'\"/()[]{}?!«»‹›"
+
+def seat(art, ch, deep=150):
+    """How far to slide a fixed width letter so the white on its left and right look equal. Deep gaps count only so far, and part of the vote goes to the nearest points."""
+    lo, hi = rows_for(ch); rows = [r for r in profile(art)[(lo - LO) // STEP:(hi - LO) // STEP + 1] if r[0] is not None]
+    left = sum(min(l, deep) for l, _ in rows) / len(rows); right = sum(min(600 - r, deep) for _, r in rows) / len(rows)
+    near, far = min(l for l, _ in rows), min(600 - r for _, r in rows)
+    move = ((.7 * right + .3 * far) - (.7 * left + .3 * near)) * .5 * .8
+    return round(max(26 - near, min(far - 26, move))) if near + far > 52 else 0
 
 def kerning(prof, adv, w, figures=()):
     """White area of each pair against the nn / HH / Hn rhythm. Keeps a minimum gap."""
@@ -162,7 +173,7 @@ def kerning(prof, adv, w, figures=()):
                 # The eye judges a pair by the white between and by the closest point, so both count. Every pair is brought
                 # to the balance of nn, HH or Hn, but never closer than `least`
                 low = a.islower() and b.islower(); r0 = ref[kind(a), kind(b)]; off = r0 - (.75 * white(a, b) + .25 * min(max(near, 0), 260))
-                least = (88 if a in 'ilnmhudajqg' and b in 'tf' else 66 if a == 'r' and b in 'nmuirpkhlb' else 44 if a == 'r' else 66 if b in 'tf' and a not in 'tfkvwxyz' else 64 if a in 'vwy' and b in 'aoecdqg' or b in 'vwy' and a in 'oebp' else 54 if a in 'tfk' or b in 'tfvwy' else 66) if low else 104 if a + b == 'TT' else 78 if a.isupper() and b.isupper() else 58
+                least = (88 if a in 'ilnmhudajqg' and b in 'tf' else 66 if a == 'r' and b in 'nmuirpkhlb' else 44 if a == 'r' else 66 if b in 'tf' and a not in 'tfkvwxyz' else 64 if a in 'vwy' and b in 'aoecdqg' or b in 'vwy' and a in 'oebp' else 54 if a in 'tfk' or b in 'tfvwy' else 66) if low else 72 if a in 'TFEZLYV' and b in 'TYVWZ' else 78 if a.isupper() and b.isupper() else 58
                 if a in 'TYVWKFP' and b.islower() or a + b in ('AY', 'YA', 'AV', 'VA', 'AT', 'TA', 'LT', 'LY', 'LV', 'LW', 'PA', 'FA'): off -= 24      # an open cap leaves white the profile stops counting
                 least += 1.6 * AIR; off += TRIM.get(a + b, 0)
                 k = (1.4 if off < 0 else .8) * off
@@ -180,14 +191,29 @@ def kerning(prof, adv, w, figures=()):
                 k = max(-130, k)
             if b == 'j': k = max(k, floor - 12 + overlap(a, b) if gap(a, b) < 0 else min(120, floor - 12 - gap(a, b)))      # its tail must clear whatever it hangs under
             if abs(k) >= 10: out[a, b] = round(k)
+    for p, v in {'41': -34, '47': -46, '71': -26, '74': -20, '14': -12, '17': -8, '77': -20, '11': -12}.items(): out[p[0], p[1]] = v
     for a in figures:
         if (k := floor - 12 + overlap(a, 'j') if gap(a, 'j') < 0 else floor - 12 - gap(a, 'j')) >= 10: out[a, 'j'] = round(min(120, k))      # j hangs under figures too
+    return out
+
+def guard(pairs, chars, bases, prof2, adv, names, least):
+    """Any pair with an accent in it that still comes too close is opened on its own."""
+    import numpy as np
+    key = lambda b: {'ı': 'i', 'ȷ': 'j', 'ď': 'd', 'ľ': 'l', 'ť': 't', 'Ľ': 'L'}.get(b, b); C = [(c, key(b)) for c, b in zip(chars, bases) if c.isalpha() and c < '\u0250']; plain = {c for c, b in C if c == b and c.isascii()}
+    R = np.array([[adv[c] - r[1] if r[1] is not None else 999 for r in prof2[c]] for c, _ in C], float); L = np.array([[r[0] if r[0] is not None else 999 for r in prof2[c]] for c, _ in C], float); out = []
+    for i, (a, ka) in enumerate(C):
+        near = np.full(len(C), 9e9)
+        for s in (-2, -1, 0, 1, 2): q = np.roll(L, s, 1); near = np.minimum(near, (R[i][None] + q).min(1))
+        for j, (b, kb) in enumerate(C):
+            if a in plain and b in plain: continue
+            k = pairs.get((ka, kb), 0); g = near[j] + k
+            if g < least: out.append((names[a], names[b], round(k + least - g)))
     return out
 
 def kern_feature(pairs, chars, bases, names, joins):
     fam, end = {}, {}
     for t, c in joins.items(): fam.setdefault(t[0], []); end.setdefault((1, t[0]), []).append(names[c]); end.setdefault((0, t[1]), []).append(names[c])
-    for c, b in zip(chars, bases): fam.setdefault("i" if b == "ı" else b, []).append(names[c])
+    for c, b in zip(chars, bases): fam.setdefault({"ı": "i", "ȷ": "j", "ď": "ď", "ľ": "ľ"}.get(b, b), []).append(names[c]) if b not in "ďľťĽđħŧ" else end.setdefault((1, dict(zip("ďľťĽđħŧ", "dltLdht"))[b]), []).append(names[c])
     row = lambda c, s: tuple(pairs.get((c, o) if s == 0 else (o, c), 0) for o in LETTERS + PUNCT)
     groups = [{}, {}]
     for s in (0, 1):
@@ -213,6 +239,9 @@ def build(font, sets):
     cut, style, w = font["cut"], font["style"], font["w"]; family, wght = FAMILIES[cut], WEIGHTS[style][0]
     names = {c: UV2AGL.get(ord(c), ("uni%04X" if ord(c) < 0x10000 else "u%X") % ord(c)) for c in chars}
     art = {c: merge(g) for c, g in zip(chars, font["glyphs"])}; adv = {c: 600 for c in chars}; space = 600; fea = ""; tab = {}
+    if cut == "mono":                                   # every letter and figure sits where the white on its two sides balances, not where its edges centre
+        lean = {b: seat(art[b], b) for b in set(bases) if b in art and b < "\u0250" and b.isalnum()}
+        art = {c: shift(art[c], lean.get(b, 0)) for c, b in zip(chars, bases)}
     if cut == "sans":
         prof, place = {}, {}
         for t in sets["join"]: p = {c: bearings(c, profile(art[c]), w) for c in t}; JOINS[t] = p[t[0]][2], p[t[1]][3]
@@ -222,9 +251,10 @@ def build(font, sets):
         tab = {names[c] + ".tf": (shift(art[c], place[c][0] + (fig - place[c][1]) / 2), fig) for c in ["\ue001", *"0123456789", *sets["hang"].values()]}
         maths = [c for c in "+−=×÷±<>≤≥≠" if c in place]; mw = max(place[c][1] for c in maths)      # signs share one width too
         for c in maths: place[c] = (place[c][0] + (mw - place[c][1]) / 2, mw)
-        for c, b in zip(chars, bases): dx, adv[c] = place[b]; art[c] = shift(art[c], dx); prof[c] = profile(art[c])
+        for c, b in zip(chars, bases): dx, adv[c] = place[b]; art[c] = shift(art[c], dx); prof[c] = profile(art[c]); xs = [v for r in full(art[c]) for v in r if v is not None] if c != b and b in 'ıȷIl' else []; room = max(0, 16 - min(r[0] for r in full(art[c])[(500 - LO) // STEP:] if r[0] is not None), max(xs) + 16 - adv[c]) if xs else 0; art[c] = shift(art[c], room); adv[c] += 2 * room; prof[c] = profile(art[c])
         space = 272; pairs = kerning(prof, adv, w, [*"0123456789", *sets["hang"].values()]); near = [{'a': 'q'}.get(alike[b], alike[b]) for b in bases]      # an alternate kerns like the letter it stands in for, and a one-stroke a like q
-        fea = kern_feature(pairs, chars, [n if b != alike[b] else b for n, b in zip(near, bases)], names, sets["join"]) + "\nfeature tnum {\n" + "\n".join(f"  sub {n[:-3]} by {n};" for n in tab if n[:-3] not in {names[z] for z in sets["hang"].values()} | {names["\ue001"]}) + "\n} tnum;"
+        extra_k = guard(pairs, chars, bases, {c: full(art[c]) for c in chars if c.isalpha() and c < '\u0250'}, adv, names, 34 - (w - 62) * .1)
+        fea = kern_feature(pairs, chars, [n if b != alike[b] else b for n, b in zip(near, bases)], names, sets["join"]).replace('  enum pos space', ''.join(f'  pos {a} {b} {k * K};\n' for a, b, k in extra_k) + '  enum pos space', 1) + "\nfeature tnum {\n" + "\n".join(f"  sub {n[:-3]} by {n};" for n in tab if n[:-3] not in {names[z] for z in sets["hang"].values()} | {names["\ue001"]}) + "\n} tnum;"
         fea += "\nfeature liga {\n" + "\n".join(f"  sub {t[0]} {t[1]} by {names[z]};" for t, z in sets["join"].items()) + "\n} liga;"
     # dashes and guillemets sit at lowercase height; the case feature lifts them for capitals
     tall = {names[c] + ".case": ([(o, tuple((x, y + RISE) for x, y in a)) for o, a in art[c]], adv[c]) for c in "-–—«»‹›" if c in art}
@@ -238,7 +268,7 @@ def build(font, sets):
         fea += f"\nfeature cpsp {{\n  pos [{' '.join(names[c] for c in chars if c.isupper() and names[c][:3] != 'uni')}] <{20 * K} 0 {40 * K} 0>;\n}} cpsp;"      # air for headings in capitals
         z, y = names["0"], names["\ue001"]; fea += f"\nfeature zero {{\n  sub {z} by {y};\n  sub {z}.tf by {y}.tf;\n}} zero;"
     def tt(cmds, up=BASELINE):
-        pen = TTGlyphPen(None); q = Cu2QuPen(pen, .3, reverse_direction=False)
+        pen = TTGlyphPen(None); q = Cu2QuPen(pen, .3, reverse_direction=True)
         at = None
         for op, a in cmds:
             grid = {(round(x * K), round(y * K)) for x, y in a} | ({at} if at else set())
@@ -254,7 +284,7 @@ def build(font, sets):
     fb.setupGlyphOrder(list(glyphs)); fb.setupCharacterMap({ord(c): n for c, n in names.items()} | {0x20: "space", 0xA0: "space"}); fb.setupGlyf(glyphs)
     tbl = fb.font["glyf"]; fb.setupHorizontalMetrics({n: (width[n] * K, getattr(tbl[n], "xMin", 0) or 0) for n in glyphs})
     asc, desc = 1020 * K, -260 * K; fb.setupHorizontalHeader(ascent=asc, descent=desc, lineGap=0)
-    top, low = 1230 * K, 320 * K      # stacked accents stand above the line. Every style clips at the same height, clear of the tallest
+    top, low = 1250 * K, 320 * K      # stacked accents stand above the line. Every style clips at the same height, clear of the tallest
     linked = style in ("Regular", "Bold"); ps = f"{family.replace(' ', '')}-{style}"
     name = {"familyName": family if linked else f"{family} {style}", "styleName": style if linked else "Regular", "uniqueFontIdentifier": f"{VERSION};{ps}",
             "fullName": f"{family} {style}", "psName": ps, "version": f"Version {VERSION}"}

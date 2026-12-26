@@ -31,8 +31,8 @@ M 325 50 L 243 -128`,
 '!': `M 300 700 L 300 190
 O 300 33 33`,
 '&': `M 532 0 L 197 440 C 159 490 138 528 138 572 V 276 700 H 413 580 C 413 480 332 430 251 385 C 159 334 78 280 78 180 V 256 0 H 510 300`,
-'%': `O 160 580 85
-O 440 120 85
+'%': `O 158 578 98
+O 442 122 98
 M 480 700 L 120 0`,
 '+': `M 300 550 L 300 150
 M 100 350 L 500 350`,
@@ -123,7 +123,7 @@ M 310 700 L 310 0 L 535 0
 M 135 220 L 310 220
 M 310 362 L 500 362`,
 'ẞ': `M 110 0 L 110 510 V 290 700 L 470 700 L 300 425
-M 300 425 H 490 215 V 300 0 L 215 0`,
+M 300 425 H 490 215 V 300 0 L 286 0`,
 };
 G['−'] = `M 115 350 L 485 350`;
 
@@ -173,7 +173,7 @@ export const DRAWING = {
   '╰': `M 600 350 L 540 350 H 300 590 L 300 ${ROOF}`, '╯': `M 0 350 L 60 350 H 300 590 L 300 ${ROOF}`,
 };
 Object.assign(G, DRAWING, { '●': `O 300 350 190` });
-const RAISE = 190, BELOW = ['\u0326', '\u0327', '\u0328'];
+const RAISE = 206, BELOW = ['\u0326', '\u0327', '\u0328'];
 
 const lift = (src, dy) => !dy ? src : src.split('\n').map(line => {
   let i = 0;
@@ -195,10 +195,12 @@ function accents(base, marks, p, foot = FOOT(p)) {
     if (m === '\u0327' && LATVIAN.includes(base)) return base === 'g' ? `M 325 725 L 280 605` : MARKS['\u0326'];
     let dy = 0;
     if (!BELOW.includes(m)) {                         // a second accent stands clear of the first; l's stands clear of its stem
-      const [lo, hi] = REACH[m] || [600, 700], dot = p === MONO && lo === 650 && hi === 690 ? 13 : 0; dy = up ? RAISE : base === 'l' ? 240 : 0;
+      const [lo, hi] = REACH[m] || [600, 700], dot = p === MONO && lo === 650 && hi === 690 ? 13 : 0; dy = up ? RAISE : 'lhk'.includes(base) ? 240 : 0;
       if (floor) dy = Math.max(dy, floor - lo + dot); floor = hi + dot + dy + 116;
     }
-    const s = lift(p === MONO ? MARKS[m] : MARKS[m].replace(/670 33/g, `670 ${DOT.mark}`), dy), to = m === '\u0328' && foot[base]; if (!to) return s;
+    const s = lift(p === MONO ? MARKS[m] : MARKS[m].replace(/670 33/g, `670 ${DOT.mark}`), dy), to = m === '\u0328' && foot[base];
+    if (p !== MONO && DOTLESS[base] && !BELOW.includes(m) && !'\u0301\u0300\u0307'.includes(m)) return s.split('\n').map(l => { let i = 0; return l.replace(/[A-Z]|-?\d+/g, t => { if (/[A-Z]/.test(t)) { i = 0; return t; } const x = i++ % 2 === 0 && !(l[0] === 'O' && i > 1); return x ? String(Math.round(300 + (t - 300) * (l[0] === 'O' ? .8 : .68))) : t; }); }).join('\n');      // a slim letter wears a slim mark
+    if (!to) return s;
     let i = 0; return s.replace(/[A-Z]|-?\d+/g, t => { if (/[A-Z]/.test(t)) { i = 0; return t; } return i++ % 2 ? t : String(+t + to - 400); });
   }).join('\n');
 }

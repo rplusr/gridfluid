@@ -8,8 +8,8 @@ const OPEN = 0.54;               // how much of the last quarter an open letter 
 // Half-widths, measured from the middle of the letter to the middle of the stroke.
 export const MONO = {
   slab: true, C: 242, c: 230, K: 198, foot: -130, tick: 98, hook: .74,
-  O: 228, D: 214, H: 209, B: 200, E: 196, S: 206, T: 224, A: 234, X: 232, M: 212, W: 242, Z: 200, J: 190,
-  o: 212, b: 204, n: 195, a: 188, s: 192, v: 226, x: 212, z: 184, w: 240, m: 245, k: 186,
+  O: 228, D: 214, H: 209, B: 200, E: 196, S: 206, T: 224, A: 234, X: 232, M: 212, W: 234, Z: 208, J: 190,
+  o: 212, b: 204, n: 195, a: 192, s: 198, v: 226, x: 212, z: 194, w: 232, m: 238, k: 186,
   fig: 203, corner: 270, dip: 270, mid: 440, wmid: 350,
   at: { ring: 240, high: 370, eye: 106, tall: 156, mid: 330 }, ae: 243, ask: 196, pound: 145,
 };
@@ -55,7 +55,7 @@ export function mono(p = MONO) {
   g.N = `M ${l} 0 L ${l} 700 L ${r} 0 L ${r} 700`;
   g.U = `M ${l} 700 L ${l} 240 V ${c} 0 H ${r} 240 L ${r} 700`;
   g.T = `M ${c - p.T} 700 L ${c + p.T} 700\nM ${c} 700 L ${c} 0`;
-  g.I = p.slab ? `M 132 700 L 468 700\nM 300 700 L 300 0\nM 132 0 L 468 0` : `M 300 700 L 300 0`;
+  g.I = p.slab ? `M 114 700 L 486 700\nM 300 700 L 300 0\nM 114 0 L 486 0` : `M 300 700 L 300 0`;
   r = c + p.J - 15; m = r - p.J;
   g.J = `M ${p.slab ? `${m - 20} 700 L ${r}` : r} 700 L ${r} 200 V ${m} 0 ${to(m, 0, m - p.J, 200)}`;
   l = c - p.K; r = c + p.K;
@@ -91,7 +91,7 @@ export function mono(p = MONO) {
   { const y = p.slab ? 345 : 320, half = (a, b) => `M ${a} ${y} V ${n((a + b) / 2) + 3} 500 H ${b} ${y} L ${b} 0`;
     g.m = `M ${l} 500 L ${l} 0\n${half(l, c)}\n${half(c, r)}`; }
   { const x = p.slab ? 255 : 195, w = p.slab ? 164 : p.n - 22;
-    g.r = `${p.slab ? `M 135 500 L ${x} 500 L ${x} 0\nM 125 0 L 425 0` : `M ${x} 500 L ${x} 0`}\nM ${x} 295 V ${x + w - 14} 500 ${to(x + w - 14, 500, x + 2 * w - 20, 330, .5)}`; }
+    g.r = `${p.slab ? `M 120 500 L ${x} 500 L ${x} 0\nM 108 0 L 440 0` : `M ${x} 500 L ${x} 0`}\nM ${x} 295 V ${x + w - 14} 500 ${to(x + w - 14, 500, x + 2 * w - 20, 330, .5)}`; }
   l = c - p.a; r = c + p.a; m = c + 5;
   // The roof leans out over the bowl and stops early; the bowl sits low, so the white can get in
   { const roof = c + n(p.a * .06), belly = c - n(p.a * .12), bar = 286;
@@ -105,11 +105,11 @@ export function mono(p = MONO) {
   l = c - p.k; r = c + p.k;
   { const y0 = 185, t = .32; g.k = `M ${l} 740 L ${l} 0\nM ${r - 14} 500 L ${l} ${y0}\nM ${n(l + t * (r - 14 - l))} ${n(y0 + t * (500 - y0))} L ${r + 6} 0`; }
   if (p.slab) {
-    g['ı'] = `M 138 500 L 300 500 L 300 0\nM 108 0 L 492 0`;
-    g.l = `M 138 740 L 300 740 L 300 0\nM 108 0 L 492 0`;
-    g.j = `M 190 500 L 370 500 L 370 -30 V 215 -240 L 140 -240\nO 370 680 33`;
-    g.f = `M 505 740 L 420 740 H 265 585 L 265 0\nM 110 500 L 480 500`;
-    g.t = `M 255 680 L 255 155 V 410 0 L 490 0\nM 105 500 L 480 500`;
+    g['ı'] = `M 124 500 L 300 500 L 300 0\nM 92 0 L 508 0`;
+    g.l = `M 124 740 L 300 740 L 300 0\nM 92 0 L 508 0`;
+    g.j = `M 178 500 L 378 500 L 378 -30 V 223 -240 L 124 -240\nO 378 680 33`;
+    g.f = `M 516 740 L 420 740 H 265 585 L 265 0\nM 96 500 L 492 500`;
+    g.t = `M 255 680 L 255 155 V 410 0 L 504 0\nM 92 500 L 492 500`;
   } else {
     g['ı'] = `M 300 500 L 300 0`;
     g.l = `M 300 740 L 300 0`;

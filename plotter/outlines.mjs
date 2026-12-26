@@ -7,7 +7,7 @@ const set = (chars, v) => Object.fromEntries([...chars].map(c => [c, v]));
 // Crowded letters take on less of the extra weight, so they don't turn into dark spots.
 const CROWD = { ...set('aegs', .95), ...set('M8Bß®©¥£¢*ẞ', .88), ...set('mwW@%#&$€æœÆŒ¶', .76), '§': .55 };
 Object.assign(CROWD, { '@': .5, '\ue000': .8, '⌫': .25, W: .62, M: .76, B: .82, m: .74, æ: .64, œ: .66 });
-const ROOMY = { ...CROWD, ...set('mwWMBæœÆŒ', .94), '@': .66, '%': .85 };   // the proportional cut gives them space instead
+const ROOMY = { ...CROWD, ...set('mwWMBæœÆŒ', .94), '@': .66, '%': .7, a: .84 };   // the proportional cut gives them space instead
 const CAPS = new Set('\ue001\ue003ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ØÆŒÐĐÞŁẞß&@%€£$¥§¶#');
 // Proportional cut: the few symbols the rules don't draw, widened to match.
 const WIDE = { '%': 1.38, '&': 1.2, Æ: 1.4, ẞ: 1.12, '—': 1.4 };

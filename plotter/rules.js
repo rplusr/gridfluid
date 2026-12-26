@@ -19,7 +19,7 @@ const OPEN = 0.54;               // how much of the last quarter an open letter 
 // Proportional cut. Built on the round O at 0.88 of the cap height and o as a near circle.
 export const SANS = {
   slab: false, C: 344, c: 257, K: 246, foot: -60, tick: 108, hook: .74,
-  O: 340, D: 290, H: 267, B: 231, E: 211, S: 236, T: 250, A: 314, X: 286, M: 334, W: 486, Z: 226, J: 196,
+  O: 340, D: 290, H: 267, B: 231, E: 211, S: 236, T: 250, A: 314, X: 286, M: 334, W: 452, Z: 226, J: 196,
   o: 252, b: 244, n: 212, a: 184, s: 180, v: 240, x: 228, z: 194, w: 394, m: 396, k: 198,
   fig: 238, corner: 350, dip: 190, mid: 700, wmid: 500,
   at: { ring: 372, high: 372, eye: 164, tall: 164, mid: 328 }, ae: 402, ask: 218, pound: 160,
@@ -68,7 +68,7 @@ export function letters(p) {
   g.O = O(p.O, 700, k);
   g.Q = g.O + `\nM ${c + n(p.O * .2)} 185 L ${c + n(p.O * .96)} ${p.foot}`;
   g.C = C(p.C, 700, k);          // opening a letter takes ink off its side, so C and c start a little wider than O and o
-  g.G = `${from(c, 700, c + p.O, 700 - k)} H ${c - p.O} ${700 - k} ${side(c - p.O, 700 - k, k)}V ${c} 0 H ${c + p.O} 300 V ${c + p.O - 34} 334 L ${c + 15} 334`;      // round like O all the way to the bar
+  g.G = `${from(c, 700, c + p.O, 700 - k)} H ${c - p.O} ${700 - k} ${side(c - p.O, 700 - k, k)}V ${c} 0 H ${c + p.O} 268 V ${c + p.O - 66} 334 L ${c + 15} 334`;      // round like O all the way to the bar
   l = c - p.D; r = c + p.D; m = r - n(p.D * (p.slab ? 1.3 : 1.42));
   g.D = `M ${l} 0 L ${l} 700 L ${m} 700 H ${r} ${700 - k} ${side(r, 700 - k, k)}V ${m} 0 Z`;
   l = c - p.B; r = c + p.B; m = r - (p.slab ? 196 : 212);
@@ -103,7 +103,7 @@ export function letters(p) {
   g.o = O(p.o, 500, 250);
   g.c = C(p.c, 500, 250);
   l = c - n(p.o * .97); r = c + n(p.o * .97);      // the bar fills e's right side, so it needs a little less width
-  g.e = `M ${l + 1} 264 L ${r - 46} 264 H ${r} 310 V ${c} 500 H ${l} 250 V ${c} 0 ${to(c, 0, r, 250)}`;
+  g.e = `M ${l + 1} 264 L ${r - 72} 264 H ${r} 330 V ${c} 500 H ${l} 250 V ${c} 0 C ${c + 76} 0 ${c + 158} 26 ${c + 214} 86`;
   l = c - p.b; r = c + p.b;
   const bowl = (x, z) => `M ${x} 250 V ${c} 500 H ${z} 250 V ${c} 0 H ${x} 250`;
   g.b = `M ${l} 756 L ${l} 0\n${bowl(l, r)}`;
@@ -170,21 +170,21 @@ export function letters(p) {
   const six = (top, h) => { const X = c + n(f * .4), q = quarter(c, 2 * h, l, h, 1); let best = null;
     for (let i = 5; i < 100; i++) { const t = i / 100, u = 1 - t, at = d => u ** 3 * q[0][d] + 3 * u * u * t * q[1][d] + 3 * u * t * t * q[2][d] + t ** 3 * q[3][d], to = d => u * u * (q[1][d] - q[0][d]) + 2 * u * t * (q[2][d] - q[1][d]) + t * t * (q[3][d] - q[2][d]);
       const e = Math.abs(to(0) * (top - at(1)) - to(1) * (X - at(0))) / Math.hypot(to(0), to(1)) / Math.hypot(X - at(0), top - at(1)); if (at(1) < top && (!best || e < best[0])) best = [e, n(at(0)), n(at(1))]; }
-    return `M ${X} ${top} L ${best[1]} ${best[2]}\nM ${l} ${h} V ${c} 0 H ${r} ${h} V ${c} ${2 * h} H ${l} ${h}`; };
+    return `M ${X} ${top} L ${n(best[1] + (X - best[1]) * .07)} ${n(best[2] + (top - best[2]) * .07)}\nM ${l} ${h} V ${c} 0 H ${r} ${h} V ${c} ${2 * h} H ${l} ${h}`; };
   g[6] = six(700, 222); g[9] = turn(six(700, 228));
   g[7] = `M ${l} 700 L ${r} 700 L ${c - 80} 0`;
   { const a = n(f * .8), b = n(f * .92); g[8] = `M ${c} 360 H ${c - a} 530 V ${c} 700 H ${c + a} 530 V ${c} 360\nM ${c} 360 H ${c - b} 180 V ${c} 0 H ${c + b} 180 V ${c} 360`; }
 
   // The at sign: an eye and a ring on one centre, joined by a single hook
   { const { ring, high, eye, tall, mid } = p.at, x = c + eye, R = c + ring, L = c - ring, low = mid - tall, turnY = n(low + (R - x) * .5);
-    g['@'] = `M ${x} ${mid} V ${c} ${mid + tall} H ${c - eye} ${mid} V ${c} ${low} H ${x} ${mid}\nM ${x} ${mid + n(tall * .72)} L ${x} ${turnY} V ${n((x + R) / 2)} ${low} H ${R} ${turnY} L ${R} ${mid} V ${c} ${mid + high} H ${L} ${mid} V ${c} ${mid - high} ${to(c, mid - high, R, mid, .42)}`; }
+    g['@'] = `M ${x} ${mid} V ${c} ${mid + tall} H ${c - eye} ${mid} V ${c} ${low} H ${x} ${mid}\nM ${x} ${mid} L ${x} ${turnY} V ${n((x + R) / 2)} ${low} H ${R} ${turnY} L ${R} ${mid} V ${c} ${mid + high} H ${L} ${mid} V ${c} ${mid - high} ${to(c, mid - high, R, mid, .42)}`; }
 
   // Joined letters: two round letters that touch at one point, ending like a and e
   { const w = p.ae, L = c - w, R = c + w, i = n(c - w / 2), j = n(c + w / 2), e = `M ${c} 264 L ${R} 264 V ${j} 500 H ${c} 250 V ${j} 0 ${to(j, 0, R, 250)}`;
     g['æ'] = `${from(i, 500, L + 4, 290, .5)} H ${c} 250\nM ${c} 264 L ${i - 10} 264 H ${L} 132 V ${i - 10} 0 H ${c} 250\n${e}`;
     g['œ'] = `M ${c} 250 V ${i} 500 H ${L} 250 V ${i} 0 H ${c} 250\n${e}`; }
   { const l = c - (p.slab ? 192 : 200), x = p.slab ? 290 : 285, a = p.slab ? 150 : 158, b = p.slab ? 202 : 218, m = n((l + x + a) / 2);
-    g['ß'] = `M ${l} 0 L ${l} 580 V ${m} 756 H ${x + a} 578 V ${x - 10} 408 L ${x - 45} 408\nM ${x - 10} 408 H ${x + b} 204 V ${x - 10} 0 L ${x - 55} 0`; }
+    g['ß'] = `M ${l} 0 L ${l} 580 V ${m} 756 H ${x + a} 578 V ${x - 10} 408 L ${x - 45} 408\nM ${x - 10} 408 H ${x + b} 204 V ${x} 0 L ${x - 14} 0`; }
   // Clearer I and l, for when they must not be confused
   g['\ue002'] = `M 300 756 L 300 135 V 420 0 ${to(420, 0, 540, 135)}`;
   g['\ue003'] = `M ${c - 130} 700 L ${c + 130} 700\nM ${c} 700 L ${c} 0\nM ${c - 130} 0 L ${c + 130} 0`;
@@ -207,7 +207,7 @@ export function letters(p) {
     g['ď'] = p.slab ? g.d.replace(/(-?\d+) (-?\d+)/g, (_, x, y) => `${x - 30} ${y}`) + tick(c + p.b + 52, 750) : g.d + tick(c + p.b + t, 750); g['ľ'] = g.l + tick(c + t + 14, 750); g['ť'] = g.t + tick((p.slab ? 255 : 265) + t + 22, 765); g['Ľ'] = g.L + tick(c - p.E + t + 40, 710); }
 
   { const w = p.slab ? 218 : 312, s = p.slab ? 288 : c + 40, L = s - w, R = s + (p.slab ? 238 : 214), q = p.slab ? 280 : p.corner;      // half an O against an E
-    g['Œ'] = `M ${R} 700 L ${s} 700 H ${L} ${700 - q} ${side(L, 700 - q, q)}V ${s} 0 L ${R} 0\nM ${s} 700 L ${s} 0\nM ${s} 360 L ${R - 36} 360`; }
+    g['Œ'] = `M ${R} 700 L ${s} 700 H ${L} ${700 - q} ${side(L, 700 - q, q)}V ${s} 0 L ${R} 0\nM ${s} 680 L ${s} 20\nM ${s} 360 L ${R - 36} 360`; }
   { const R = c + p.o - 6, L = c - p.o + 6, x = n(c + p.o * .38), y = 230 + 230 * Math.sqrt(2 / 3 * (R - x) / BEND / (R - c));      // leaves the bowl at the bowl's own bend
     g['ð'] = `M ${c - 105} 756 C ${x} 690 ${R} ${y} ${R} 230 V ${c} 0 H ${L} 230 V ${c} 460 H ${R} 230\nM ${c - 34} 598 L ${c + 168} 716`; }
   { const w = p.slab ? 210 : 256, u = n(w * .44); g['#'] = `M ${c - u + 34} 700 L ${c - u - 34} 0\nM ${c + u + 34} 700 L ${c + u - 34} 0\nM ${c - w + 12} 470 L ${c + w + 12} 470\nM ${c - w - 12} 230 L ${c + w - 12} 230`; }
