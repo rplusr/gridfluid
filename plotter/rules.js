@@ -1,7 +1,7 @@
 // The proportion system. No letter owns a width: each takes it from the class it belongs to.
 //
 // Heights every letter lines up on
-//   700 capitals and figures · 500 lowercase · 0 baseline · -240 tails · 740 ascenders
+//   700 capitals and figures · 500 lowercase · 0 baseline · -240 tails · 756 ascenders
 //   360 the waist: B E F H K S 3 8      320 the big-bowl line: P R G
 //   264 e's bar · 286 a's bowl          200 the low bar: A 4
 //
@@ -19,8 +19,8 @@ const OPEN = 0.54;               // how much of the last quarter an open letter 
 // Proportional cut. Built on the round O at 0.88 of the cap height and o as a near circle.
 export const SANS = {
   slab: false, C: 344, c: 257, K: 246, foot: -60, tick: 108, hook: .74,
-  O: 340, D: 290, H: 267, B: 224, E: 204, S: 230, T: 262, A: 314, X: 286, M: 334, W: 470, Z: 226, J: 196,
-  o: 252, b: 244, n: 212, a: 208, s: 180, v: 240, x: 228, z: 194, w: 376, m: 396, k: 198,
+  O: 340, D: 290, H: 267, B: 231, E: 211, S: 236, T: 250, A: 314, X: 286, M: 334, W: 486, Z: 226, J: 196,
+  o: 252, b: 244, n: 212, a: 184, s: 180, v: 240, x: 228, z: 194, w: 394, m: 396, k: 198,
   fig: 238, corner: 350, dip: 190, mid: 700, wmid: 500,
   at: { ring: 372, high: 372, eye: 164, tall: 164, mid: 328 }, ae: 402, ask: 218, pound: 160,
 };
@@ -68,7 +68,7 @@ export function letters(p) {
   g.O = O(p.O, 700, k);
   g.Q = g.O + `\nM ${c + n(p.O * .2)} 185 L ${c + n(p.O * .96)} ${p.foot}`;
   g.C = C(p.C, 700, k);          // opening a letter takes ink off its side, so C and c start a little wider than O and o
-  g.G = `${from(c, 700, c + p.O, 700 - k)} H ${c - p.O} ${700 - k} ${side(c - p.O, 700 - k, k)}V ${c} 0 H ${c + p.O} ${Math.min(k, 330)} L ${c + p.O} 334 L ${c + 15} 334`;      // round like O all the way to the bar
+  g.G = `${from(c, 700, c + p.O, 700 - k)} H ${c - p.O} ${700 - k} ${side(c - p.O, 700 - k, k)}V ${c} 0 H ${c + p.O} 300 V ${c + p.O - 34} 334 L ${c + 15} 334`;      // round like O all the way to the bar
   l = c - p.D; r = c + p.D; m = r - n(p.D * (p.slab ? 1.3 : 1.42));
   g.D = `M ${l} 0 L ${l} 700 L ${m} 700 H ${r} ${700 - k} ${side(r, 700 - k, k)}V ${m} 0 Z`;
   l = c - p.B; r = c + p.B; m = r - (p.slab ? 196 : 212);
@@ -79,7 +79,7 @@ export function letters(p) {
   l = c - p.E; r = c + p.E;
   g.E = `M ${r} 700 L ${l} 700 L ${l} 0 L ${r} 0\nM ${l} 360 L ${r - 42} 360`;
   g.F = `M ${r} 700 L ${l} 700 L ${l} 0\nM ${l} 335 L ${r - 34} 335`;      // lower than E, to hold the open foot
-  g.L = `M ${l} 700 L ${l} 0 L ${r - (p.slab ? 0 : 34)} 0`;
+  g.L = `M ${l} 700 L ${l} 0 L ${r - (p.slab ? 0 : 52)} 0`;
   l = c - p.H; r = c + p.H;
   g.H = `M ${l} 700 L ${l} 0\nM ${r} 700 L ${r} 0\nM ${l} 360 L ${r} 360`;
   g.N = `M ${l} 0 L ${l} 700 L ${r} 0 L ${r} 700`;
@@ -89,7 +89,7 @@ export function letters(p) {
   r = c + p.J - 15; m = r - p.J;
   g.J = `M ${p.slab ? `${m - 20} 700 L ${r}` : r} 700 L ${r} 200 V ${m} 0 ${to(m, 0, m - p.J, 200, .7)}`;
   l = c - p.K; r = c + p.K;
-  { const y0 = 250, t = .27; g.K = `M ${l} 700 L ${l} 0\nM ${r - 6} 700 L ${l} ${y0}\nM ${n(l + t * (r - 6 - l))} ${n(y0 + t * (700 - y0))} L ${r + 8} 0`; }
+  { const y0 = 250, t = .27; g.K = `M ${l} 700 L ${l} 0\nM ${r - 6} 700 L ${l} ${y0}\nM ${n(l + t * (r - 6 - l))} ${n(y0 + t * (700 - y0))} L ${r} 0`; }
   g.M = `M ${c - p.M} 0 L ${c - p.M} 700 L ${c} ${p.dip} L ${c + p.M} 700 L ${c + p.M} 0`;
   g.S = S(p.S, 700, 360);
   g.V = `M ${c - p.A} 700 L ${c} 0 L ${c + p.A} 700`;
@@ -103,29 +103,28 @@ export function letters(p) {
   g.o = O(p.o, 500, 250);
   g.c = C(p.c, 500, 250);
   l = c - n(p.o * .97); r = c + n(p.o * .97);      // the bar fills e's right side, so it needs a little less width
-  g.e = `M ${l + 1} 264 L ${r} 264 V ${c} 500 H ${l} 250 V ${c} 0 ${to(c, 0, r, 250)}`;
+  g.e = `M ${l + 1} 264 L ${r - 46} 264 H ${r} 310 V ${c} 500 H ${l} 250 V ${c} 0 ${to(c, 0, r, 250)}`;
   l = c - p.b; r = c + p.b;
   const bowl = (x, z) => `M ${x} 250 V ${c} 500 H ${z} 250 V ${c} 0 H ${x} 250`;
-  g.b = `M ${l} 740 L ${l} 0\n${bowl(l, r)}`;
+  g.b = `M ${l} 756 L ${l} 0\n${bowl(l, r)}`;
   g.p = `M ${l} 500 L ${l} -240\n${bowl(l, r)}`;
-  g.d = `M ${r} 740 L ${r} 0\n${bowl(r, l)}`;
+  g.d = `M ${r} 756 L ${r} 0\n${bowl(r, l)}`;
   g.q = `M ${r} 500 L ${r} -240\n${bowl(r, l)}`;
   g.g = `${bowl(r, l)}\nM ${r} 500 L ${r} 0 V ${c} -240 ${to(c, -240, l, 0, .5)}`;
   l = c - p.n; r = c + p.n;
   const arch = (a, b) => `${leave(a, n((a + b) / 2), 500, 290)} H ${b} 290 L ${b} 0`;
   g.n = `M ${l} 500 L ${l} 0\n${arch(l, r)}`;
-  g.h = `M ${l} 740 L ${l} 0\n${arch(l, r)}`;
-  g.u = `M ${l} 500 L ${l} 210 V ${c} 0 ${arrive(r, c, 0, 210)}\nM ${r} 500 L ${r} 0`;
+  g.h = `M ${l} 756 L ${l} 0\n${arch(l, r)}`;
+  g.u = `M ${l} 500 L ${l} 210 V ${c} 0 ${arrive(r, c, 0, 180)}\nM ${r} 500 L ${r} 0`;
   l = c - p.m; r = c + p.m;
   // m's arches are half as wide, so they spring from higher up. At n's height they would come to a point
-  { const y = p.slab ? 345 : 320, half = (a, b) => `${leave(a, n((a + b) / 2) + 2, 500, y)} H ${b} ${y} L ${b} 0`;
+  { const y = p.slab ? 345 : 308, half = (a, b) => `${leave(a, n((a + b) / 2) + 2, 500, y)} H ${b} ${y} L ${b} 0`;
     g.m = `M ${l} 500 L ${l} 0\n${half(l, c)}\n${half(c, r)}`; }
-  { const x = p.slab ? 255 : 195, w = p.slab ? 168 : p.n - 10;
-    g.r = `${p.slab ? `M 135 500 L ${x} 500 L ${x} 0\nM 125 0 L 425 0` : `M ${x} 500 L ${x} 0`}\n${leave(x, x + 158, 500, 290)} ${to(x + 158, 500, x + 316, 330, .24)}`; }      // the arm stops just past its crest, so it never hangs
-  l = c - p.a; r = c + p.a; m = c + 5;
-  // The roof leans out over the bowl and stops early; the bowl sits low, so the white can get in
-  { const roof = c + n(p.a * .06), belly = c - n(p.a * .12), bar = 286;
-    g.a = `${from(roof, 500, l - 6, 290, .5)} H ${r} 312 L ${r} 0\nM ${r} ${bar} L ${belly} ${bar} H ${l} ${bar / 2} V ${belly} 0 ${arrive(r, belly, 0, 178)}`; }
+  { const x = p.slab ? 255 : 195, a = n(p.n * .735);
+    g.r = `${p.slab ? `M 135 500 L ${x} 500 L ${x} 0\nM 125 0 L 425 0` : `M ${x} 500 L ${x} 0`}\n${leave(x, x + a, 500, 290)} ${to(x + a, 500, x + 2 * a, 290, .285)}`; }      // n's own arch at 73% width, cut a little past its peak
+  // a: the roof runs over into the stem. The bowl springs off the stem like n's arch, turns once, and comes back to it
+  l = c - p.a; r = c + p.a;
+  g.a = `${from(c + 2, 500, l, 344, .5)} H ${r} 320 L ${r} 0\nM ${r} 250 C ${r - 48} 284 ${c + 68} 300 ${c} 300 H ${l - 2} 150 V ${c - 12} 0 C ${c + 74} 0 ${r - 40} 36 ${r} 100`;
   g.s = S(p.s, 500, 256);
   g.v = `M ${c - p.v} 500 L ${c} 0 L ${c + p.v} 500`;
   g.y = `M ${c - p.v} 500 L ${c} 0\nM ${c + p.v} 500 L ${n(c - p.v * .48)} -240`;
@@ -133,7 +132,7 @@ export function letters(p) {
   g.z = `M ${c - p.z + 6} 500 L ${c + p.z - 6} 500 L ${c - p.z} 0 L ${c + p.z} 0`;
   g.w = `M ${c - p.w} 500 L ${c - n(p.w * .5)} 0 L ${c} ${p.wmid} L ${c + n(p.w * .5)} 0 L ${c + p.w} 500`;
   l = c - p.k; r = c + p.k;
-  { const y0 = 185, t = .24; g.k = `M ${l} 740 L ${l} 0\nM ${r - 14} 500 L ${l} ${y0}\nM ${n(l + t * (r - 14 - l))} ${n(y0 + t * (500 - y0))} L ${r + 6} 0`; }
+  { const y0 = 185, t = .24; g.k = `M ${l} 756 L ${l} 0\nM ${r - 14} 500 L ${l} ${y0}\nM ${n(l + t * (r - 14 - l))} ${n(y0 + t * (500 - y0))} L ${r - 2} 0`; }
   if (p.slab) {
     g['ı'] = `M 138 500 L 300 500 L 300 0\nM 108 0 L 492 0`;
     g.l = `M 138 740 L 300 740 L 300 0\nM 108 0 L 492 0`;
@@ -142,11 +141,16 @@ export function letters(p) {
     g.t = `M 255 680 L 255 155 V 395 0 ${to(395, 0, 535, 160, .34)}\nM 105 500 L 480 500`;
   } else {
     g['ı'] = `M 300 500 L 300 0`;
-    g.l = `M 300 740 L 300 0`;
+    g.l = `M 300 756 L 300 0`;
     g.j = `M 300 500 L 300 -95 V 160 -240 L 128 -240\nO 300 680 20`;
-    g.f = `M 442 740 L 415 740 H 280 598 L 280 0\nM 172 500 L 428 500`;
+    g.f = `M 442 756 L 415 756 H 280 614 L 280 0\nM 172 500 L 428 500`;
     g.t = `M 265 670 L 265 135 V 390 0 L 422 0\nM 158 500 L 422 500`;
   }
+  if (!p.slab) g.join = {      // pairs drawn as one: two bars would crowd each other and leave a hole below
+    tt: `M 137 670 L 137 135 V 262 0 L 280 0\nM 462 670 L 462 135 V 587 0 L 619 0\nM 30 500 L 619 500`,
+    ff: `M 297 756 L 280 756 H 145 614 L 145 0\nM 607 756 L 580 756 H 445 614 L 445 0\nM 37 500 L 593 500`,
+    ft: `M 297 756 L 280 756 H 145 614 L 145 0\nM 450 670 L 450 135 V 575 0 L 607 0\nM 37 500 L 607 500`,
+  };
   g.i = `${g['ı']}\nO 300 680 20`;
   g['ȷ'] = g.j.split('\n')[0];
 
@@ -180,9 +184,9 @@ export function letters(p) {
     g['æ'] = `${from(i, 500, L + 4, 290, .5)} H ${c} 250\nM ${c} 264 L ${i - 10} 264 H ${L} 132 V ${i - 10} 0 H ${c} 250\n${e}`;
     g['œ'] = `M ${c} 250 V ${i} 500 H ${L} 250 V ${i} 0 H ${c} 250\n${e}`; }
   { const l = c - (p.slab ? 192 : 200), x = p.slab ? 290 : 285, a = p.slab ? 150 : 158, b = p.slab ? 202 : 218, m = n((l + x + a) / 2);
-    g['ß'] = `M ${l} 0 L ${l} 580 V ${m} 740 H ${x + a} 578 V ${x - 10} 408 L ${x - 45} 408\nM ${x - 10} 408 H ${x + b} 204 V ${x - 10} 0 L ${x - 55} 0`; }
+    g['ß'] = `M ${l} 0 L ${l} 580 V ${m} 756 H ${x + a} 578 V ${x - 10} 408 L ${x - 45} 408\nM ${x - 10} 408 H ${x + b} 204 V ${x - 10} 0 L ${x - 55} 0`; }
   // Clearer I and l, for when they must not be confused
-  g['\ue002'] = `M 300 740 L 300 135 V 420 0 ${to(420, 0, 540, 135)}`;
+  g['\ue002'] = `M 300 756 L 300 135 V 420 0 ${to(420, 0, 540, 135)}`;
   g['\ue003'] = `M ${c - 130} 700 L ${c + 130} 700\nM ${c} 700 L ${c} 0\nM ${c - 130} 0 L ${c + 130} 0`;
 
   // Alternate ampersand: E and t in two strokes, the t growing out of the foot of the E
@@ -205,15 +209,15 @@ export function letters(p) {
   { const w = p.slab ? 218 : 312, s = p.slab ? 288 : c + 40, L = s - w, R = s + (p.slab ? 238 : 214), q = p.slab ? 280 : p.corner;      // half an O against an E
     g['Œ'] = `M ${R} 700 L ${s} 700 H ${L} ${700 - q} ${side(L, 700 - q, q)}V ${s} 0 L ${R} 0\nM ${s} 700 L ${s} 0\nM ${s} 360 L ${R - 36} 360`; }
   { const R = c + p.o - 6, L = c - p.o + 6, x = n(c + p.o * .38), y = 230 + 230 * Math.sqrt(2 / 3 * (R - x) / BEND / (R - c));      // leaves the bowl at the bowl's own bend
-    g['ð'] = `M ${c - 105} 740 C ${x} 690 ${R} ${y} ${R} 230 V ${c} 0 H ${L} 230 V ${c} 460 H ${R} 230\nM ${c - 34} 598 L ${c + 168} 716`; }
+    g['ð'] = `M ${c - 105} 756 C ${x} 690 ${R} ${y} ${R} 230 V ${c} 0 H ${L} 230 V ${c} 460 H ${R} 230\nM ${c - 34} 598 L ${c + 168} 716`; }
   { const w = p.slab ? 210 : 256, u = n(w * .44); g['#'] = `M ${c - u + 34} 700 L ${c - u - 34} 0\nM ${c + u + 34} 700 L ${c + u - 34} 0\nM ${c - w + 12} 470 L ${c + w + 12} 470\nM ${c - w - 12} 230 L ${c + w - 12} 230`; }
 
   // One-stroke letters: no spur where a stem meets its curve, so the pen never lifts (m needs a second arch)
   { const L = c - p.b, R = c + p.b, l = c - p.n, r = c + p.n, x = p.slab ? 255 : 195, w = p.n - 10, y = p.slab ? 345 : 320;
     const over = `V ${c} 500 H ${L} 250 V ${c} 0 H ${R} 250`, under = `V ${c} 0 H ${L} 250 V ${c} 500 H ${R} 250`;
     g.one = {
-      a: `M ${R} 0 L ${R} 250 ${over}`, q: `M ${R} -240 L ${R} 250 ${over}`, d: `M ${R} 740 L ${R} 250 ${under}`,
-      p: `M ${L} -240 L ${L} 250 V ${c} 500 H ${R} 250 V ${c} 0 H ${L} 250`, b: `M ${L} 740 L ${L} 250 V ${c} 0 H ${R} 250 V ${c} 500 H ${L} 250`,
+      a: `M ${R} 0 L ${R} 250 ${over}`, q: `M ${R} -240 L ${R} 250 ${over}`, d: `M ${R} 756 L ${R} 250 ${under}`,
+      p: `M ${L} -240 L ${L} 250 V ${c} 500 H ${R} 250 V ${c} 0 H ${L} 250`, b: `M ${L} 756 L ${L} 250 V ${c} 0 H ${R} 250 V ${c} 500 H ${L} 250`,
       g: `${from(c, -240, L, 0, .5)} H ${R} 0 L ${R} 250 ${over}`,
       n: `M ${l} 0 L ${l} 290 V ${c} 500 H ${r} 290 L ${r} 0`, u: `M ${l} 500 L ${l} 210 V ${c} 0 H ${r} 210 L ${r} 500`,
       r: `M ${x} 0 L ${x} 290 V ${x + 170} 500 ${to(x + 170, 500, x + 330, 330, .24)}`,

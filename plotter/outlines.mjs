@@ -1,5 +1,5 @@
 // Pen lines to weighted outlines, with optical corrections. Prints JSON for build_fonts.py.
-import { charset, like, STROKE, HANG, DRAWING, CIRCLED, BOXED, ALT, ZERO, CLEAR, EASE, parts, compile } from './font.js';
+import { charset, like, STROKE, HANG, JOIN, DRAWING, CIRCLED, BOXED, ALT, ZERO, CLEAR, EASE, parts, compile } from './font.js';
 import { outline } from './curves.js';
 
 const BASE = 62;
@@ -31,7 +31,7 @@ function glyph(ch, w, sans) {
     : '¡¿'.includes(base) ? [[-190, -190 + half], [320, 320 - 2.2 * grow], [490, 490 - half]]
     : '○◉□⌫'.includes(base) ? [[0, 0]] : base === '\ue000' ? [[0, half], [700, 700 - half]] : base === '@' ? [[-42, -42 + half], [700, 700 - half]] : CAPS.has(base) ? [[0, half], [700, 700 - half]] : /\p{L}/u.test(base) ? [[0, half], [500, 500 - half]] : [[0, 0]]);
   const wide = sans ? (WIDE[base] ?? 1) * (1 + (ROUND.has(base) ? -half / 700 : half / 1100)) : 'mwMWæœÆŒ'.includes(base) ? 1 - Math.max(0, half - 3) / 240 : 1 - half / 300;      // wide letters use the whole cell
-  const fx = box ? x => x : x => 300 + (x - 300) * wide;
+  const fx = box ? x => x : base.length === 2 ? x => x + Math.sign(x - 300) * (w - BASE) / 2 : x => 300 + (x - 300) * wide;      // a joined pair opens by whatever its stems gain
   // Horizontals look heavier than verticals, so the pen is a touch flatter than it is wide.
   const flat = 1 - 0.06 * Math.min(1, w / 62) - 0.03 * Math.max(0, (w - 62) / 48);
   const out = [];
@@ -66,6 +66,6 @@ function glyph(ch, w, sans) {
 }
 
 const weights = JSON.parse(process.argv[2]);
-console.log(JSON.stringify({ circled: CIRCLED, boxed: BOXED, alt: ALT, zero: ZERO, clear: CLEAR, stroke: STROKE, hang: HANG,
+console.log(JSON.stringify({ circled: CIRCLED, boxed: BOXED, alt: ALT, zero: ZERO, clear: CLEAR, stroke: STROKE, hang: HANG, join: JOIN,
   fonts: ['mono', 'sans'].flatMap(cut => { const sans = cut === 'sans', chars = charset(sans), bases = chars.map(c => parts(c, sans).base), alike = chars.map((c, i) => like(bases[i]));
     return Object.entries(weights).map(([style, w]) => ({ cut, style, w, chars, bases, alike, glyphs: chars.map(c => glyph(c, w, sans)) })); }) }));

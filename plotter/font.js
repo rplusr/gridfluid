@@ -281,6 +281,7 @@ export const CHARSET = [...new Set([...Object.keys(G), ...Array.from({ length: 0
 const ALTERNATE = {}, step = at => (ch, i) => { const e = String.fromCodePoint(at + i); ALTERNATE[e] = ch; return [ch, e]; };
 export const STROKE = Object.fromEntries(CHARSET.filter(c => SANS.one[bare(c.normalize('NFD')[0], [])] && !G[c] || SANS.one[c]).map(step(0xe200)));
 export const HANG = Object.fromEntries(Object.keys(SANS.hang).map(step(0xe300)));
+export const JOIN = Object.fromEntries(Object.keys(SANS.join).map(step(0xe400)));      // tt, ff, ft
 export const like = c => ALTERNATE[c] ?? c;
 /** What each cut can draw: the alternates belong to the Sans, line drawing to the Mono. */
 export const charset = sans => sans ? [...CHARSET.filter(c => !DRAWING[c]), ...Object.keys(ALTERNATE)] : CHARSET;
@@ -290,6 +291,7 @@ export const EASE = { sans: .34, mono: .42 };          // how far a curve's ease
 export function parts(ch, sans = false) {
   const g = c => sans && SANS[c] || G[c], was = ALTERNATE[ch];
   if (was && SANS.hang[was]) return { base: ch, code: SANS.hang[was], marks: '' };
+  if (was && SANS.join[was]) return { base: ch, code: SANS.join[was], marks: '' };
   if (was) { const [b, ...m] = was.normalize('NFD'); return { base: STROKE[b], code: SANS.one[b], marks: accents(b, m, WIDER, { a: 300 + WIDER.b, u: 300 + WIDER.n }) }; }
   if (G[ch]) return { base: ch, code: g(ch), marks: '' };
   const [b, ...m] = ch.normalize('NFD'), base = bare(b, m);

@@ -24,7 +24,7 @@ from fontTools.ttLib import TTFont
 from ttfautohint import ttfautohint
 
 HERE = Path(__file__).parent
-VERSION, K = "1.300", 2                                # 2000 units per em
+VERSION, K = "1.400", 2                                # 2000 units per em
 WEIGHTS = {"Thin": (100, 22), "Light": (300, 42), "Regular": (400, 62), "Medium": (500, 82), "Bold": (700, 110)}
 FAMILIES = {"mono": "Gridfluid Mono", "sans": "Gridfluid Sans"}
 
@@ -83,7 +83,7 @@ def shift(cmds, dx): return [(o, tuple((x + dx, y) for x, y in a)) for o, a in c
 
 # ---------- spacing and kerning by white area ----------
 
-STEP, LO, HI = 20, -300, 800          # must reach below the tails, or letters collide down there unseen
+STEP, LO, HI = 20, -300, 840          # must reach below the tails, or letters collide down there unseen
 
 def profile(cmds):
     """Leftmost and rightmost ink at each height."""
@@ -113,12 +113,15 @@ def depths(prof, side, zone, edge):
     return out
 
 def bearings(ch, prof, w, alt=False):
+    if len(ch) == 2:      # a joined pair starts like its first letter and ends like its second
+        (lo, hi, l, _), r = bearings("n", prof, w), JOINS[ch]; return lo, hi, r[0], r[1]
     xs = [v for r in prof for v in r if v is not None]; lo, hi = min(xs), max(xs)
     if ch == "j": lo = min(r[0] for r in prof[-LO // STEP:(500 - LO) // STEP] if r[0] is not None)      # the tail hangs under its neighbour
-    room = (92 if ch.isupper() else 90 if ch in "ijlı" else 80) - (w - 62) * .28; zone = rows_for(ch) if ch.isalpha() else (0, 500) if alt else (0, 700)      # a hanging figure is spaced where the lowercase is
-    side = lambda s, e: max(room - (.62 if ch.isupper() else .9) * sum(d := depths(prof, s, zone, e)) / len(d), (62 if ch in "EFZ" and s else 36 if ch == "e" else 25) if ch.isalpha() else 34 if ch in "0123456789$€£¥¢%#&@+=/\\" else 52)
-    return lo, hi, side(0, lo), side(1, hi)
+    room = (106 if ch.isupper() else 90 if ch in "ijlı" else 80) - (w - 62) * .28; zone = rows_for(ch) if ch.isalpha() else (0, 500) if alt else (0, 700)      # a hanging figure is spaced where the lowercase is
+    side = lambda s, e: max(room - (.74 if ch.isupper() else .9) * sum(d := depths(prof, s, zone, e)) / len(d), (62 if ch in "EFZ" and s else 36 if ch == "e" else 32 if ch.isupper() else 25) if ch.isalpha() else 34 if ch in "0123456789$€£¥¢%#&@+=/\\" else 52)
+    return lo, hi, side(0, lo), side(1, hi) - (17 if ch == 'c' else 0)      # c's open side holds white of its own
 
+JOINS = {}                                              # filled per weight: outer bearings of tt, ff and ft
 RISE = 85
 BASELINE = 29                                           # the pen line runs along 0, so its lower edge is lifted on to the baseline
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
@@ -149,22 +152,35 @@ def kerning(prof, adv, w, figures=()):
     for a in LETTERS + PUNCT:
         for b in LETTERS + PUNCT:
             if not (a.isalpha() or b.isalpha()): continue
-            k = 1.15 * (ref[kind(a), kind(b)] - white(a, b))
-            if not (a.isalpha() and b.isalpha()): k = min(k * .8, 0)
-            low = a.islower() and b.islower(); air = 24 if low and a not in 'ft' else 0      # lowercase keeps more air, so ow and ro sit in the same rhythm as rr and nn
-            if low: k *= .5 if k < 0 else 1
-            if k < 0: k = min(0, max(k, floor + air - gap(a, b)))
-            if a == 'r' and b in 'nmuirpkhlb': k = max(k, 0)      # rn must never read as m
-            k = max(-130, min(30, k))
-            if a.isalpha() and b.isalpha() and 0 <= gap(a, b) < (need := floor + air - (0 if a == 'f' else 12)): k = max(k, min(60, need - gap(a, b)))      # tt, ff, fl keep a clear gap
+            slim = (w - 62) * .25; near = gap(a, b)
+            if a.isalpha() and b.isalpha():
+                # The eye judges a pair by the white between and by the closest point, so both count. Every pair is brought
+                # to the balance of nn, HH or Hn, but never closer than `least`
+                low = a.islower() and b.islower(); r0 = ref[kind(a), kind(b)]; off = r0 - (.75 * white(a, b) + .25 * min(max(near, 0), 260))
+                least = (88 if a in 'ilnmhudajqg' and b in 'tf' else 60 if a == 'r' and b in 'nmuirpkhlb' else 44 if a == 'r' else 66 if b in 'tf' and a not in 'tfkvwxyz' else 64 if a in 'vwy' and b in 'aoecdqg' or b in 'vwy' and a in 'oebp' else 54 if a in 'tfk' or b in 'tfvwy' else 66) if low else 104 if a + b == 'TT' else 78 if a.isupper() and b.isupper() else 58
+                if a in 'TYVWKFP' and b.islower() or a + b in ('AY', 'YA', 'AV', 'VA', 'AT', 'TA', 'LT', 'LY', 'LV', 'LW', 'PA', 'FA'): off -= 24      # an open cap leaves white the profile stops counting
+                k = (1.4 if off < 0 else .8) * off
+                if near >= 0: k = max(k, least - slim - near) if k < 0 else k
+                if 0 <= near < least - slim: k = max(k, least - slim - near)
+                # r is all air under a short arm. The letter after it tucks in, and the letter before comes a touch closer
+                if low and near > 0:
+                    if a == 'r': k = least - slim - near if least == 60 else max(min(k, 0) - 30, least - slim - near)
+                    elif b == 'r': k -= 10
+                if a == 'f' and b in 'lihkbj': k = max(k, (90 if b == 'l' else 78) - slim - near)      # a hook beside a tall stem
+                k = max(-140, min(40, k))
+            else:
+                k = min(1.15 * (ref[kind(a), kind(b)] - white(a, b)) * .8, 0)
+                if k < 0: k = min(0, max(k, floor - near))
+                k = max(-130, k)
             if b == 'j': k = max(k, floor - 12 + overlap(a, b) if gap(a, b) < 0 else min(120, floor - 12 - gap(a, b)))      # its tail must clear whatever it hangs under
             if abs(k) >= 10: out[a, b] = round(k)
     for a in figures:
         if (k := floor - 12 + overlap(a, 'j') if gap(a, 'j') < 0 else floor - 12 - gap(a, 'j')) >= 10: out[a, 'j'] = round(min(120, k))      # j hangs under figures too
     return out
 
-def kern_feature(pairs, chars, bases, names):
-    fam = {}
+def kern_feature(pairs, chars, bases, names, joins):
+    fam, end = {}, {}
+    for t, c in joins.items(): fam.setdefault(t[0], []); end.setdefault((1, t[0]), []).append(names[c]); end.setdefault((0, t[1]), []).append(names[c])
     for c, b in zip(chars, bases): fam.setdefault("i" if b == "ı" else b, []).append(names[c])
     row = lambda c, s: tuple(pairs.get((c, o) if s == 0 else (o, c), 0) for o in LETTERS + PUNCT)
     groups = [{}, {}]
@@ -175,7 +191,7 @@ def kern_feature(pairs, chars, bases, names):
     for s in (0, 1):
         for i, cs in enumerate(groups[s].values()):
             t = f"@{'LR'[s]}{i}"; tag[s][cs[0]] = t
-            fea.append(f"{t} = [{' '.join(n for c in cs for n in fam[c])}];")
+            fea.append(f"{t} = [{' '.join(n for c in cs for n in fam[c] + end.get((s, c), []))}];")
     fea.append("feature kern {")
     fea.append(f"  enum pos space [{' '.join(fam['j'])}] {100 * K};")      # and it must not eat the word space
     fea += [f"  enum pos {names[a]} [{' '.join(fam['j'])}] {k * K};" for (a, b), k in pairs.items() if a not in LETTERS + PUNCT]
@@ -193,6 +209,7 @@ def build(font, sets):
     art = {c: merge(g) for c, g in zip(chars, font["glyphs"])}; adv = {c: 600 for c in chars}; space = 600; fea = ""; tab = {}
     if cut == "sans":
         prof, place = {}, {}
+        for t in sets["join"]: p = {c: bearings(c, profile(art[c]), w) for c in t}; JOINS[t] = p[t[0]][2], p[t[1]][3]
         for c, b in zip(chars, bases):
             if c == b: lo, hi, l, r = bearings(alike[c], profile(art[c]), w, c != alike[c]); place[c] = (l - lo, round(hi - lo + l + r))
         fig = round(max(place[c][1] for c in "023456789"))           # tabular figures share one width, so columns line up
@@ -201,10 +218,13 @@ def build(font, sets):
         for c in maths: place[c] = (place[c][0] + (mw - place[c][1]) / 2, mw)
         for c, b in zip(chars, bases): dx, adv[c] = place[b]; art[c] = shift(art[c], dx); prof[c] = profile(art[c])
         space = 262; pairs = kerning(prof, adv, w, [*"0123456789", *sets["hang"].values()]); near = [{'a': 'q'}.get(alike[b], alike[b]) for b in bases]      # an alternate kerns like the letter it stands in for, and a one-stroke a like q
-        fea = kern_feature(pairs, chars, [n if b != alike[b] else b for n, b in zip(near, bases)], names) + "\nfeature tnum {\n" + "\n".join(f"  sub {n[:-3]} by {n};" for n in tab if n[:-3] not in {names[z] for z in sets["hang"].values()} | {names["\ue001"]}) + "\n} tnum;"
+        fea = kern_feature(pairs, chars, [n if b != alike[b] else b for n, b in zip(near, bases)], names, sets["join"]) + "\nfeature tnum {\n" + "\n".join(f"  sub {n[:-3]} by {n};" for n in tab if n[:-3] not in {names[z] for z in sets["hang"].values()} | {names["\ue001"]}) + "\n} tnum;"
+        fea += "\nfeature liga {\n" + "\n".join(f"  sub {t[0]} {t[1]} by {names[z]};" for t, z in sets["join"].items()) + "\n} liga;"
     # dashes and guillemets sit at lowercase height; the case feature lifts them for capitals
     tall = {names[c] + ".case": ([(o, tuple((x, y + RISE) for x, y in a)) for o, a in art[c]], adv[c]) for c in "-–—«»‹›" if c in art}
-    extra = tab | tall; fea += "\nfeature case {\n" + "\n".join(f"  sub {n[:-5]} by {n};" for n in tall) + "\n} case;"
+    clock = {"colon.time": (shift(art[":"], 0), adv[":"])}; clock = {n: ([(o, tuple((x, y + 100) for x, y in a)) for o, a in g], v) for n, (g, v) in clock.items()} if cut == "sans" else {}
+    if clock: d = " ".join(names[z] + t for z in "0123456789" for t in ("", ".tf")); fea += f"\n@digit = [{d}];\nfeature calt {{\n  sub @digit colon' @digit by colon.time;\n}} calt;"      # 14:10
+    extra = tab | tall | clock; fea += "\nfeature case {\n" + "\n".join(f"  sub {n[:-5]} by {n};" for n in tall) + "\n} case;"
     for tag, label, subs in (("ss01", "Alternate ampersand", sets["alt"]), ("ss02", "Circled", sets["circled"]), ("ss03", "Boxed", sets["boxed"]), ("ss04", "Clear I and l", sets["clear"]), *([("ss05", "One stroke", sets["stroke"])] if cut == "sans" else [])):
         fea += f"\nfeature {tag} {{\n  featureNames {{ name \"{label}\"; }};\n" + "\n".join(f"  sub {names[a]} by {names[z]};" for a, z in subs.items()) + f"\n}} {tag};"
     if cut == "sans":

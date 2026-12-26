@@ -46,37 +46,6 @@ export const MARKS = {
   'Salt lake': ['M2 12C2 8 7 6.5 12 7S22 8.6 22 12S17 17.4 12 17S2 16 2 12Z', 'M6 12C6 10.4 9 9.8 12 10S18 10.6 18 12S15 14.2 12 14S6 13.6 6 12Z', dot(12, 12, .7)],
   'The Terrace': ['M8 21V3H16V21', 'M3 21V11H8', 'M16 8H21V21', 'M1.5 21H22.5', 'M11 6.5H13', 'M11 10H13', 'M11 13.5H13', 'M11 17H13'],
 };
-// Council emblems for the street signs, each reduced to a sketch of its subject in the same single line
-const tree = (x, y, s = 1) => [`M${x} ${y}V${y - 9 * s}`, `M${x} ${y - 4 * s}L${x - 3 * s} ${y - 7 * s}`, `M${x} ${y - 5.4 * s}L${x + 3 * s} ${y - 8 * s}`, `M${x - 6 * s} ${y - 7 * s}C${x - 8 * s} ${y - 11 * s} ${x - 4 * s} ${y - 14 * s} ${x} ${y - 13 * s}C${x + 4 * s} ${y - 14 * s} ${x + 8 * s} ${y - 11 * s} ${x + 6 * s} ${y - 7 * s}`];
-const small = (x, y, k, f = 1) => MARKS['Black swan'].map(d => { const t = d[0] === '.' ? '.' : ''; if (t) return `.${ring(x + f * 8.2 * k, y + 6.6 * k, .5)}`; let i = 0, last = ''; return d.replace(/[A-Z]|-?[\d.]+/g, v => { if (/[A-Z]/.test(v)) { last = v; i = 0; return v; } const X = last === 'H' || i++ % 2 === 0; return (X ? x + f * v * k : y + v * k).toFixed(2) + ' '; }); });
-const shield = 'M5 6H19V13C19 18 15 20.6 12 22C9 20.6 5 18 5 13Z', castle = 'M8 6V2.6H9.8V4H11.1V2.6H12.9V4H14.2V2.6H16V6';
-export const EMBLEMS = {
-  'Kangaroo paw': ['M12 22C12 16 11 12 8 8', 'M8 8C5 8 3 6.6 2.6 4.4', 'M8 8C6.6 6 6.4 4 7.4 2', 'M8 8C9.4 6.4 11.4 5 13.4 5.4', 'M10.8 13C13 11.4 16 11 18.6 12.4', 'M11.8 18C14 16.6 17.6 17 20 19', 'M11.8 19C9.4 17 6.4 17 4 18.4'],
-  'Swan ring': [ring(12, 12, 10.2), ...small(3.6, 3.8, .68)],
-  'Grass tree': ['M12 22V13', ...[-9.5, -7.4, -4, 0, 4, 7.4, 9.5].map((x, i) => `M12 13Q${12 + x * .6} ${[8, 4, 2, 2, 2, 4, 8][i]} ${12 + x} ${[12.4, 7.4, 3.8, 2, 3.8, 7.4, 12.4][i]}`)],
-  'Diamond': ['M12 1.8L22.2 12L12 22.2L1.8 12Z', 'M7 7L17 17', 'M17 7L7 17', ring(12, 12, 2.6)],
-  'Paperbark': [ring(12, 12, 10.2), ...tree(12, 19.4, .95)],
-  'River S': ['M19 5.4C17 2.4 6 1.6 6 7C6 12 18 11 18 16.6C18 22.4 7 21.6 5 18.6', 'M15.4 7.6C13.6 6 10 6 10 7.8C10 10 14 11 14 15.6C14 17.6 10.4 18 8.6 16.4'],
-  'Two swans': ['M8.6 7H15.4V13C15.4 16 13.6 17.4 12 18.4C10.4 17.4 8.6 16 8.6 13Z', 'M12 7V18.2', 'M8.6 11H15.4', ...[1, -1].map(f => { const X = v => 12 - f * v; return `M${X(4.4)} 7.4L${X(5.6)} 6.4C${X(5.6)} 4 ${X(8.6)} 4 ${X(8.4)} 6.8C${X(8.2)} 9.4 ${X(5.6)} 10 ${X(5.6)} 13.4C${X(5.6)} 17 ${X(8.4)} 17.4 ${X(10.6)} 14C${X(11.6)} 12 ${X(11.4)} 8.4 ${X(10.8)} 6.4`; }), 'M4 20.4C8 22.4 16 22.4 20 20.4'],
-  'River tree': [...tree(12, 16.4), 'M2 17.4C6 15.4 9 18.4 12 17.4S18 15.4 22 17.4', 'M4 21C8 19 9.6 22 12.4 21S17 19.4 20 21'],
-  'Weir': ['M2 7H22', 'M3.6 7L5.6 16H18.4L20.4 7', ...[8, 12, 16].map(x => `M${x} 7V16`), 'M4 7V4.6H7V7', 'M2 19q2.5 -2 5 0t5 0t5 0t5 0'],
-  'Swan diamond': ['M12 1L23 12L12 23L1 12Z', ...small(5.2, 4.8, .58)],
-  'River bend': ['M2 9C8 4 13 11 22 6', 'M2 14C8 9 13 16 22 11', 'M2 19C8 14 13 21 22 16'],
-  'Gumnuts': ['M12 3C6 2 2.6 6 2 12C7 12.4 11 9 12 3', 'M12 3C18 2 21.4 6 22 12C17 12.4 13 9 12 3', 'M12 3V12', 'M12 9L8.4 13.4', 'M12 9L15.6 13.4', ring(8, 16, 2.6), ring(16, 16, 2.6), ring(12, 19.4, 2.4)],
-  'Pine shield': [shield, castle, 'M12 9V18.4', 'M9.6 11.4C11 12.6 13 12.6 14.4 11.4', 'M8.6 14.2C10.4 15.6 13.6 15.6 15.4 14.2'],
-  'Broken ring': [...[0, 40, 80, 120, 160, 200, 240].map(a => { const p = (t, r) => { const q = (t - 200) * Math.PI / 180; return `${(12 + r * Math.cos(q)).toFixed(2)} ${(12 + r * Math.sin(q)).toFixed(2)}`; }; return `M${p(a, 10.6)}A10.6 10.6 0 0 1 ${p(a + 24, 10.6)}`; }), ...tree(12, 18.4, .8)],
-  'Square C': ['M2.4 2.4H21.6V21.6H2.4Z', 'M17.6 8L14 6H9L6 9.4V14.6L9 18H14L17.6 16', 'M17.6 12H11'],
-  'Leaf crest': [shield, 'M12 19C8.6 15.6 8.6 11.6 12 8.6C15.4 11.6 15.4 15.6 12 19', 'M12 8.6V19', 'M7 6C8 3 16 3 17 6'],
-  'Runner': ['M12 3.4C18.6 3.4 23 7 23 12S18.6 20.6 12 20.6S1 17 1 12S5.4 3.4 12 3.4Z', ring(13.6, 7.4, 1.4), 'M6.4 9.6L10.6 11L16.8 9.4', 'M12 11L11.4 14L15.6 17.4', 'M11.4 14L7.4 17.4'],
-  'Wave shield': [shield, castle, ...[10, 13, 16].map(y => `M7.4 ${y}q1.15 -1.6 2.3 0t2.3 0t2.3 0t2.3 0`)],
-  'Rose': [ring(12, 12, 10.2), 'M12 12C12 10.6 14.4 10.8 14.2 12.8C14 15 9.6 15 9.4 12C9.2 8.6 14.8 7.8 16.4 11C18 15 13.4 18.2 9.8 16.6C5.4 14.6 5.8 8 10.6 6.2'],
-  'Three hills': ['M2 19C5 12 9 10.6 14 13', 'M7 11.4C10 5.6 15 5 19 8.4', 'M9.6 19C13 13.6 18 13 22 16'],
-  'Ship’s wheel': [ring(12, 12, 6.8), ring(12, 12, 2), rays(12, 12, 2, 10.6, 8)],
-  'Jarrah': [ring(12, 12, 10.2), ...tree(12, 20, 1)],
-  'Sun and sound': ['M5 3H19V13', 'M5 3V13', ring(12, 9.4, 3), 'M1.6 16.6q2.6 -2.6 5.2 0t5.2 0t5.2 0t5.2 0', 'M4.2 20.4q2.6 -2.6 5.2 0t5.2 0t5.2 0'],
-  'Crescent': ['M16 3C7 4 5 15 14 21', 'M16 3C11.4 6.4 10.6 15 14 21', 'M17.6 9C19.4 11 19.4 13.6 18 16'],
-  'Arms': [shield, 'M5 12.4H19', 'M12 6V12.4', 'M7.6 16q1.1 -1.4 2.2 0t2.2 0t2.2 0t2.2 0', 'M7.4 5.6C8 2.4 10.6 3.6 12 2C13.4 3.6 16 2.4 16.6 5.6', 'M3 8C1.6 12 2 16 4 19.4', 'M21 8C22.4 12 22 16 20 19.4'],
-};
 /** One mark, placed by its top left corner. `size` and `line` are millimetres on the page. */
 export const mark = (name, x, y, size, colour, line = .32, from = MARKS) => { const k = size / 24, m = from[name]; if (!m) throw Error('No mark: ' + name);
   return `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="${colour}" stroke-width="${line / k}" stroke-linecap="round" stroke-linejoin="round">${m.map(d => d[0] === '.' ? `<path d="${d.slice(1)}" fill="${colour}" stroke="none"/>` : `<path d="${d}"/>`).join('')}</g>`; };
