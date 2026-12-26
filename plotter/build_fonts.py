@@ -24,7 +24,7 @@ from fontTools.ttLib import TTFont
 from ttfautohint import ttfautohint
 
 HERE = Path(__file__).parent
-VERSION, K = "1.000", 2                                # 2000 units per em
+VERSION, K = "1.100", 2                                # 2000 units per em
 WEIGHTS = {"Thin": (100, 22), "Light": (300, 42), "Regular": (400, 62), "Medium": (500, 82), "Bold": (700, 110)}
 FAMILIES = {"mono": "Gridfluid Mono", "sans": "Gridfluid Sans"}
 
@@ -114,13 +114,15 @@ def depths(prof, side, zone, edge):
 
 def bearings(ch, prof, w):
     xs = [v for r in prof for v in r if v is not None]; lo, hi = min(xs), max(xs)
-    room = (92 if ch.isupper() else 84) - (w - 62) * .28; zone = rows_for(ch) if ch.isalpha() else (0, 700)
-    side = lambda s, e: max(room - .62 * sum(d := depths(prof, s, zone, e)) / len(d), 12 if ch.isalpha() else 58)
+    if ch == "j": lo = min(r[0] for r in prof[-LO // STEP:(500 - LO) // STEP] if r[0] is not None)      # the tail hangs under its neighbour
+    room = (92 if ch.isupper() else 90 if ch in "ijlı" else 80) - (w - 62) * .28; zone = rows_for(ch) if ch.isalpha() else (0, 700)
+    side = lambda s, e: max(room - (.62 if ch.isupper() else .9) * sum(d := depths(prof, s, zone, e)) / len(d), (62 if ch in "EFZ" and s else 36 if ch == "e" else 16) if ch.isalpha() else 34 if ch in "0123456789$€£¥¢%#&@+=/\\" else 52)
     return lo, hi, side(0, lo), side(1, hi)
 
 RISE = 85
+BASELINE = 29                                           # the pen line runs along 0, so its lower edge is lifted on to the baseline
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
-PUNCT = ".,:;-–—‘’“”'\"/()?!«»‹›"
+PUNCT = ".,:;-–—‘’“”'\"/()[]{}?!«»‹›"
 
 def kerning(prof, adv, w):
     """White area of each pair against the nn / HH / Hn rhythm. Keeps a minimum gap."""
@@ -149,6 +151,7 @@ def kerning(prof, adv, w):
             if k < 0: k = min(0, max(k, floor - gap(a, b)))
             if a == 'r' and b in 'nmuirpkhlb': k = max(k, 0)      # rn must never read as m
             k = max(-130, min(30, k))
+            if b == 'j': k = max(k, 160 if gap(a, b) < 0 else min(120, floor - 12 - gap(a, b)))      # its tail must clear whatever it hangs under
             if abs(k) >= 10: out[a, b] = round(k)
     return out
 
@@ -166,6 +169,7 @@ def kern_feature(pairs, chars, bases, names):
             t = f"@{'LR'[s]}{i}"; tag[s][cs[0]] = t
             fea.append(f"{t} = [{' '.join(n for c in cs for n in fam[c])}];")
     fea.append("feature kern {")
+    fea.append(f"  enum pos space [{' '.join(fam['j'])}] {70 * K};")      # and it must not eat the word space
     for a, ta in tag[0].items():
         for b, tb in tag[1].items():
             if pairs.get((a, b)): fea.append(f"  pos {ta} {tb} {pairs[a, b] * K};")
@@ -186,37 +190,37 @@ def build(font, chars, bases, sets):
         maths = [c for c in "+−=×÷±<>≤≥≠" if c in place]; mw = max(place[c][1] for c in maths)      # signs share one width too
         for c in maths: place[c] = (place[c][0] + (mw - place[c][1]) / 2, mw)
         for c, b in zip(chars, bases): dx, adv[c] = place[b]; art[c] = shift(art[c], dx); prof[c] = profile(art[c])
-        space = 235; pairs = kerning(prof, adv, w); fea = kern_feature(pairs, chars, bases, names) + "\nfeature tnum {\n" + "\n".join(f"  sub {n[:-3]} by {n};" for n in tab) + "\n} tnum;"
+        space = 262; pairs = kerning(prof, adv, w); fea = kern_feature(pairs, chars, bases, names) + "\nfeature tnum {\n" + "\n".join(f"  sub {n[:-3]} by {n};" for n in tab) + "\n} tnum;"
     # dashes and guillemets sit at lowercase height; the case feature lifts them for capitals
     tall = {names[c] + ".case": ([(o, tuple((x, y + RISE) for x, y in a)) for o, a in art[c]], adv[c]) for c in "-–—«»‹›" if c in art}
     extra = tab | tall; fea += "\nfeature case {\n" + "\n".join(f"  sub {n[:-5]} by {n};" for n in tall) + "\n} case;"
     for tag, label, subs in (("ss01", "Alternate ampersand", sets["alt"]), ("ss02", "Circled", sets["circled"]), ("ss03", "Boxed", sets["boxed"])):
         fea += f"\nfeature {tag} {{\n  featureNames {{ name \"{label}\"; }};\n" + "\n".join(f"  sub {names[a]} by {names[z]};" for a, z in subs.items()) + f"\n}} {tag};"
-    def tt(cmds):
+    def tt(cmds, up=BASELINE):
         pen = TTGlyphPen(None); q = Cu2QuPen(pen, .3, reverse_direction=False)
         at = None
         for op, a in cmds:
             grid = {(round(x * K), round(y * K)) for x, y in a} | ({at} if at else set())
             if op in ("lineTo", "curveTo") and len(grid) == 1: continue          # nothing left of it on the grid
-            getattr(q, op)(*[(x * K, y * K) for x, y in a])
+            getattr(q, op)(*[(x * K, (y + up) * K) for x, y in a])
             if a: at = (round(a[-1][0] * K), round(a[-1][1] * K))
         return pen.glyph(round=lambda v: int(v + .5 if v >= 0 else v - .5))
     box = [("moveTo", ((100, 0),)), ("lineTo", ((100, 700),)), ("lineTo", ((500, 700),)), ("lineTo", ((500, 0),)), ("closePath", ()),
            ("moveTo", ((140, 40),)), ("lineTo", ((460, 40),)), ("lineTo", ((460, 660),)), ("lineTo", ((140, 660),)), ("closePath", ())]
-    glyphs = {".notdef": tt(box), "space": TTGlyphPen(None).glyph(), **{names[c]: tt(art[c]) for c in chars}, **{n: tt(a) for n, (a, _) in extra.items()}}
+    glyphs = {".notdef": tt(box, 0), "space": TTGlyphPen(None).glyph(), **{names[c]: tt(art[c]) for c in chars}, **{n: tt(a) for n, (a, _) in extra.items()}}
     width = {".notdef": 600, "space": space, **{names[c]: adv[c] for c in chars}, **{n: w_ for n, (_, w_) in extra.items()}}
     fb = FontBuilder(1000 * K, isTTF=True)
     fb.setupGlyphOrder(list(glyphs)); fb.setupCharacterMap({ord(c): n for c, n in names.items()} | {0x20: "space", 0xA0: "space"}); fb.setupGlyf(glyphs)
     tbl = fb.font["glyf"]; fb.setupHorizontalMetrics({n: (width[n] * K, getattr(tbl[n], "xMin", 0) or 0) for n in glyphs})
-    asc, desc = 1000 * K, -270 * K; fb.setupHorizontalHeader(ascent=asc, descent=desc, lineGap=0)
+    asc, desc = 1020 * K, -260 * K; fb.setupHorizontalHeader(ascent=asc, descent=desc, lineGap=0)
     linked = style in ("Regular", "Bold"); ps = f"{family.replace(' ', '')}-{style}"
     name = {"familyName": family if linked else f"{family} {style}", "styleName": style if linked else "Regular", "uniqueFontIdentifier": f"{VERSION};{ps}",
             "fullName": f"{family} {style}", "psName": ps, "version": f"Version {VERSION}"}
     if not linked: name |= {"typographicFamily": family, "typographicSubfamily": style}
     fb.setupNameTable(name, mac=False)
-    fb.setupOS2(version=4, usWeightClass=wght, sTypoAscender=asc, sTypoDescender=desc, sTypoLineGap=0, usWinAscent=asc, usWinDescent=-desc, sxHeight=529 * K, sCapHeight=729 * K,
+    fb.setupOS2(version=4, usWeightClass=wght, sTypoAscender=asc, sTypoDescender=desc, sTypoLineGap=0, usWinAscent=asc, usWinDescent=-desc, sxHeight=558 * K, sCapHeight=758 * K,
                 fsSelection=(0x20 if style == "Bold" else 0x40) | 0x80, fsType=0, achVendID="NONE", xAvgCharWidth=round(sum(width.values()) / len(width)) * K)
-    os2 = fb.font["OS/2"]; os2.panose.bFamilyType, os2.panose.bProportion = 2, 9 if cut == "mono" else 0; os2.recalcUnicodeRanges(fb.font); os2.recalcCodePageRanges(fb.font); fb.font['head'].flags |= 8
+    os2 = fb.font["OS/2"]; os2.panose.bFamilyType, os2.panose.bProportion = 2, 9 if cut == "mono" else 0; os2.recalcUnicodeRanges(fb.font); os2.recalcCodePageRanges(fb.font); fb.font['head'].flags |= 8; fb.font['head'].fontRevision = float(VERSION)
     fb.setupPost(isFixedPitch=int(cut == "mono"), underlinePosition=-150 * K, underlineThickness=62 * K); fb.font["head"].macStyle = int(style == "Bold")
     if fea: addOpenTypeFeaturesFromString(fb.font, fea)
     out = HERE / "fonts" / family.replace(" ", ""); out.mkdir(parents=True, exist_ok=True); path = out / f"{ps}.ttf"

@@ -33,11 +33,11 @@ P.push(page('black', 'Gridfluid Sans Bold', `<div class="giant">ag&amp;</div>`))
 
 const stage = (ch, sans, x) => { const L = line(ch, sans).flatMap(s => s.segs.flatMap(g => [g.p[0], g.p[6]])), a = Math.min(...L), b = Math.max(...L);
   return `<g transform="translate(${x})"><g transform="scale(1 -1)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#161617">${pen(ch, sans, 62)}</g><path d="M${a} 90V130M${b} 90V130M${a} 110H${b}" class="dim"/><text x="${(a + b) / 2}" y="178">${Math.round(b - a)}</text></g>`; };
-const lineup = (sans, y) => { let x = 40; const gap = sans ? 150 : 236; return `<g transform="translate(0 ${y})">${[[700, '700'], [500, '500'], [360, '360'], [0, '0'], [-195, '−195']].map(([v, t]) => `<path class="g" d="M-60 ${-v}H4690"/><text class="lab" x="-90" y="${-v + 14}">${t}</text>`).join('')}` +
+const lineup = (sans, y) => { let x = 40; const gap = sans ? 150 : 236; return `<g transform="translate(0 ${y})">${[[700, '700'], [500, '500'], [360, '360'], [0, '0'], [-240, '−240']].map(([v, t]) => `<path class="g" d="M-60 ${-v}H4690"/><text class="lab" x="-90" y="${-v + 14}">${t}</text>`).join('')}` +
   [...'OHEAonp'].map(c => { const L = line(c, sans).flatMap(k => k.segs.flatMap(g => [g.p[0], g.p[6]])), a = Math.min(...L), b = Math.max(...L), o = stage(c, sans, x - a); x += b - a + gap; return o; }).join('') + '</g>'; };
 P.push(page('white', 'Proportion', `<svg class="prop" viewBox="-190 -760 4890 2230">${lineup(true, 0)}${lineup(false, 1190)}</svg>
-  <div class="cols"><p><b>One rule per class</b>No letter owns its width. O, C, G and Q share ${2 * SANS.O}. H, N, U and T share ${2 * SANS.H}. b, d, p and q share one bowl.</p>
-  <p><b>Shared curves</b>C is O, opened. P and R have the same bowl. 9 is 6 turned over, a touch fuller. C, G, c and e all stop at the same share of their curve.</p>
+  <div class="cols"><p><b>One rule per class</b>No letter owns its width. O, G and Q share ${2 * SANS.O}. H, N and U share ${2 * SANS.H}. b, d, p and q share one bowl.</p>
+  <p><b>Shared curves</b>C is O, opened and eased out. P and R have the same bowl. 9 is 6 turned over, a touch fuller. C, G, c and e all stop at the same share of their curve.</p>
   <p><b>Shared heights</b>Most crossbars meet at 360. Rounds and points pass the line by 10 units, so they look level with flat letters.</p></div>`));
 
 P.push(page('grey', 'Construction', `<div class="con"><svg viewBox="-60 -790 720 1010"><path class="g" d="M-60 -700H660M-60 0H660M-60 -360H660"/><g transform="scale(1 -1)" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#ff4a12">${pen('S', true, 62)}</g><g class="pts big">${points('S', true)}</g></g></svg>

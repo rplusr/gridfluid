@@ -6,11 +6,11 @@ const BASE = 62;
 const set = (chars, v) => Object.fromEntries([...chars].map(c => [c, v]));
 // Crowded letters take on less of the extra weight, so they don't turn into dark spots.
 const CROWD = { ...set('aegs', .95), ...set('M8Bß®©¥£¢*ẞ', .88), ...set('mwW@%#&$€æœÆŒ¶', .76), '§': .75 };
-Object.assign(CROWD, { '@': .5, '\ue000': .8, '⌫': .25, W: .62, M: .76, B: .82, m: .6, æ: .46, œ: .5 });
+Object.assign(CROWD, { '@': .5, '\ue000': .8, '⌫': .25, W: .62, M: .76, B: .82, m: .74, æ: .64, œ: .66 });
 const ROOMY = { ...CROWD, ...set('mwWMBæœÆŒ', .94), '@': .66, '%': .85 };   // the proportional cut gives them space instead
 const CAPS = new Set('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ØÆŒÐĐÞŁẞß&@%€£$¥§¶#');
 // Proportional cut: the few symbols the rules don't draw, widened to match.
-const WIDE = { '%': 1.25, '&': 1.1, Æ: 1.4, ß: 1.12, ẞ: 1.12, '—': 1.4 };
+const WIDE = { '%': 1.38, '&': 1.2, Æ: 1.4, ß: 1.12, ẞ: 1.12, '—': 1.4 };
 
 const FRAMED = new Set([...Object.values(CIRCLED), ...Object.values(BOXED), '©', '®']);
 
@@ -27,7 +27,7 @@ function glyph(ch, w, sans) {
   let fy = warp('.,:;…‚„'.includes(base) ? [[28, 28 + half]] : '!?'.includes(base) ? [[28, 28 + half], [190, 190 + 2.2 * grow], [700, 700 - half]]
     : '¡¿'.includes(base) ? [[-190, -190 + half], [320, 320 - 2.2 * grow], [482, 482 - half]]
     : '○◉□⌫'.includes(base) ? [[0, 0]] : base === '\ue000' ? [[0, half], [700, 700 - half]] : base === '@' ? [[-42, -42 + half], [700, 700 - half]] : CAPS.has(base) ? [[0, half], [700, 700 - half]] : /\p{L}/u.test(base) ? [[0, half], [500, 500 - half]] : [[0, 0]]);
-  const wide = sans ? (WIDE[base] ?? 1) * (1 + half / 420) : 'mwMWæœÆŒ'.includes(base) ? 1 - Math.max(0, half - 3) / 240 : 1 - half / 210;      // wide letters use the whole cell
+  const wide = sans ? (WIDE[base] ?? 1) * (1 + half / 620) : 'mwMWæœÆŒ'.includes(base) ? 1 - Math.max(0, half - 3) / 240 : 1 - half / 300;      // wide letters use the whole cell
   const fx = x => 300 + (x - 300) * wide;
   // Horizontals look heavier than verticals, so the pen is a touch flatter than it is wide.
   const flat = 1 - 0.06 * Math.min(1, w / 62) - 0.03 * Math.max(0, (w - 62) / 48);
@@ -43,7 +43,7 @@ function glyph(ch, w, sans) {
     let shape = outline(curves, pen);
     if (st.ring) {                                    // a dot whose hole would close is simply solid
       const xs = st.segs.map(g => g.p[0]), hole = (Math.max(...xs) - Math.min(...xs)) / 2 - pen / 2;
-      if (hole < 15 || base === '•') shape = [shape.sort((a, b) => Math.max(...b.map(q => q[0])) - Math.max(...a.map(q => q[0])))[0]];
+      if (hole < 15 || hole + pen / 2 <= 40 || base === '•') shape = [shape.sort((a, b) => Math.max(...b.map(q => q[0])) - Math.max(...a.map(q => q[0])))[0]];
     }
     out.push(...shape.map(c => c.map(q => q.map((v, i) => i % 2 ? v * f : v))));
   } };

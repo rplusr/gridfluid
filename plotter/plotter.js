@@ -209,7 +209,7 @@ function drawGuides(op, p) {
     const { x, y, s } = job.big, f = Math.max(5, 13 * view.px);
     cx.font = `400 ${f}px "DM Mono",monospace`; cx.textBaseline = 'middle';
     const l = x - 14 * s, r = x + 614 * s;
-    for (const [v, name] of [[700, '700'], [500, '500'], [0, '0'], [-195, '−195']]) {
+    for (const [v, name] of [[700, '700'], [500, '500'], [0, '0'], [-240, '−240']]) {
       cx.globalAlpha = 0.35; cx.setLineDash(v ? [2, 2] : []);
       cx.beginPath(); cx.moveTo(l, y - v * s); cx.lineTo(r, y - v * s); cx.stroke();
       cx.globalAlpha = 0.7; cx.textAlign = 'right'; cx.fillText(name, l - 5, y - v * s);
