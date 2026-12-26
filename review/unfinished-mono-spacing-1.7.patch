@@ -1,0 +1,101 @@
+diff --git a/plotter/build_fonts.py b/plotter/build_fonts.py
+index 3cfbee8..3a4b93d 100644
+--- a/plotter/build_fonts.py
++++ b/plotter/build_fonts.py
+@@ -24,7 +24,7 @@ from fontTools.ttLib import TTFont
+ from ttfautohint import ttfautohint
+ 
+ HERE = Path(__file__).parent
+-VERSION, K = "1.600", 2                                # 2000 units per em
++VERSION, K = "1.700", 2                                # 2000 units per em
+ WEIGHTS = {"Thin": (100, 22), "Light": (300, 42), "Regular": (400, 62), "Medium": (500, 82), "Bold": (700, 110)}
+ FAMILIES = {"mono": "Gridfluid Mono", "sans": "Gridfluid Sans"}
+ 
+@@ -132,6 +132,14 @@ BASELINE = 29                                           # the pen line runs alon
+ LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+ PUNCT = ".,:;-–—‘’“”'\"/()[]{}?!«»‹›"
+ 
++def seat(art, ch, deep=150):
++    """How far to slide a fixed width letter so the white on its left and right look equal. Deep gaps count only so far, and part of the vote goes to the nearest points."""
++    lo, hi = rows_for(ch); rows = [r for r in profile(art)[(lo - LO) // STEP:(hi - LO) // STEP + 1] if r[0] is not None]
++    left = sum(min(l, deep) for l, _ in rows) / len(rows); right = sum(min(600 - r, deep) for _, r in rows) / len(rows)
++    near, far = min(l for l, _ in rows), min(600 - r for _, r in rows)
++    move = ((.7 * right + .3 * far) - (.7 * left + .3 * near)) * .5 * .8
++    return round(max(26 - near, min(far - 26, move))) if near + far > 52 else 0
++
+ def kerning(prof, adv, w, figures=()):
+     """White area of each pair against the nn / HH / Hn rhythm. Keeps a minimum gap."""
+     def white(a, b, k=0):
+@@ -213,6 +221,9 @@ def build(font, sets):
+     cut, style, w = font["cut"], font["style"], font["w"]; family, wght = FAMILIES[cut], WEIGHTS[style][0]
+     names = {c: UV2AGL.get(ord(c), ("uni%04X" if ord(c) < 0x10000 else "u%X") % ord(c)) for c in chars}
+     art = {c: merge(g) for c, g in zip(chars, font["glyphs"])}; adv = {c: 600 for c in chars}; space = 600; fea = ""; tab = {}
++    if cut == "mono":                                   # every letter and figure sits where the white on its two sides balances, not where its edges centre
++        lean = {b: seat(art[b], b) for b in set(bases) if b in art and b < "\u0250" and b.isalnum()}
++        art = {c: shift(art[c], lean.get(b, 0)) for c, b in zip(chars, bases)}
+     if cut == "sans":
+         prof, place = {}, {}
+         for t in sets["join"]: p = {c: bearings(c, profile(art[c]), w) for c in t}; JOINS[t] = p[t[0]][2], p[t[1]][3]
+diff --git a/plotter/mono.js b/plotter/mono.js
+index b49ddf9..7f9d507 100644
+--- a/plotter/mono.js
++++ b/plotter/mono.js
+@@ -8,8 +8,8 @@ const OPEN = 0.54;               // how much of the last quarter an open letter
+ // Half-widths, measured from the middle of the letter to the middle of the stroke.
+ export const MONO = {
+   slab: true, C: 242, c: 230, K: 198, foot: -130, tick: 98, hook: .74,
+-  O: 228, D: 214, H: 209, B: 200, E: 196, S: 206, T: 224, A: 234, X: 232, M: 212, W: 242, Z: 200, J: 190,
+-  o: 212, b: 204, n: 195, a: 188, s: 192, v: 226, x: 212, z: 184, w: 240, m: 245, k: 186,
++  O: 228, D: 214, H: 209, B: 200, E: 196, S: 206, T: 224, A: 234, X: 232, M: 212, W: 234, Z: 208, J: 190,
++  o: 212, b: 204, n: 195, a: 192, s: 198, v: 226, x: 212, z: 194, w: 232, m: 238, k: 186,
+   fig: 203, corner: 270, dip: 270, mid: 440, wmid: 350,
+   at: { ring: 240, high: 370, eye: 106, tall: 156, mid: 330 }, ae: 243, ask: 196, pound: 145,
+ };
+@@ -55,7 +55,7 @@ export function mono(p = MONO) {
+   g.N = `M ${l} 0 L ${l} 700 L ${r} 0 L ${r} 700`;
+   g.U = `M ${l} 700 L ${l} 240 V ${c} 0 H ${r} 240 L ${r} 700`;
+   g.T = `M ${c - p.T} 700 L ${c + p.T} 700\nM ${c} 700 L ${c} 0`;
+-  g.I = p.slab ? `M 132 700 L 468 700\nM 300 700 L 300 0\nM 132 0 L 468 0` : `M 300 700 L 300 0`;
++  g.I = p.slab ? `M 114 700 L 486 700\nM 300 700 L 300 0\nM 114 0 L 486 0` : `M 300 700 L 300 0`;
+   r = c + p.J - 15; m = r - p.J;
+   g.J = `M ${p.slab ? `${m - 20} 700 L ${r}` : r} 700 L ${r} 200 V ${m} 0 ${to(m, 0, m - p.J, 200)}`;
+   l = c - p.K; r = c + p.K;
+@@ -91,7 +91,7 @@ export function mono(p = MONO) {
+   { const y = p.slab ? 345 : 320, half = (a, b) => `M ${a} ${y} V ${n((a + b) / 2) + 3} 500 H ${b} ${y} L ${b} 0`;
+     g.m = `M ${l} 500 L ${l} 0\n${half(l, c)}\n${half(c, r)}`; }
+   { const x = p.slab ? 255 : 195, w = p.slab ? 164 : p.n - 22;
+-    g.r = `${p.slab ? `M 135 500 L ${x} 500 L ${x} 0\nM 125 0 L 425 0` : `M ${x} 500 L ${x} 0`}\nM ${x} 295 V ${x + w - 14} 500 ${to(x + w - 14, 500, x + 2 * w - 20, 330, .5)}`; }
++    g.r = `${p.slab ? `M 120 500 L ${x} 500 L ${x} 0\nM 108 0 L 440 0` : `M ${x} 500 L ${x} 0`}\nM ${x} 295 V ${x + w - 14} 500 ${to(x + w - 14, 500, x + 2 * w - 20, 330, .5)}`; }
+   l = c - p.a; r = c + p.a; m = c + 5;
+   // The roof leans out over the bowl and stops early; the bowl sits low, so the white can get in
+   { const roof = c + n(p.a * .06), belly = c - n(p.a * .12), bar = 286;
+@@ -105,11 +105,11 @@ export function mono(p = MONO) {
+   l = c - p.k; r = c + p.k;
+   { const y0 = 185, t = .32; g.k = `M ${l} 740 L ${l} 0\nM ${r - 14} 500 L ${l} ${y0}\nM ${n(l + t * (r - 14 - l))} ${n(y0 + t * (500 - y0))} L ${r + 6} 0`; }
+   if (p.slab) {
+-    g['ı'] = `M 138 500 L 300 500 L 300 0\nM 108 0 L 492 0`;
+-    g.l = `M 138 740 L 300 740 L 300 0\nM 108 0 L 492 0`;
+-    g.j = `M 190 500 L 370 500 L 370 -30 V 215 -240 L 140 -240\nO 370 680 33`;
+-    g.f = `M 505 740 L 420 740 H 265 585 L 265 0\nM 110 500 L 480 500`;
+-    g.t = `M 255 680 L 255 155 V 410 0 L 490 0\nM 105 500 L 480 500`;
++    g['ı'] = `M 124 500 L 300 500 L 300 0\nM 92 0 L 508 0`;
++    g.l = `M 124 740 L 300 740 L 300 0\nM 92 0 L 508 0`;
++    g.j = `M 178 500 L 378 500 L 378 -30 V 223 -240 L 124 -240\nO 378 680 33`;
++    g.f = `M 516 740 L 420 740 H 265 585 L 265 0\nM 96 500 L 492 500`;
++    g.t = `M 255 680 L 255 155 V 410 0 L 504 0\nM 92 500 L 492 500`;
+   } else {
+     g['ı'] = `M 300 500 L 300 0`;
+     g.l = `M 300 740 L 300 0`;
+diff --git a/plotter/specimen/build.mjs b/plotter/specimen/build.mjs
+index a347951..05196ea 100644
+--- a/plotter/specimen/build.mjs
++++ b/plotter/specimen/build.mjs
+@@ -159,7 +159,7 @@ page('Kerning', INK, LIME, art(rule(7, LIME) + rule(23, LIME) + mark('Aviators',
+   page('Languages', INK, LIME, art(LG.map((_, i) => rule(5 + i * 3.5, LIME, 0, 8, .15)).join('')) + LG.map(([a, b], i) => T(0, 7.5 + i * 3.5, a, { n: 1, c: GOLD }) + T(1, 7.5 + i * 3.5, b, { s: i % 3 === 2 ? 23 : 28, m: i % 3 === 2, w: [400, 700, 300, 500][i % 4], lh: 3, n: 7, pre: 1 })).join('')); }
+ 
+ // ---------- 19 colophon ----------
+-{ const rows = [['Family', 'Sans and Mono'], ['Weights', 'Thin, Light, Regular, Medium, Bold'], ['Characters', String(CHARSET.length + 1)], ['Features', 'kern, liga, calt, tnum, onum, zero, case, cpsp, ss01 to ss05'], ['Formats', 'TTF, WOFF2'], ['Version', '1.6, December 2026']];
++{ const rows = [['Family', 'Sans and Mono'], ['Weights', 'Thin, Light, Regular, Medium, Bold'], ['Characters', String(CHARSET.length + 1)], ['Features', 'kern, liga, calt, tnum, onum, zero, case, cpsp, ss01 to ss05'], ['Formats', 'TTF, WOFF2'], ['Version', '1.7, December 2026']];
+   const hz = Y(20); let s = [...Array(18)].map((_, i) => L(0, hz + i * i * .33 + i * 1.6, 297, hz + i * i * .33 + i * 1.6, INK, .15 + i * .11)).join('') ; const R = 24; for (let i = 1; i < 11; i++) { const y = hz - i * 2.2, d = R * R - (i * 2.2) ** 2; if (d > 0) s += L(X(6) - Math.sqrt(d), y, X(6) + Math.sqrt(d), y, LIME, .3 + i * .15); }
+   page('Colophon', RED, INK, `<div style="position:absolute;inset:0;overflow:hidden">${art(s + mark('Black swan', X(2), hz - 13.4, 16, INK, .4))}</div><div style="position:absolute;left:0;right:0;top:${Y(22)}mm;bottom:0;background:${LIME}"></div>` + T(0, 7, 'Knock off', { s: 40, w: 700, lh: 3, n: 4, ls: -.02 }) +
+     rows.map(([a, b], i) => T(0, 25 + i * 2, a, { n: 1 }) + T(1, 25 + i * 2, b, { n: 3, w: 500 })).join('') + T(4, 25, 'Set on 8 columns with 5 mm gutters and a 5 mm baseline. Drawn in code, one stroke at a time.', {}) + T(4, 30, 'The Doctor, the Quokka Arms, the ticket and the tide are invented. Street signs follow a chart by u/Xephren; the marks on them are new drawings, not council logos.', {}) + T(6, 25, 'Race results: America’s Cup, 1983. Island map: © OpenStreetMap contributors, ODbL.', {}) + T(6, 30, 'Inspired by the light, the breweries and the big 1980s of Perth. Not connected with any company named or remembered here.', {})); }

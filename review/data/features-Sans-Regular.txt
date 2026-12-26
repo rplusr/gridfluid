@@ -1,0 +1,36 @@
+== Sans Regular
+  GSUB ['calt', 'case', 'liga', 'onum', 'ss01', 'ss02', 'ss03', 'ss04', 'ss05', 'tnum', 'zero'] GPOS ['cpsp', 'kern'] False
+  calt: 0 substitutions, 0 confirmed in HarfBuzz, 0 not
+  case: 7 substitutions, 7 confirmed in HarfBuzz, 0 not
+  liga: 3 substitutions, 3 confirmed in HarfBuzz, 0 not
+  onum: 16 substitutions, 8 confirmed in HarfBuzz, 0 not
+  ss01: 1 substitutions, 1 confirmed in HarfBuzz, 0 not
+  ss02: 62 substitutions, 62 confirmed in HarfBuzz, 0 not
+  ss03: 62 substitutions, 62 confirmed in HarfBuzz, 0 not
+  ss04: 2 substitutions, 2 confirmed in HarfBuzz, 0 not
+  ss05: 53 substitutions, 53 confirmed in HarfBuzz, 0 not
+  tnum: 10 substitutions, 10 confirmed in HarfBuzz, 0 not
+  zero: 2 substitutions, 1 confirmed in HarfBuzz, 0 not
+    tt (['uniE400'], [719.0])
+    ff (['uniE401'], [700.0])
+    ft (['uniE402'], [700.0])
+    fi (['f', 'i'], [369.0, 264.0])
+    fl (['f', 'l'], [368.0, 260.0])
+    ffi (['uniE401', 'i'], [669.0, 264.0])
+    ffl (['uniE401', 'l'], [668.0, 260.0])
+    fj (['f', 'j'], [371.0, 262.0])
+    tf (['t', 'f'], [394.0, 400.0])
+    ti (['t', 'i'], [369.0, 264.0])
+    fff (['uniE401', 'f'], [686.0, 400.0])
+    ttt (['uniE400', 't'], [719.0, 394.0])
+    14:10 ['one', 'four', 'colon.time', 'one', 'zero'] | combining e+acute ['eacute'] | i+acute ['iacute']
+  n stem to stem inside 424, across a gap 228
+  tt: ligature stem to stem 325, separate letters 394, ligature width 719 against 788
+  ff: ligature stem to stem 300, separate letters 386, ligature width 700 against 786
+  ft: ligature stem to stem 305, separate letters 385, ligature width 700 against 780
+  accents not separate from the letter: ďĥĽľťǩȟ
+  smallest gap to letter: [('Č', 22, 42, 948, 99, 1), ('Š', 22, -6, 948, 99, 1), ('Ǎ', 22, 0, 948, 99, 1), ('Ǒ', 22, 0, 948, 99, 1), ('Ǧ', 22, 0, 948, 99, 1), ('Å', 25, 0, 975, 99, 1), ('Ò', 25, -10, 948, 99, 1), ('Ó', 25, 10, 948, 99, 1), ('Ć', 25, 52, 948, 99, 1), ('Ő', 25, 10, 958, 70, 2), ('Ś', 25, 4, 948, 99, 1), ('Ǵ', 25, 10, 948, 99, 1), ('Ǻ', 25, 8, 1189, 64, 2), ('Ǿ', 25, 10, 948, 99, 1)] 
+  largest gap: [('Ň', 189, 0, 948, 99, 1), ('Ǔ', 189, 0, 948, 99, 1), ('Ȟ', 189, 0, 948, 99, 1), ('Ů', 187, 0, 975, 99, 1), ('Ý', 178, 10, 948, 99, 1), ('Ù', 169, -10, 948, 99, 1), ('Ú', 169, 10, 948, 99, 1), ('Ǩ', 169, 0, 948, 99, 1)] 
+  furthest off centre: [('ĵ', 85, 86, 758, 99, 1), ('ǰ', 42, 86, 758, 99, 1), ('Ć', 25, 52, 948, 99, 1), ('ć', 36, 42, 758, 99, 1), ('Ĉ', 34, 42, 948, 99, 1), ('Ċ', 70, 42, 940, 99, 1), ('Č', 22, 42, 948, 99, 1), ('Ĺ', 119, 36, 948, 99, 1), ('ĉ', 47, 32, 758, 99, 1), ('ċ', 80, 32, 750, 99, 1), ('č', 32, 32, 758, 99, 1), ('Ǽ', 46, 14, 948, 99, 1), ('Ř', 33, -13, 948, 99, 1), ('á', 37, 11, 758, 99, 1), ('À', 38, -10, 948, 99, 1), ('Á', 38, 10, 948, 99, 1), ('È', 32, -10, 948, 99, 1), ('É', 32, 10, 948, 99, 1)] 
+  marks nearest each other (parts touching show as one): [('Ǖ', 154, 0, 1054, 56, 3), ('ǖ', 126, 0, 864, 56, 3), ('Ǟ', 97, 0, 1054, 56, 3), ('ǟ', 92, 1, 864, 56, 3), ('Ǡ', 70, 0, 1054, 56, 2), ('ǡ', 80, 1, 864, 56, 2), ('Ȫ', 79, 0, 1054, 56, 3), ('ȫ', 90, 0, 864, 56, 3), ('Ȱ', 70, 0, 1054, 56, 2), ('ȱ', 80, 0, 864, 56, 2), ('Ǘ', 154, 0, 1154, 61, 3), ('ǘ', 126, 0, 964, 61, 3)] 
+  highest: [('Ǻ', 25, 8, 1189, 64, 2), ('Ǘ', 154, 0, 1154, 61, 3), ('Ǚ', 154, 0, 1154, 85, 3), ('Ǜ', 154, 0, 1154, 62, 3)]

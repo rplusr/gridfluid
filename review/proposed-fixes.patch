@@ -1,0 +1,304 @@
+diff --git a/plotter/build_fonts.py b/plotter/build_fonts.py
+index 3cfbee8..88efe8d 100644
+--- a/plotter/build_fonts.py
++++ b/plotter/build_fonts.py
+@@ -24,7 +24,7 @@ from fontTools.ttLib import TTFont
+ from ttfautohint import ttfautohint
+ 
+ HERE = Path(__file__).parent
+-VERSION, K = "1.600", 2                                # 2000 units per em
++VERSION, K = "1.700", 2                                # 2000 units per em
+ WEIGHTS = {"Thin": (100, 22), "Light": (300, 42), "Regular": (400, 62), "Medium": (500, 82), "Bold": (700, 110)}
+ FAMILIES = {"mono": "Gridfluid Mono", "sans": "Gridfluid Sans"}
+ 
+@@ -106,6 +106,9 @@ def profile(cmds):
+ 
+ AIR = 9                                                # extra room on each side of every letter: the overall looseness of the Sans
+ CAP = 130                                              # white deeper than this stops counting
++def full(cmds):
++    global HI
++    old = HI; HI = 1300; r = profile(cmds); HI = old; return r
+ def rows_for(*chars): return (0, 500) if any(c.islower() for c in chars) else (0, 700)
+ def depths(prof, side, zone, edge):
+     out = []
+@@ -124,7 +127,7 @@ def bearings(ch, prof, w, alt=False):
+ 
+ TRIM = {}                                               # what area alone gets wrong, by the shapes that meet: + opens a pair, - closes it
+ for left, right, by in (("nmhuaiobpdqgecs", "vy", -20), ("nmhuaiobpdqgec", "w", -13), ("vyw", "oecdqgnmupr", -17), ("AL", "vyw", -30), ("Z", "oecdqgu", -16), ("X", "vyw", -14),
+-                        ("AL", "TVWY", -20), ("TVWYP", "AJ", -20), ("Z", "OCGQ", -14), ("X", "OCGQ", -10), ("AKLRX", "AZX", 20), ("TVYW", "TVYW", 12), ("KX", "aszx", 14), ("CSB", "asz", 8), ("nmhuaidqgobpecsl", "a", 18), ("K", "bhijklmnprz", 14), ("E", "oecdqg", -10)):
++                        ("AL", "TVWY", -20), ("TVWYP", "AJ", -20), ("Z", "OCGQ", -14), ("X", "OCGQ", -10), ("AKLRX", "AZX", 20), ("TVYW", "TVYW", -8), ("FEZ", "TVWYXZJ", -14), ("KX", "aszx", 14), ("CSB", "asz", 8), ("nmhuaidqgobpecsl", "a", 18), ("K", "bhijklmnprz", 14), ("E", "oecdqg", -10)):
+     TRIM |= {x + y: by for x in left for y in right}
+ JOINS = {}                                              # filled per weight: outer bearings of tt, ff and ft
+ RISE = 85
+@@ -132,6 +135,14 @@ BASELINE = 29                                           # the pen line runs alon
+ LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+ PUNCT = ".,:;-–—‘’“”'\"/()[]{}?!«»‹›"
+ 
++def seat(art, ch, deep=150):
++    """How far to slide a fixed width letter so the white on its left and right look equal. Deep gaps count only so far, and part of the vote goes to the nearest points."""
++    lo, hi = rows_for(ch); rows = [r for r in profile(art)[(lo - LO) // STEP:(hi - LO) // STEP + 1] if r[0] is not None]
++    left = sum(min(l, deep) for l, _ in rows) / len(rows); right = sum(min(600 - r, deep) for _, r in rows) / len(rows)
++    near, far = min(l for l, _ in rows), min(600 - r for _, r in rows)
++    move = ((.7 * right + .3 * far) - (.7 * left + .3 * near)) * .5 * .8
++    return round(max(26 - near, min(far - 26, move))) if near + far > 52 else 0
++
+ def kerning(prof, adv, w, figures=()):
+     """White area of each pair against the nn / HH / Hn rhythm. Keeps a minimum gap."""
+     def white(a, b, k=0):
+@@ -162,7 +173,7 @@ def kerning(prof, adv, w, figures=()):
+                 # The eye judges a pair by the white between and by the closest point, so both count. Every pair is brought
+                 # to the balance of nn, HH or Hn, but never closer than `least`
+                 low = a.islower() and b.islower(); r0 = ref[kind(a), kind(b)]; off = r0 - (.75 * white(a, b) + .25 * min(max(near, 0), 260))
+-                least = (88 if a in 'ilnmhudajqg' and b in 'tf' else 66 if a == 'r' and b in 'nmuirpkhlb' else 44 if a == 'r' else 66 if b in 'tf' and a not in 'tfkvwxyz' else 64 if a in 'vwy' and b in 'aoecdqg' or b in 'vwy' and a in 'oebp' else 54 if a in 'tfk' or b in 'tfvwy' else 66) if low else 104 if a + b == 'TT' else 78 if a.isupper() and b.isupper() else 58
++                least = (88 if a in 'ilnmhudajqg' and b in 'tf' else 66 if a == 'r' and b in 'nmuirpkhlb' else 44 if a == 'r' else 66 if b in 'tf' and a not in 'tfkvwxyz' else 64 if a in 'vwy' and b in 'aoecdqg' or b in 'vwy' and a in 'oebp' else 54 if a in 'tfk' or b in 'tfvwy' else 66) if low else 72 if a in 'TFEZLYV' and b in 'TYVWZ' else 78 if a.isupper() and b.isupper() else 58
+                 if a in 'TYVWKFP' and b.islower() or a + b in ('AY', 'YA', 'AV', 'VA', 'AT', 'TA', 'LT', 'LY', 'LV', 'LW', 'PA', 'FA'): off -= 24      # an open cap leaves white the profile stops counting
+                 least += 1.6 * AIR; off += TRIM.get(a + b, 0)
+                 k = (1.4 if off < 0 else .8) * off
+@@ -180,14 +191,29 @@ def kerning(prof, adv, w, figures=()):
+                 k = max(-130, k)
+             if b == 'j': k = max(k, floor - 12 + overlap(a, b) if gap(a, b) < 0 else min(120, floor - 12 - gap(a, b)))      # its tail must clear whatever it hangs under
+             if abs(k) >= 10: out[a, b] = round(k)
++    for p, v in {'41': -34, '47': -46, '71': -26, '74': -20, '14': -12, '17': -8, '77': -20, '11': -12}.items(): out[p[0], p[1]] = v
+     for a in figures:
+         if (k := floor - 12 + overlap(a, 'j') if gap(a, 'j') < 0 else floor - 12 - gap(a, 'j')) >= 10: out[a, 'j'] = round(min(120, k))      # j hangs under figures too
+     return out
+ 
++def guard(pairs, chars, bases, prof2, adv, names, least):
++    """Any pair with an accent in it that still comes too close is opened on its own."""
++    import numpy as np
++    key = lambda b: {'ı': 'i', 'ȷ': 'j', 'ď': 'd', 'ľ': 'l', 'ť': 't', 'Ľ': 'L'}.get(b, b); C = [(c, key(b)) for c, b in zip(chars, bases) if c.isalpha() and c < '\u0250']; plain = {c for c, b in C if c == b and c.isascii()}
++    R = np.array([[adv[c] - r[1] if r[1] is not None else 999 for r in prof2[c]] for c, _ in C], float); L = np.array([[r[0] if r[0] is not None else 999 for r in prof2[c]] for c, _ in C], float); out = []
++    for i, (a, ka) in enumerate(C):
++        near = np.full(len(C), 9e9)
++        for s in (-2, -1, 0, 1, 2): q = np.roll(L, s, 1); near = np.minimum(near, (R[i][None] + q).min(1))
++        for j, (b, kb) in enumerate(C):
++            if a in plain and b in plain: continue
++            k = pairs.get((ka, kb), 0); g = near[j] + k
++            if g < least: out.append((names[a], names[b], round(k + least - g)))
++    return out
++
+ def kern_feature(pairs, chars, bases, names, joins):
+     fam, end = {}, {}
+     for t, c in joins.items(): fam.setdefault(t[0], []); end.setdefault((1, t[0]), []).append(names[c]); end.setdefault((0, t[1]), []).append(names[c])
+-    for c, b in zip(chars, bases): fam.setdefault("i" if b == "ı" else b, []).append(names[c])
++    for c, b in zip(chars, bases): fam.setdefault({"ı": "i", "ȷ": "j", "ď": "ď", "ľ": "ľ"}.get(b, b), []).append(names[c]) if b not in "ďľťĽđħŧ" else end.setdefault((1, dict(zip("ďľťĽđħŧ", "dltLdht"))[b]), []).append(names[c])
+     row = lambda c, s: tuple(pairs.get((c, o) if s == 0 else (o, c), 0) for o in LETTERS + PUNCT)
+     groups = [{}, {}]
+     for s in (0, 1):
+@@ -213,6 +239,9 @@ def build(font, sets):
+     cut, style, w = font["cut"], font["style"], font["w"]; family, wght = FAMILIES[cut], WEIGHTS[style][0]
+     names = {c: UV2AGL.get(ord(c), ("uni%04X" if ord(c) < 0x10000 else "u%X") % ord(c)) for c in chars}
+     art = {c: merge(g) for c, g in zip(chars, font["glyphs"])}; adv = {c: 600 for c in chars}; space = 600; fea = ""; tab = {}
++    if cut == "mono":                                   # every letter and figure sits where the white on its two sides balances, not where its edges centre
++        lean = {b: seat(art[b], b) for b in set(bases) if b in art and b < "\u0250" and b.isalnum()}
++        art = {c: shift(art[c], lean.get(b, 0)) for c, b in zip(chars, bases)}
+     if cut == "sans":
+         prof, place = {}, {}
+         for t in sets["join"]: p = {c: bearings(c, profile(art[c]), w) for c in t}; JOINS[t] = p[t[0]][2], p[t[1]][3]
+@@ -222,9 +251,10 @@ def build(font, sets):
+         tab = {names[c] + ".tf": (shift(art[c], place[c][0] + (fig - place[c][1]) / 2), fig) for c in ["\ue001", *"0123456789", *sets["hang"].values()]}
+         maths = [c for c in "+−=×÷±<>≤≥≠" if c in place]; mw = max(place[c][1] for c in maths)      # signs share one width too
+         for c in maths: place[c] = (place[c][0] + (mw - place[c][1]) / 2, mw)
+-        for c, b in zip(chars, bases): dx, adv[c] = place[b]; art[c] = shift(art[c], dx); prof[c] = profile(art[c])
++        for c, b in zip(chars, bases): dx, adv[c] = place[b]; art[c] = shift(art[c], dx); prof[c] = profile(art[c]); xs = [v for r in full(art[c]) for v in r if v is not None] if c != b and b in 'ıȷIl' else []; room = max(0, 16 - min(r[0] for r in full(art[c])[(500 - LO) // STEP:] if r[0] is not None), max(xs) + 16 - adv[c]) if xs else 0; art[c] = shift(art[c], room); adv[c] += 2 * room; prof[c] = profile(art[c])
+         space = 272; pairs = kerning(prof, adv, w, [*"0123456789", *sets["hang"].values()]); near = [{'a': 'q'}.get(alike[b], alike[b]) for b in bases]      # an alternate kerns like the letter it stands in for, and a one-stroke a like q
+-        fea = kern_feature(pairs, chars, [n if b != alike[b] else b for n, b in zip(near, bases)], names, sets["join"]) + "\nfeature tnum {\n" + "\n".join(f"  sub {n[:-3]} by {n};" for n in tab if n[:-3] not in {names[z] for z in sets["hang"].values()} | {names["\ue001"]}) + "\n} tnum;"
++        extra_k = guard(pairs, chars, bases, {c: full(art[c]) for c in chars if c.isalpha() and c < '\u0250'}, adv, names, 34 - (w - 62) * .1); print('   guard', cut, style, len(extra_k))
++        fea = kern_feature(pairs, chars, [n if b != alike[b] else b for n, b in zip(near, bases)], names, sets["join"]).replace('  enum pos space', ''.join(f'  pos {a} {b} {k * K};\n' for a, b, k in extra_k) + '  enum pos space', 1) + "\nfeature tnum {\n" + "\n".join(f"  sub {n[:-3]} by {n};" for n in tab if n[:-3] not in {names[z] for z in sets["hang"].values()} | {names["\ue001"]}) + "\n} tnum;"
+         fea += "\nfeature liga {\n" + "\n".join(f"  sub {t[0]} {t[1]} by {names[z]};" for t, z in sets["join"].items()) + "\n} liga;"
+     # dashes and guillemets sit at lowercase height; the case feature lifts them for capitals
+     tall = {names[c] + ".case": ([(o, tuple((x, y + RISE) for x, y in a)) for o, a in art[c]], adv[c]) for c in "-–—«»‹›" if c in art}
+@@ -238,7 +268,7 @@ def build(font, sets):
+         fea += f"\nfeature cpsp {{\n  pos [{' '.join(names[c] for c in chars if c.isupper() and names[c][:3] != 'uni')}] <{20 * K} 0 {40 * K} 0>;\n}} cpsp;"      # air for headings in capitals
+         z, y = names["0"], names["\ue001"]; fea += f"\nfeature zero {{\n  sub {z} by {y};\n  sub {z}.tf by {y}.tf;\n}} zero;"
+     def tt(cmds, up=BASELINE):
+-        pen = TTGlyphPen(None); q = Cu2QuPen(pen, .3, reverse_direction=False)
++        pen = TTGlyphPen(None); q = Cu2QuPen(pen, .3, reverse_direction=True)
+         at = None
+         for op, a in cmds:
+             grid = {(round(x * K), round(y * K)) for x, y in a} | ({at} if at else set())
+@@ -254,7 +284,7 @@ def build(font, sets):
+     fb.setupGlyphOrder(list(glyphs)); fb.setupCharacterMap({ord(c): n for c, n in names.items()} | {0x20: "space", 0xA0: "space"}); fb.setupGlyf(glyphs)
+     tbl = fb.font["glyf"]; fb.setupHorizontalMetrics({n: (width[n] * K, getattr(tbl[n], "xMin", 0) or 0) for n in glyphs})
+     asc, desc = 1020 * K, -260 * K; fb.setupHorizontalHeader(ascent=asc, descent=desc, lineGap=0)
+-    top, low = 1230 * K, 320 * K      # stacked accents stand above the line. Every style clips at the same height, clear of the tallest
++    top, low = 1250 * K, 320 * K      # stacked accents stand above the line. Every style clips at the same height, clear of the tallest
+     linked = style in ("Regular", "Bold"); ps = f"{family.replace(' ', '')}-{style}"
+     name = {"familyName": family if linked else f"{family} {style}", "styleName": style if linked else "Regular", "uniqueFontIdentifier": f"{VERSION};{ps}",
+             "fullName": f"{family} {style}", "psName": ps, "version": f"Version {VERSION}"}
+diff --git a/plotter/font.js b/plotter/font.js
+index c7f6da1..eff0a0c 100644
+--- a/plotter/font.js
++++ b/plotter/font.js
+@@ -31,8 +31,8 @@ M 325 50 L 243 -128`,
+ '!': `M 300 700 L 300 190
+ O 300 33 33`,
+ '&': `M 532 0 L 197 440 C 159 490 138 528 138 572 V 276 700 H 413 580 C 413 480 332 430 251 385 C 159 334 78 280 78 180 V 256 0 H 510 300`,
+-'%': `O 160 580 85
+-O 440 120 85
++'%': `O 158 578 98
++O 442 122 98
+ M 480 700 L 120 0`,
+ '+': `M 300 550 L 300 150
+ M 100 350 L 500 350`,
+@@ -123,7 +123,7 @@ M 310 700 L 310 0 L 535 0
+ M 135 220 L 310 220
+ M 310 362 L 500 362`,
+ 'ẞ': `M 110 0 L 110 510 V 290 700 L 470 700 L 300 425
+-M 300 425 H 490 215 V 300 0 L 215 0`,
++M 300 425 H 490 215 V 300 0 L 286 0`,
+ };
+ G['−'] = `M 115 350 L 485 350`;
+ 
+@@ -173,7 +173,7 @@ export const DRAWING = {
+   '╰': `M 600 350 L 540 350 H 300 590 L 300 ${ROOF}`, '╯': `M 0 350 L 60 350 H 300 590 L 300 ${ROOF}`,
+ };
+ Object.assign(G, DRAWING, { '●': `O 300 350 190` });
+-const RAISE = 190, BELOW = ['\u0326', '\u0327', '\u0328'];
++const RAISE = 206, BELOW = ['\u0326', '\u0327', '\u0328'];
+ 
+ const lift = (src, dy) => !dy ? src : src.split('\n').map(line => {
+   let i = 0;
+@@ -195,10 +195,12 @@ function accents(base, marks, p, foot = FOOT(p)) {
+     if (m === '\u0327' && LATVIAN.includes(base)) return base === 'g' ? `M 325 725 L 280 605` : MARKS['\u0326'];
+     let dy = 0;
+     if (!BELOW.includes(m)) {                         // a second accent stands clear of the first; l's stands clear of its stem
+-      const [lo, hi] = REACH[m] || [600, 700], dot = p === MONO && lo === 650 && hi === 690 ? 13 : 0; dy = up ? RAISE : base === 'l' ? 240 : 0;
++      const [lo, hi] = REACH[m] || [600, 700], dot = p === MONO && lo === 650 && hi === 690 ? 13 : 0; dy = up ? RAISE : 'lhk'.includes(base) ? 240 : 0;
+       if (floor) dy = Math.max(dy, floor - lo + dot); floor = hi + dot + dy + 116;
+     }
+-    const s = lift(p === MONO ? MARKS[m] : MARKS[m].replace(/670 33/g, `670 ${DOT.mark}`), dy), to = m === '\u0328' && foot[base]; if (!to) return s;
++    const s = lift(p === MONO ? MARKS[m] : MARKS[m].replace(/670 33/g, `670 ${DOT.mark}`), dy), to = m === '\u0328' && foot[base];
++    if (p !== MONO && DOTLESS[base] && !BELOW.includes(m) && !'\u0301\u0300\u0307'.includes(m)) return s.split('\n').map(l => { let i = 0; return l.replace(/[A-Z]|-?\d+/g, t => { if (/[A-Z]/.test(t)) { i = 0; return t; } const x = i++ % 2 === 0 && !(l[0] === 'O' && i > 1); return x ? String(Math.round(300 + (t - 300) * (l[0] === 'O' ? .8 : .68))) : t; }); }).join('\n');      // a slim letter wears a slim mark
++    if (!to) return s;
+     let i = 0; return s.replace(/[A-Z]|-?\d+/g, t => { if (/[A-Z]/.test(t)) { i = 0; return t; } return i++ % 2 ? t : String(+t + to - 400); });
+   }).join('\n');
+ }
+diff --git a/plotter/mono.js b/plotter/mono.js
+index b49ddf9..7f9d507 100644
+--- a/plotter/mono.js
++++ b/plotter/mono.js
+@@ -8,8 +8,8 @@ const OPEN = 0.54;               // how much of the last quarter an open letter
+ // Half-widths, measured from the middle of the letter to the middle of the stroke.
+ export const MONO = {
+   slab: true, C: 242, c: 230, K: 198, foot: -130, tick: 98, hook: .74,
+-  O: 228, D: 214, H: 209, B: 200, E: 196, S: 206, T: 224, A: 234, X: 232, M: 212, W: 242, Z: 200, J: 190,
+-  o: 212, b: 204, n: 195, a: 188, s: 192, v: 226, x: 212, z: 184, w: 240, m: 245, k: 186,
++  O: 228, D: 214, H: 209, B: 200, E: 196, S: 206, T: 224, A: 234, X: 232, M: 212, W: 234, Z: 208, J: 190,
++  o: 212, b: 204, n: 195, a: 192, s: 198, v: 226, x: 212, z: 194, w: 232, m: 238, k: 186,
+   fig: 203, corner: 270, dip: 270, mid: 440, wmid: 350,
+   at: { ring: 240, high: 370, eye: 106, tall: 156, mid: 330 }, ae: 243, ask: 196, pound: 145,
+ };
+@@ -55,7 +55,7 @@ export function mono(p = MONO) {
+   g.N = `M ${l} 0 L ${l} 700 L ${r} 0 L ${r} 700`;
+   g.U = `M ${l} 700 L ${l} 240 V ${c} 0 H ${r} 240 L ${r} 700`;
+   g.T = `M ${c - p.T} 700 L ${c + p.T} 700\nM ${c} 700 L ${c} 0`;
+-  g.I = p.slab ? `M 132 700 L 468 700\nM 300 700 L 300 0\nM 132 0 L 468 0` : `M 300 700 L 300 0`;
++  g.I = p.slab ? `M 114 700 L 486 700\nM 300 700 L 300 0\nM 114 0 L 486 0` : `M 300 700 L 300 0`;
+   r = c + p.J - 15; m = r - p.J;
+   g.J = `M ${p.slab ? `${m - 20} 700 L ${r}` : r} 700 L ${r} 200 V ${m} 0 ${to(m, 0, m - p.J, 200)}`;
+   l = c - p.K; r = c + p.K;
+@@ -91,7 +91,7 @@ export function mono(p = MONO) {
+   { const y = p.slab ? 345 : 320, half = (a, b) => `M ${a} ${y} V ${n((a + b) / 2) + 3} 500 H ${b} ${y} L ${b} 0`;
+     g.m = `M ${l} 500 L ${l} 0\n${half(l, c)}\n${half(c, r)}`; }
+   { const x = p.slab ? 255 : 195, w = p.slab ? 164 : p.n - 22;
+-    g.r = `${p.slab ? `M 135 500 L ${x} 500 L ${x} 0\nM 125 0 L 425 0` : `M ${x} 500 L ${x} 0`}\nM ${x} 295 V ${x + w - 14} 500 ${to(x + w - 14, 500, x + 2 * w - 20, 330, .5)}`; }
++    g.r = `${p.slab ? `M 120 500 L ${x} 500 L ${x} 0\nM 108 0 L 440 0` : `M ${x} 500 L ${x} 0`}\nM ${x} 295 V ${x + w - 14} 500 ${to(x + w - 14, 500, x + 2 * w - 20, 330, .5)}`; }
+   l = c - p.a; r = c + p.a; m = c + 5;
+   // The roof leans out over the bowl and stops early; the bowl sits low, so the white can get in
+   { const roof = c + n(p.a * .06), belly = c - n(p.a * .12), bar = 286;
+@@ -105,11 +105,11 @@ export function mono(p = MONO) {
+   l = c - p.k; r = c + p.k;
+   { const y0 = 185, t = .32; g.k = `M ${l} 740 L ${l} 0\nM ${r - 14} 500 L ${l} ${y0}\nM ${n(l + t * (r - 14 - l))} ${n(y0 + t * (500 - y0))} L ${r + 6} 0`; }
+   if (p.slab) {
+-    g['ı'] = `M 138 500 L 300 500 L 300 0\nM 108 0 L 492 0`;
+-    g.l = `M 138 740 L 300 740 L 300 0\nM 108 0 L 492 0`;
+-    g.j = `M 190 500 L 370 500 L 370 -30 V 215 -240 L 140 -240\nO 370 680 33`;
+-    g.f = `M 505 740 L 420 740 H 265 585 L 265 0\nM 110 500 L 480 500`;
+-    g.t = `M 255 680 L 255 155 V 410 0 L 490 0\nM 105 500 L 480 500`;
++    g['ı'] = `M 124 500 L 300 500 L 300 0\nM 92 0 L 508 0`;
++    g.l = `M 124 740 L 300 740 L 300 0\nM 92 0 L 508 0`;
++    g.j = `M 178 500 L 378 500 L 378 -30 V 223 -240 L 124 -240\nO 378 680 33`;
++    g.f = `M 516 740 L 420 740 H 265 585 L 265 0\nM 96 500 L 492 500`;
++    g.t = `M 255 680 L 255 155 V 410 0 L 504 0\nM 92 500 L 492 500`;
+   } else {
+     g['ı'] = `M 300 500 L 300 0`;
+     g.l = `M 300 740 L 300 0`;
+diff --git a/plotter/outlines.mjs b/plotter/outlines.mjs
+index 4e44e08..d98041a 100644
+--- a/plotter/outlines.mjs
++++ b/plotter/outlines.mjs
+@@ -7,7 +7,7 @@ const set = (chars, v) => Object.fromEntries([...chars].map(c => [c, v]));
+ // Crowded letters take on less of the extra weight, so they don't turn into dark spots.
+ const CROWD = { ...set('aegs', .95), ...set('M8Bß®©¥£¢*ẞ', .88), ...set('mwW@%#&$€æœÆŒ¶', .76), '§': .55 };
+ Object.assign(CROWD, { '@': .5, '\ue000': .8, '⌫': .25, W: .62, M: .76, B: .82, m: .74, æ: .64, œ: .66 });
+-const ROOMY = { ...CROWD, ...set('mwWMBæœÆŒ', .94), '@': .66, '%': .85 };   // the proportional cut gives them space instead
++const ROOMY = { ...CROWD, ...set('mwWMBæœÆŒ', .94), '@': .66, '%': .7, a: .84 };   // the proportional cut gives them space instead
+ const CAPS = new Set('\ue001\ue003ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ØÆŒÐĐÞŁẞß&@%€£$¥§¶#');
+ // Proportional cut: the few symbols the rules don't draw, widened to match.
+ const WIDE = { '%': 1.38, '&': 1.2, Æ: 1.4, ẞ: 1.12, '—': 1.4 };
+diff --git a/plotter/rules.js b/plotter/rules.js
+index 489411a..058ebb4 100644
+--- a/plotter/rules.js
++++ b/plotter/rules.js
+@@ -19,7 +19,7 @@ const OPEN = 0.54;               // how much of the last quarter an open letter
+ // Proportional cut. Built on the round O at 0.88 of the cap height and o as a near circle.
+ export const SANS = {
+   slab: false, C: 344, c: 257, K: 246, foot: -60, tick: 108, hook: .74,
+-  O: 340, D: 290, H: 267, B: 231, E: 211, S: 236, T: 250, A: 314, X: 286, M: 334, W: 486, Z: 226, J: 196,
++  O: 340, D: 290, H: 267, B: 231, E: 211, S: 236, T: 250, A: 314, X: 286, M: 334, W: 452, Z: 226, J: 196,
+   o: 252, b: 244, n: 212, a: 184, s: 180, v: 240, x: 228, z: 194, w: 394, m: 396, k: 198,
+   fig: 238, corner: 350, dip: 190, mid: 700, wmid: 500,
+   at: { ring: 372, high: 372, eye: 164, tall: 164, mid: 328 }, ae: 402, ask: 218, pound: 160,
+@@ -68,7 +68,7 @@ export function letters(p) {
+   g.O = O(p.O, 700, k);
+   g.Q = g.O + `\nM ${c + n(p.O * .2)} 185 L ${c + n(p.O * .96)} ${p.foot}`;
+   g.C = C(p.C, 700, k);          // opening a letter takes ink off its side, so C and c start a little wider than O and o
+-  g.G = `${from(c, 700, c + p.O, 700 - k)} H ${c - p.O} ${700 - k} ${side(c - p.O, 700 - k, k)}V ${c} 0 H ${c + p.O} 300 V ${c + p.O - 34} 334 L ${c + 15} 334`;      // round like O all the way to the bar
++  g.G = `${from(c, 700, c + p.O, 700 - k)} H ${c - p.O} ${700 - k} ${side(c - p.O, 700 - k, k)}V ${c} 0 H ${c + p.O} 268 V ${c + p.O - 66} 334 L ${c + 15} 334`;      // round like O all the way to the bar
+   l = c - p.D; r = c + p.D; m = r - n(p.D * (p.slab ? 1.3 : 1.42));
+   g.D = `M ${l} 0 L ${l} 700 L ${m} 700 H ${r} ${700 - k} ${side(r, 700 - k, k)}V ${m} 0 Z`;
+   l = c - p.B; r = c + p.B; m = r - (p.slab ? 196 : 212);
+@@ -103,7 +103,7 @@ export function letters(p) {
+   g.o = O(p.o, 500, 250);
+   g.c = C(p.c, 500, 250);
+   l = c - n(p.o * .97); r = c + n(p.o * .97);      // the bar fills e's right side, so it needs a little less width
+-  g.e = `M ${l + 1} 264 L ${r - 46} 264 H ${r} 310 V ${c} 500 H ${l} 250 V ${c} 0 ${to(c, 0, r, 250)}`;
++  g.e = `M ${l + 1} 264 L ${r - 72} 264 H ${r} 330 V ${c} 500 H ${l} 250 V ${c} 0 C ${c + 76} 0 ${c + 158} 26 ${c + 214} 86`;
+   l = c - p.b; r = c + p.b;
+   const bowl = (x, z) => `M ${x} 250 V ${c} 500 H ${z} 250 V ${c} 0 H ${x} 250`;
+   g.b = `M ${l} 756 L ${l} 0\n${bowl(l, r)}`;
+@@ -170,21 +170,21 @@ export function letters(p) {
+   const six = (top, h) => { const X = c + n(f * .4), q = quarter(c, 2 * h, l, h, 1); let best = null;
+     for (let i = 5; i < 100; i++) { const t = i / 100, u = 1 - t, at = d => u ** 3 * q[0][d] + 3 * u * u * t * q[1][d] + 3 * u * t * t * q[2][d] + t ** 3 * q[3][d], to = d => u * u * (q[1][d] - q[0][d]) + 2 * u * t * (q[2][d] - q[1][d]) + t * t * (q[3][d] - q[2][d]);
+       const e = Math.abs(to(0) * (top - at(1)) - to(1) * (X - at(0))) / Math.hypot(to(0), to(1)) / Math.hypot(X - at(0), top - at(1)); if (at(1) < top && (!best || e < best[0])) best = [e, n(at(0)), n(at(1))]; }
+-    return `M ${X} ${top} L ${best[1]} ${best[2]}\nM ${l} ${h} V ${c} 0 H ${r} ${h} V ${c} ${2 * h} H ${l} ${h}`; };
++    return `M ${X} ${top} L ${n(best[1] + (X - best[1]) * .07)} ${n(best[2] + (top - best[2]) * .07)}\nM ${l} ${h} V ${c} 0 H ${r} ${h} V ${c} ${2 * h} H ${l} ${h}`; };
+   g[6] = six(700, 222); g[9] = turn(six(700, 228));
+   g[7] = `M ${l} 700 L ${r} 700 L ${c - 80} 0`;
+   { const a = n(f * .8), b = n(f * .92); g[8] = `M ${c} 360 H ${c - a} 530 V ${c} 700 H ${c + a} 530 V ${c} 360\nM ${c} 360 H ${c - b} 180 V ${c} 0 H ${c + b} 180 V ${c} 360`; }
+ 
+   // The at sign: an eye and a ring on one centre, joined by a single hook
+   { const { ring, high, eye, tall, mid } = p.at, x = c + eye, R = c + ring, L = c - ring, low = mid - tall, turnY = n(low + (R - x) * .5);
+-    g['@'] = `M ${x} ${mid} V ${c} ${mid + tall} H ${c - eye} ${mid} V ${c} ${low} H ${x} ${mid}\nM ${x} ${mid + n(tall * .72)} L ${x} ${turnY} V ${n((x + R) / 2)} ${low} H ${R} ${turnY} L ${R} ${mid} V ${c} ${mid + high} H ${L} ${mid} V ${c} ${mid - high} ${to(c, mid - high, R, mid, .42)}`; }
++    g['@'] = `M ${x} ${mid} V ${c} ${mid + tall} H ${c - eye} ${mid} V ${c} ${low} H ${x} ${mid}\nM ${x} ${mid} L ${x} ${turnY} V ${n((x + R) / 2)} ${low} H ${R} ${turnY} L ${R} ${mid} V ${c} ${mid + high} H ${L} ${mid} V ${c} ${mid - high} ${to(c, mid - high, R, mid, .42)}`; }
+ 
+   // Joined letters: two round letters that touch at one point, ending like a and e
+   { const w = p.ae, L = c - w, R = c + w, i = n(c - w / 2), j = n(c + w / 2), e = `M ${c} 264 L ${R} 264 V ${j} 500 H ${c} 250 V ${j} 0 ${to(j, 0, R, 250)}`;
+     g['æ'] = `${from(i, 500, L + 4, 290, .5)} H ${c} 250\nM ${c} 264 L ${i - 10} 264 H ${L} 132 V ${i - 10} 0 H ${c} 250\n${e}`;
+     g['œ'] = `M ${c} 250 V ${i} 500 H ${L} 250 V ${i} 0 H ${c} 250\n${e}`; }
+   { const l = c - (p.slab ? 192 : 200), x = p.slab ? 290 : 285, a = p.slab ? 150 : 158, b = p.slab ? 202 : 218, m = n((l + x + a) / 2);
+-    g['ß'] = `M ${l} 0 L ${l} 580 V ${m} 756 H ${x + a} 578 V ${x - 10} 408 L ${x - 45} 408\nM ${x - 10} 408 H ${x + b} 204 V ${x - 10} 0 L ${x - 55} 0`; }
++    g['ß'] = `M ${l} 0 L ${l} 580 V ${m} 756 H ${x + a} 578 V ${x - 10} 408 L ${x - 45} 408\nM ${x - 10} 408 H ${x + b} 204 V ${x} 0 L ${x - 14} 0`; }
+   // Clearer I and l, for when they must not be confused
+   g['\ue002'] = `M 300 756 L 300 135 V 420 0 ${to(420, 0, 540, 135)}`;
+   g['\ue003'] = `M ${c - 130} 700 L ${c + 130} 700\nM ${c} 700 L ${c} 0\nM ${c - 130} 0 L ${c + 130} 0`;
+@@ -207,7 +207,7 @@ export function letters(p) {
+     g['ď'] = p.slab ? g.d.replace(/(-?\d+) (-?\d+)/g, (_, x, y) => `${x - 30} ${y}`) + tick(c + p.b + 52, 750) : g.d + tick(c + p.b + t, 750); g['ľ'] = g.l + tick(c + t + 14, 750); g['ť'] = g.t + tick((p.slab ? 255 : 265) + t + 22, 765); g['Ľ'] = g.L + tick(c - p.E + t + 40, 710); }
+ 
+   { const w = p.slab ? 218 : 312, s = p.slab ? 288 : c + 40, L = s - w, R = s + (p.slab ? 238 : 214), q = p.slab ? 280 : p.corner;      // half an O against an E
+-    g['Œ'] = `M ${R} 700 L ${s} 700 H ${L} ${700 - q} ${side(L, 700 - q, q)}V ${s} 0 L ${R} 0\nM ${s} 700 L ${s} 0\nM ${s} 360 L ${R - 36} 360`; }
++    g['Œ'] = `M ${R} 700 L ${s} 700 H ${L} ${700 - q} ${side(L, 700 - q, q)}V ${s} 0 L ${R} 0\nM ${s} 680 L ${s} 20\nM ${s} 360 L ${R - 36} 360`; }
+   { const R = c + p.o - 6, L = c - p.o + 6, x = n(c + p.o * .38), y = 230 + 230 * Math.sqrt(2 / 3 * (R - x) / BEND / (R - c));      // leaves the bowl at the bowl's own bend
+     g['ð'] = `M ${c - 105} 756 C ${x} 690 ${R} ${y} ${R} 230 V ${c} 0 H ${L} 230 V ${c} 460 H ${R} 230\nM ${c - 34} 598 L ${c + 168} 716`; }
+   { const w = p.slab ? 210 : 256, u = n(w * .44); g['#'] = `M ${c - u + 34} 700 L ${c - u - 34} 0\nM ${c + u + 34} 700 L ${c + u - 34} 0\nM ${c - w + 12} 470 L ${c + w + 12} 470\nM ${c - w - 12} 230 L ${c + w - 12} 230`; }

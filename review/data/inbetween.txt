@@ -1,0 +1,8 @@
+Mono p32 thinnest stroke share of pen 0.989 e | widths n o H O [442, 477, 471, 511]
+Mono p52 thinnest stroke share of pen 0.993 o | widths n o H O [448, 483, 477, 516]
+Mono p72 thinnest stroke share of pen 0.995 a | widths n o H O [456, 489, 483, 520]
+Mono p96 thinnest stroke share of pen 0.996 8 | widths n o H O [464, 496, 490, 526]
+Sans p32 thinnest stroke share of pen 0.987 G | widths n o H O [450, 547, 559, 727]
+Sans p52 thinnest stroke share of pen 0.992 G | widths n o H O [474, 560, 584, 737]
+Sans p72 thinnest stroke share of pen 0.994 O | widths n o H O [498, 572, 608, 747]
+Sans p96 thinnest stroke share of pen 0.995 O | widths n o H O [527, 588, 638, 759]

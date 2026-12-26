@@ -1,0 +1,10 @@
+== Mono
+  Thin: class 100 fsSelection 0011000000 macStyle 0 hhea 2040/-520/0 typo 2040/-520/0 win 2460/640 ink -542..2342 names {1: 'Gridfluid Mono Thin', 2: 'Regular', 4: 'Gridfluid Mono Thin', 6: 'GridfluidMono-Thin', 16: 'Gridfluid Mono', 17: 'Thin'} tables ['gasp', 'prep', 'fpgm', 'cvt '] fixed 1 bits 541
+  Light: class 300 fsSelection 0011000000 macStyle 0 hhea 2040/-520/0 typo 2040/-520/0 win 2460/640 ink -560..2360 names {1: 'Gridfluid Mono Light', 2: 'Regular', 4: 'Gridfluid Mono Light', 6: 'GridfluidMono-Light', 16: 'Gridfluid Mono', 17: 'Light'} tables ['gasp', 'prep', 'fpgm', 'cvt '] fixed 1 bits 541
+  Regular: class 400 fsSelection 0011000000 macStyle 0 hhea 2040/-520/0 typo 2040/-520/0 win 2460/640 ink -578..2378 names {1: 'Gridfluid Mono', 2: 'Regular', 4: 'Gridfluid Mono Regular', 6: 'GridfluidMono-Regular', 16: None, 17: None} tables ['gasp', 'prep', 'fpgm', 'cvt '] fixed 1 bits 541
+   gasp {65535: 15} prep bytes 167 cvt 26
+  Medium: class 500 fsSelection 0011000000 macStyle 0 hhea 2040/-520/0 typo 2040/-520/0 win 2460/640 ink -596..2416 names {1: 'Gridfluid Mono Medium', 2: 'Regular', 4: 'Gridfluid Mono Medium', 6: 'GridfluidMono-Medium', 16: 'Gridfluid Mono', 17: 'Medium'} tables ['gasp', 'prep', 'fpgm', 'cvt '] fixed 1 bits 541
+  Bold: class 700 fsSelection 0010100000 macStyle 1 hhea 2040/-520/0 typo 2040/-520/0 win 2460/640 ink -620..2444 names {1: 'Gridfluid Mono', 2: 'Bold', 4: 'Gridfluid Mono Bold', 6: 'GridfluidMono-Bold', 16: None, 17: None} tables ['gasp', 'prep', 'fpgm', 'cvt '] fixed 1 bits 541
+  merged outlines with different point structure between weights: 397 of 532 glyphs, different number of contours: 8 ĥţǩȟẞⓘⓙU+E109
+  centrelines with different structure: 0 
+  basic letters incompatible: BCDGJKPQRSTUVYZabcdefghijlmnopqrstuvwyz02356789

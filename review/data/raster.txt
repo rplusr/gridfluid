@@ -1,0 +1,32 @@
+== Sans Thin
+  9px x-height tops: n5.00 o5.00 a5.00 e5.00 s5.00 v5.05 x5.00 | caps: H7.00 O7.00 E7.00 B7.00 S7.00 | base: n-0.02 o0.00 a0.00 s0.00 H-0.02 O0.00
+  11px x-height tops: n7.00 o7.00 a7.00 e7.00 s7.00 v6.16 x7.00 | caps: H9.00 O9.00 E9.00 B9.00 S9.00 | base: n-0.02 o0.00 a0.00 s0.00 H-0.02 O0.00
+  12px x-height tops: n7.00 o7.00 a7.00 e7.00 s7.00 v6.72 x7.00 | caps: H9.00 O9.00 E9.00 B9.00 S9.00 | base: n-0.02 o0.00 a0.00 s0.00 H-0.03 O0.00
+  14px x-height tops: n8.00 o8.00 a8.00 e8.00 s8.00 v7.84 x8.00 | caps: H11.00 O11.00 E11.00 B11.00 S11.00 | base: n-0.02 o0.00 a0.00 s0.00 H-0.02 O0.00
+  16px x-height tops: n9.00 o9.00 a9.00 e9.00 s9.00 v8.95 x9.00 | caps: H12.00 O12.00 E12.00 B12.00 S12.00 | base: n-0.02 o0.00 a0.00 s0.00 H-0.02 O0.00
+  18px x-height tops: n10.00 o10.00 a10.00 e10.00 s10.00 v10.08 x10.00 | caps: H13.00 O13.00 E13.00 B13.00 S13.00 | base: n-0.02 o0.00 a0.00 s0.00 H-0.03 O0.00
+  24px x-height tops: n14.00 o14.00 a14.00 e14.00 s14.00 v13.44 x14.00 | caps: H19.00 O19.00 E19.00 B19.00 S19.00 | base: n-0.02 o0.00 a0.00 s0.00 H-0.02 O0.00
+== Mono Regular
+  9px x-height tops: n5.00 o5.00 a5.00 e5.00 s5.00 v5.00 x5.00 | caps: H7.00 O7.00 E7.00 B7.00 S7.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  11px x-height tops: n7.00 o7.00 a7.00 e7.00 s7.00 v7.00 x7.00 | caps: H9.00 O9.00 E9.00 B9.00 S9.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  12px x-height tops: n7.00 o7.00 a7.00 e7.00 s7.00 v7.00 x7.00 | caps: H9.00 O9.00 E9.00 B9.00 S9.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  14px x-height tops: n8.00 o8.00 a8.00 e8.00 s8.00 v8.00 x8.00 | caps: H11.00 O11.00 E11.00 B11.00 S11.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  16px x-height tops: n9.00 o9.00 a9.00 e9.00 s9.00 v9.00 x9.00 | caps: H12.00 O12.00 E12.00 B12.00 S12.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  18px x-height tops: n10.00 o10.00 a10.00 e10.00 s10.00 v10.00 x10.00 | caps: H13.00 O13.00 E13.00 B13.00 S13.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  24px x-height tops: n14.00 o14.00 a14.00 e14.00 s14.00 v14.00 x14.00 | caps: H19.00 O19.00 E19.00 B19.00 S19.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+== Sans Regular
+  9px x-height tops: n5.00 o5.00 a5.00 e5.00 s5.00 v5.00 x5.00 | caps: H7.00 O7.00 E7.00 B7.00 S7.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  11px x-height tops: n7.00 o7.00 a7.00 e7.00 s7.00 v7.00 x7.00 | caps: H9.00 O9.00 E9.00 B9.00 S9.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  12px x-height tops: n7.00 o7.00 a7.00 e7.00 s7.00 v7.00 x7.00 | caps: H9.00 O9.00 E9.00 B9.00 S9.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  14px x-height tops: n8.00 o8.00 a8.00 e8.00 s8.00 v8.00 x8.00 | caps: H11.00 O11.00 E11.00 B11.00 S11.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  16px x-height tops: n9.00 o9.00 a9.00 e9.00 s9.00 v9.00 x9.00 | caps: H12.00 O12.00 E12.00 B12.00 S12.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  18px x-height tops: n10.00 o10.00 a10.00 e10.00 s10.00 v10.00 x10.00 | caps: H13.00 O13.00 E13.00 B13.00 S13.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  24px x-height tops: n14.00 o14.00 a14.00 e14.00 s14.00 v14.00 x14.00 | caps: H19.00 O19.00 E19.00 B19.00 S19.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+== Sans Bold
+  9px x-height tops: n5.00 o5.00 a5.00 e5.00 s5.00 v5.00 x5.00 | caps: H7.00 O7.00 E7.00 B7.00 S7.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  11px x-height tops: n7.00 o7.00 a7.00 e7.00 s7.00 v7.00 x7.00 | caps: H9.00 O9.00 E9.00 B9.00 S9.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  12px x-height tops: n7.00 o7.00 a7.00 e7.00 s7.00 v7.00 x7.00 | caps: H9.00 O9.00 E9.00 B9.00 S9.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  14px x-height tops: n8.00 o8.00 a8.00 e8.00 s8.00 v8.00 x8.00 | caps: H11.00 O11.00 E11.00 B11.00 S11.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  16px x-height tops: n9.00 o9.00 a9.00 e9.00 s9.00 v9.00 x9.00 | caps: H12.00 O12.00 E12.00 B12.00 S12.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  18px x-height tops: n10.00 o10.00 a10.00 e10.00 s10.00 v10.00 x10.00 | caps: H13.00 O13.00 E13.00 B13.00 S13.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00
+  24px x-height tops: n14.00 o14.00 a14.00 e14.00 s14.00 v14.00 x14.00 | caps: H19.00 O19.00 E19.00 B19.00 S19.00 | base: n0.00 o0.00 a0.00 s0.00 H0.00 O0.00

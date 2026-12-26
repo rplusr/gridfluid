@@ -1,0 +1,31 @@
+== Sans Bold. Edge = nearest ink to the cell side. White = mean over the letter height, open shapes counted 120 deep
+  caps straight left: B 102(102)  D 102(102)  E 102(102)  F 102(102)  H 102(102)  K 102(102)  L 102(102)  M 102(102)  N 102(102)  P 102(102)  R 102(102)  U 87(109)
+  caps straight right: H 102(103)  I 102(102)  M 102(102)  N 102(103)  U 87(109)
+  caps round left: C 62(118)  G 62(118)  O 62(118)  Q 62(118)
+  caps round right: D 56(119)  O 62(118)  Q 68(116)
+  caps bowl right: B 70(119)  P 44(121)  R 53(120)  S 56(121)
+  caps diagonal left: A 41(132)  V 41(133)  W 41(128)  X 41(122)  Y 41(141)
+  caps diagonal right: A 42(133)  V 42(134)  W 41(128)  X 40(122)  Y 40(140)
+  caps open: C 43(123)  E 72(155)  F 72(168)  G 44(123)  K 41(125)  L 42(147)  T 41(148)  Z 71(156)  S 56(121)  J 94(108)
+  lc straight left: b 76(76)  h 76(76)  i 68(89)  k 76(76)  l 86(86)  m 76(77)  n 76(77)  p 76(76)  r 76(77)  u 61(82)
+  lc straight right: a 64(80)  d 76(77)  h 62(81)  i 68(89)  l 86(86)  m 63(80)  n 62(81)  q 76(76)  u 76(77)
+  lc round left: c 37(85)  d 39(86)  e 45(91)  g 39(86)  o 38(85)  q 39(86)
+  lc round right: b 40(86)  o 38(85)  p 40(86)
+  lc diagonal left: v 34(118)  w 34(113)  x 34(103)  y 34(119)
+  lc diagonal right: v 34(117)  w 34(113)  x 34(103)  y 34(117)  k 34(109)
+  lc open: c 18(86)  e 46(110)  f 34(150)  r 34(137)  t 34(116)  s 36(88)  z 34(108)
+  figures left: 0 37(84)  1 34(136)  2 34(130)  3 34(122)  4 34(131)  5 34(86)  6 34(104)  7 34(141)  8 38(86)  9 34(104)
+  figures right: 0 37(84)  1 76(76)  2 34(101)  3 35(86)  4 34(139)  5 34(94)  6 34(105)  7 34(126)  8 38(86)  9 34(104)
+  capital pairs: reference HH 205 HO 221 OH 221 OO 236 mean 221; all pairs spread sd 22
+    tightest MB -16(203) MM -16(203) IB -16(203) IM -16(203) MD -16(203) ME -16(203) MF -16(203) MH -16(203) MI -16(203) MK -16(203) ML -16(203) MN -16(203) MP -16(203) MR -16(203) ID -16(203) IE -16(203)
+    loosest FT +95(112) FY +88(112) FJ +87(227) ZT +83(120) ET +82(112) FV +81(112) FA +80(259) ZY +76(120) FW +75(113) ZJ +75(135) TT +75(82) EY +74(112) LT +74(338) EJ +73(136) FZ +73(122) FX +70(120)
+  lowercase pairs: reference nn 158 no 166 on 162 oo 171 mean 164; all pairs spread sd 26
+    tightest gp -12(151) qp -12(152) gb -12(151) gh -12(151) gk -12(151) up -11(151) dp -11(152) qb -11(152) qh -11(152) qk -11(152) gm -11(151) gn -11(151) gr -11(151) qm -11(152) ub -11(151) uh -11(151)
+    loosest ft +115(82) ff +114(82) fy +105(82) fv +104(82) rt +102(68) rf +101(68) fw +99(83) fz +94(88) ry +91(68) rv +90(68) fx +89(88) fa +88(153) rw +85(68) vt +83(68) yt +83(68) vf +81(68)
+  capital then lowercase: reference nn 158 no 166 on 162 oo 171 mean 164; all pairs spread sd 53
+    tightest Qp +11(144) Qb +12(144) Qh +12(144) Qk +12(144) Qm +12(144) Qn +12(144) Qr +12(144) Mp +14(177) Ip +14(177) Mb +15(177) Mh +15(177) Mk +15(177) Ib +15(177) Ih +15(177) Ik +15(177) Hp +15(177)
+    loosest Tt +263(168) Tf +261(168) Ty +252(168) Tv +251(168) Tw +246(167) Tz +241(172) Tx +236(171) Ta +235(243) Yt +231(163) Yf +230(163) Te +224(262) Ti +222(109) Yy +220(163) Ts +220(219) Yv +220(163) Tl +220(126)
+  figures: reference 00 167 11 212 10 160 mean 180; all pairs spread sd 28
+    tightest 10 -20(112) 15 -18(110) 18 -18(114) 00 -13(74) 80 -11(90) 05 -11(71) 08 -10(90) 30 -10(87) 85 -9(109) 88 -9(76) 35 -8(110) 38 -8(73) 50 -2(78) 55 +0(90) 58 +0(74) 19 +0(110)
+    loosest 47 +100(238) 41 +95(236) 44 +90(68) 42 +89(153) 77 +87(68) 71 +82(103) 43 +81(105) 74 +77(259) 72 +76(144) 73 +68(106) 67 +66(206) 97 +64(123) 46 +64(69) 49 +63(146) 27 +61(127) 61 +61(196)
+  rhythm: n counter 323, gap nn 158 nearest 137; H counter 436, gap HH 205 nearest 204; gap/counter n 0.42 H 0.47; space 272

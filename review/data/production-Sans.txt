@@ -1,0 +1,10 @@
+== Sans
+  Thin: class 100 fsSelection 0011000000 macStyle 0 hhea 2040/-520/0 typo 2040/-520/0 win 2460/640 ink -504..2342 names {1: 'Gridfluid Sans Thin', 2: 'Regular', 4: 'Gridfluid Sans Thin', 6: 'GridfluidSans-Thin', 16: 'Gridfluid Sans', 17: 'Thin'} tables ['gasp', 'prep', 'fpgm', 'cvt ', 'GPOS'] fixed 0 bits 610
+  Light: class 300 fsSelection 0011000000 macStyle 0 hhea 2040/-520/0 typo 2040/-520/0 win 2460/640 ink -502..2360 names {1: 'Gridfluid Sans Light', 2: 'Regular', 4: 'Gridfluid Sans Light', 6: 'GridfluidSans-Light', 16: 'Gridfluid Sans', 17: 'Light'} tables ['gasp', 'prep', 'fpgm', 'cvt ', 'GPOS'] fixed 0 bits 610
+  Regular: class 400 fsSelection 0011000000 macStyle 0 hhea 2040/-520/0 typo 2040/-520/0 win 2460/640 ink -500..2378 names {1: 'Gridfluid Sans', 2: 'Regular', 4: 'Gridfluid Sans Regular', 6: 'GridfluidSans-Regular', 16: None, 17: None} tables ['gasp', 'prep', 'fpgm', 'cvt ', 'GPOS'] fixed 0 bits 610
+   gasp {65535: 15} prep bytes 167 cvt 26
+  Medium: class 500 fsSelection 0011000000 macStyle 0 hhea 2040/-520/0 typo 2040/-520/0 win 2460/640 ink -498..2416 names {1: 'Gridfluid Sans Medium', 2: 'Regular', 4: 'Gridfluid Sans Medium', 6: 'GridfluidSans-Medium', 16: 'Gridfluid Sans', 17: 'Medium'} tables ['gasp', 'prep', 'fpgm', 'cvt ', 'GPOS'] fixed 0 bits 610
+  Bold: class 700 fsSelection 0010100000 macStyle 1 hhea 2040/-520/0 typo 2040/-520/0 win 2460/640 ink -494..2444 names {1: 'Gridfluid Sans', 2: 'Bold', 4: 'Gridfluid Sans Bold', 6: 'GridfluidSans-Bold', 16: None, 17: None} tables ['gasp', 'prep', 'fpgm', 'cvt ', 'GPOS'] fixed 0 bits 610
+  merged outlines with different point structure between weights: 426 of 581 glyphs, different number of contours: 7 ĮţⓘⓙU+E108U+E109U+E227
+  centrelines with different structure: 0 
+  basic letters incompatible: BDGJOPQRSTUVWYZabdefghijmnpqrstuvy1236789
