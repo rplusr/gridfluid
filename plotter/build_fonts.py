@@ -118,6 +118,7 @@ def bearings(ch, prof, w):
     side = lambda s, e: max(room - .62 * sum(d := depths(prof, s, zone, e)) / len(d), 12 if ch.isalpha() else 58)
     return lo, hi, side(0, lo), side(1, hi)
 
+RISE = 85
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 PUNCT = ".,:;-–—‘’“”'\"/()?!«»‹›"
 
@@ -172,9 +173,9 @@ def kern_feature(pairs, chars, bases, names):
 
 # ---------- the font file ----------
 
-def build(font, chars, bases):
+def build(font, chars, bases, sets):
     cut, style, w = font["cut"], font["style"], font["w"]; family, wght = FAMILIES[cut], WEIGHTS[style][0]
-    names = {c: UV2AGL.get(ord(c), "uni%04X" % ord(c)) for c in chars}
+    names = {c: UV2AGL.get(ord(c), ("uni%04X" if ord(c) < 0x10000 else "u%X") % ord(c)) for c in chars}
     art = {c: merge(g) for c, g in zip(chars, font["glyphs"])}; adv = {c: 600 for c in chars}; space = 600; fea = ""; tab = {}
     if cut == "sans":
         prof, place = {}, {}
@@ -182,16 +183,28 @@ def build(font, chars, bases):
             if c == b: lo, hi, l, r = bearings(c, profile(art[c]), w); place[c] = (l - lo, round(hi - lo + l + r))
         fig = round(max(place[c][1] for c in "023456789"))           # tabular figures share one width, so columns line up
         tab = {names[c] + ".tf": (shift(art[c], place[c][0] + (fig - place[c][1]) / 2), fig) for c in "0123456789"}
+        maths = [c for c in "+−=×÷±<>≤≥≠" if c in place]; mw = max(place[c][1] for c in maths)      # signs share one width too
+        for c in maths: place[c] = (place[c][0] + (mw - place[c][1]) / 2, mw)
         for c, b in zip(chars, bases): dx, adv[c] = place[b]; art[c] = shift(art[c], dx); prof[c] = profile(art[c])
         space = 235; pairs = kerning(prof, adv, w); fea = kern_feature(pairs, chars, bases, names) + "\nfeature tnum {\n" + "\n".join(f"  sub {n[:-3]} by {n};" for n in tab) + "\n} tnum;"
+    # dashes and guillemets sit at lowercase height; the case feature lifts them for capitals
+    tall = {names[c] + ".case": ([(o, tuple((x, y + RISE) for x, y in a)) for o, a in art[c]], adv[c]) for c in "-–—«»‹›" if c in art}
+    extra = tab | tall; fea += "\nfeature case {\n" + "\n".join(f"  sub {n[:-5]} by {n};" for n in tall) + "\n} case;"
+    for tag, label, subs in (("ss01", "Alternate ampersand", sets["alt"]), ("ss02", "Circled", sets["circled"]), ("ss03", "Boxed", sets["boxed"])):
+        fea += f"\nfeature {tag} {{\n  featureNames {{ name \"{label}\"; }};\n" + "\n".join(f"  sub {names[a]} by {names[z]};" for a, z in subs.items()) + f"\n}} {tag};"
     def tt(cmds):
         pen = TTGlyphPen(None); q = Cu2QuPen(pen, .3, reverse_direction=False)
-        for op, a in cmds: getattr(q, op)(*[(x * K, y * K) for x, y in a])
+        at = None
+        for op, a in cmds:
+            grid = {(round(x * K), round(y * K)) for x, y in a} | ({at} if at else set())
+            if op in ("lineTo", "curveTo") and len(grid) == 1: continue          # nothing left of it on the grid
+            getattr(q, op)(*[(x * K, y * K) for x, y in a])
+            if a: at = (round(a[-1][0] * K), round(a[-1][1] * K))
         return pen.glyph(round=lambda v: int(v + .5 if v >= 0 else v - .5))
     box = [("moveTo", ((100, 0),)), ("lineTo", ((100, 700),)), ("lineTo", ((500, 700),)), ("lineTo", ((500, 0),)), ("closePath", ()),
            ("moveTo", ((140, 40),)), ("lineTo", ((460, 40),)), ("lineTo", ((460, 660),)), ("lineTo", ((140, 660),)), ("closePath", ())]
-    glyphs = {".notdef": tt(box), "space": TTGlyphPen(None).glyph(), **{names[c]: tt(art[c]) for c in chars}, **{n: tt(a) for n, (a, _) in tab.items()}}
-    width = {".notdef": 600, "space": space, **{names[c]: adv[c] for c in chars}, **{n: w_ for n, (_, w_) in tab.items()}}
+    glyphs = {".notdef": tt(box), "space": TTGlyphPen(None).glyph(), **{names[c]: tt(art[c]) for c in chars}, **{n: tt(a) for n, (a, _) in extra.items()}}
+    width = {".notdef": 600, "space": space, **{names[c]: adv[c] for c in chars}, **{n: w_ for n, (_, w_) in extra.items()}}
     fb = FontBuilder(1000 * K, isTTF=True)
     fb.setupGlyphOrder(list(glyphs)); fb.setupCharacterMap({ord(c): n for c, n in names.items()} | {0x20: "space", 0xA0: "space"}); fb.setupGlyf(glyphs)
     tbl = fb.font["glyf"]; fb.setupHorizontalMetrics({n: (width[n] * K, getattr(tbl[n], "xMin", 0) or 0) for n in glyphs})
@@ -200,19 +213,19 @@ def build(font, chars, bases):
     name = {"familyName": family if linked else f"{family} {style}", "styleName": style if linked else "Regular", "uniqueFontIdentifier": f"{VERSION};{ps}",
             "fullName": f"{family} {style}", "psName": ps, "version": f"Version {VERSION}"}
     if not linked: name |= {"typographicFamily": family, "typographicSubfamily": style}
-    fb.setupNameTable(name)
+    fb.setupNameTable(name, mac=False)
     fb.setupOS2(version=4, usWeightClass=wght, sTypoAscender=asc, sTypoDescender=desc, sTypoLineGap=0, usWinAscent=asc, usWinDescent=-desc, sxHeight=529 * K, sCapHeight=729 * K,
                 fsSelection=(0x20 if style == "Bold" else 0x40) | 0x80, fsType=0, achVendID="NONE", xAvgCharWidth=round(sum(width.values()) / len(width)) * K)
-    os2 = fb.font["OS/2"]; os2.panose.bFamilyType, os2.panose.bProportion = 2, 9 if cut == "mono" else 0; os2.recalcUnicodeRanges(fb.font)
-    fb.setupPost(isFixedPitch=int(cut == "mono"), underlinePosition=-150 * K, underlineThickness=w * K); fb.font["head"].macStyle = int(style == "Bold")
+    os2 = fb.font["OS/2"]; os2.panose.bFamilyType, os2.panose.bProportion = 2, 9 if cut == "mono" else 0; os2.recalcUnicodeRanges(fb.font); os2.recalcCodePageRanges(fb.font); fb.font['head'].flags |= 8
+    fb.setupPost(isFixedPitch=int(cut == "mono"), underlinePosition=-150 * K, underlineThickness=62 * K); fb.font["head"].macStyle = int(style == "Bold")
     if fea: addOpenTypeFeaturesFromString(fb.font, fea)
     out = HERE / "fonts" / family.replace(" ", ""); out.mkdir(parents=True, exist_ok=True); path = out / f"{ps}.ttf"
     fb.save(path)
     path.write_bytes(ttfautohint(in_buffer=path.read_bytes(), no_info=True, hinting_range_min=8, hinting_range_max=60, hinting_limit=200))
     f = TTFont(path); f.flavor = "woff2"; f.save(path.with_suffix(".woff2")); t = f["glyf"]
     ys = [v for n in glyphs if n != "space" for v in (t[n].yMin, t[n].yMax)]
-    print(f"{family} {style}: {len(glyphs)} glyphs, height {min(ys)//K} to {max(ys)//K}, hinted {'fpgm' in f}, kerning {str(len(pairs)) + ' pairs' if fea else 'none (fixed width)'}, O has {len(t['O'].coordinates)} points")
-    return pairs if fea else None
+    print(f"{family} {style}: {len(glyphs)} glyphs, height {min(ys)//K} to {max(ys)//K}, hinted {'fpgm' in f}, kerning {str(len(pairs)) + ' pairs' if cut == 'sans' else 'none (fixed width)'}, O has {len(t['O'].coordinates)} points")
+    return pairs if cut == 'sans' else None
 
 if __name__ == "__main__":
     js = subprocess.run(["node", "outlines.mjs", json.dumps({s: v[1] for s, v in WEIGHTS.items()})], cwd=HERE, capture_output=True, text=True)
@@ -220,5 +233,5 @@ if __name__ == "__main__":
     data = json.loads(js.stdout)
     if sys.argv[1:]: data["fonts"] = [f for f in data["fonts"] if f["style"] in sys.argv[1:]]      # e.g. build_fonts.py Regular Bold
     with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as pool:       # leave one core free
-        for font, k in zip(data["fonts"], pool.map(build, data["fonts"], repeat(data["chars"]), repeat(data["bases"]))):
+        for font, k in zip(data["fonts"], pool.map(build, data["fonts"], repeat(data["chars"]), repeat(data["bases"]), repeat(data))):
             if k and font["style"] == "Regular": print("  ", {a + b: k.get((a, b), 0) for a, b in ("AV", "To", "Ty", "Wa", "LT", "PA", "rn", "nn", "oo", "no", "HH", "HO", "OO", "ov", "vo", "f’", "T.", "ry")})

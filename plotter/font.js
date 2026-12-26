@@ -28,25 +28,14 @@ O 300 28 28`,
 M 325 50 L 250 -110`,
 '!': `M 300 700 L 300 190
 O 300 28 28`,
-'?': `M 130 555 V 300 700 H 475 530 C 475 440 430 400 385 360 C 358 336 300 284 300 190
-O 300 28 28`,
 '&': `M 515 0 L 205 440 C 170 490 150 528 150 572 V 278 700 H 405 580 C 405 480 330 430 255 385 C 170 334 95 280 95 180 V 260 0 H 495 300`,
-'@': `M 420 350 V 315 460 H 210 350 V 315 240 H 420 350
-M 420 460 L 420 300 V 465 240 H 515 330 L 515 480 V 300 700 H 85 480 L 85 210 V 300 0 L 430 0`,
-'#': `M 235 620 L 185 80
-M 425 620 L 375 80
-M 110 450 L 510 450
-M 90 250 L 490 250`,
 '%': `O 160 580 85
 O 440 120 85
 M 480 700 L 120 0`,
-'£': `M 470 565 V 330 700 H 190 540 L 190 0
-M 110 0 L 485 0
-M 110 345 L 390 345`,
 '+': `M 300 535 L 300 165
 M 115 350 L 485 350`,
-'-': `M 150 350 L 450 350`,
-'–': `M 90 350 L 510 350`,
+'-': `M 150 265 L 450 265`,
+'–': `M 90 265 L 510 265`,
 '=': `M 130 435 L 470 435
 M 130 265 L 470 265`,
 '±': `M 300 600 L 300 260
@@ -89,7 +78,7 @@ M 210 190 L 460 190 L 460 440`,
 '^': `M 140 470 L 300 700 L 460 470`,
 '~': `M 110 310 C 160 440 240 400 300 350 C 360 300 440 260 490 390`,
 '`': `M 375 600 L 245 710`,
-'—': `M 30 350 L 570 350`,
+'—': `M 30 265 L 570 265`,
 '‘': `M 340 540 L 270 720`,
 '’': `M 340 720 L 270 540`,
 '‚': `M 340 50 L 270 -110`,
@@ -99,12 +88,12 @@ M 420 540 L 350 720`,
 M 420 720 L 350 540`,
 '„': `M 250 50 L 180 -110
 M 420 50 L 350 -110`,
-'‹': `M 380 450 L 220 270 L 380 90`,
-'›': `M 220 450 L 380 270 L 220 90`,
-'«': `M 290 450 L 130 270 L 290 90
-M 480 450 L 320 270 L 480 90`,
-'»': `M 120 450 L 280 270 L 120 90
-M 310 450 L 470 270 L 310 90`,
+'‹': `M 380 365 L 220 185 L 380 5`,
+'›': `M 220 365 L 380 185 L 220 5`,
+'«': `M 290 365 L 130 185 L 290 5
+M 480 365 L 320 185 L 480 5`,
+'»': `M 120 365 L 280 185 L 120 5
+M 310 365 L 470 185 L 310 5`,
 '·': `O 300 350 28`,
 '•': `O 300 350 85`,
 '…': `O 100 28 28
@@ -117,15 +106,8 @@ O 300 482 28`,
 '÷': `M 115 350 L 485 350
 O 300 560 28
 O 300 140 28`,
-'§': `M 455 600 V 300 700 H 140 585 C 140 490 220 465 300 430 C 380 395 460 370 460 285 V 340 180
-M 260 515 H 140 410 C 140 325 220 300 300 265 C 380 230 460 205 460 115 V 300 0 H 145 100`,
 '¶': `M 480 -80 L 480 700 L 280 700 H 100 520 V 280 340 L 340 340
 M 340 700 L 340 -80`,
-'©': `M 300 610 H 50 350 V 300 90 H 550 350 V 300 610
-M 400 415 V 305 490 H 200 350 V 305 210 H 400 285`,
-'®': `M 300 610 H 50 350 V 300 90 H 550 350 V 300 610
-M 220 210 L 220 490 L 310 490 H 385 415 V 310 340 L 220 340
-M 310 340 L 390 210`,
 '¬': `M 115 400 L 485 400 L 485 220`,
 '≠': `M 130 435 L 470 435
 M 130 265 L 470 265
@@ -142,15 +124,6 @@ M 390 190 L 140 190 L 140 440`,
 M 310 700 L 310 0 L 535 0
 M 135 220 L 310 220
 M 310 362 L 500 362`,
-'æ': `M 80 400 V 185 500 H 300 340 L 300 160 V 180 0 H 60 140 V 180 280 L 540 280 V 420 500 H 300 340
-M 300 160 V 430 0 H 530 110`,
-'Œ': `M 535 700 L 260 700 H 60 490 L 60 210 V 260 0 L 535 0
-M 310 700 L 310 0
-M 310 362 L 500 362`,
-'œ': `M 300 330 V 175 500 H 60 250 V 175 0 H 300 170 L 300 330 V 425 500 H 540 270 L 300 270
-M 300 170 V 430 0 H 530 110`,
-'ð': `M 170 740 C 330 690 480 520 480 250 V 298 0 H 115 230 V 298 460 H 480 230
-M 200 590 L 420 720`,
 'ẞ': `M 110 0 L 110 510 V 290 700 L 470 700 L 300 425 H 490 215 V 300 0 L 215 0`,
 };
 G['−'] = `M 115 350 L 485 350`;
@@ -174,6 +147,19 @@ M 350 600 L 440 710`,
 '\u0326': `M 325 -90 L 275 -205`,
 '\u0328': `M 400 0 H 330 -110 V 420 -195 L 450 -195`,
 };
+// Arrows that turn, and a few signs that go with them
+Object.assign(G, {
+'↔': `M 80 350 L 520 350\nM 215 485 L 80 350 L 215 215\nM 385 485 L 520 350 L 385 215`,
+'↕': `M 300 120 L 300 580\nM 165 445 L 300 580 L 435 445\nM 165 255 L 300 120 L 435 255`,
+'↩': `M 80 260 L 395 260 H 520 385 V 395 510 L 330 510\nM 240 420 L 80 260 L 240 100`,
+'↪': `M 520 260 L 205 260 H 80 385 V 205 510 L 270 510\nM 360 420 L 520 260 L 360 100`,
+'↵': `M 520 570 L 520 260 L 80 260\nM 240 420 L 80 260 L 240 100`,
+'↳': `M 80 570 L 80 260 L 520 260\nM 360 420 L 520 260 L 360 100`,
+'↰': `M 480 90 L 480 440 L 100 440\nM 260 600 L 100 440 L 260 280`,
+'↱': `M 120 90 L 120 440 L 500 440\nM 340 600 L 500 440 L 340 280`,
+'⌫': `M 230 560 L 525 560 L 525 140 L 230 140 L 75 350 Z\nM 305 430 L 445 270\nM 445 430 L 305 270`,
+'○': `O 300 350 210`, '◉': `O 300 350 210\nO 300 350 25`, '□': `M 95 145 L 95 555 L 505 555 L 505 145 Z`,
+});
 const RAISE = 190, BELOW = ['\u0326', '\u0327', '\u0328'];
 
 const lift = (src, dy) => !dy ? src : src.split('\n').map(line => {
@@ -185,13 +171,22 @@ const lift = (src, dy) => !dy ? src : src.split('\n').map(line => {
 }).join('\n');
 
 /** The source code of a character, or null if the font lacks it. */
+// Where the ogonek grows from: the last stem, when the letter has one
+const FOOT = p => ({ a: 300 + p.a, A: 300 + p.A - 6, u: 300 + p.n, E: 300 + p.E - 25 });
+const LATVIAN = 'gGkKlLnNrR';                        // these take a comma, and g wears it on top
+function accents(base, marks, p) {
+  const up = base === base.toUpperCase();
+  return marks.map(m => {
+    if (m === '\u0327' && LATVIAN.includes(base)) return base === 'g' ? `M 325 725 L 280 605` : MARKS['\u0326'];
+    const s = lift(MARKS[m], up && !BELOW.includes(m) ? RAISE : 0), to = m === '\u0328' && FOOT(p)[base]; if (!to) return s;
+    let i = 0; return s.replace(/[A-Z]|-?\d+/g, t => { if (/[A-Z]/.test(t)) { i = 0; return t; } return i++ % 2 ? t : String(+t + to - 400); });
+  }).join('\n');
+}
 export function source(ch) {
   if (G[ch] !== undefined) return G[ch];
   const [base, ...marks] = ch.normalize('NFD');
   if (!marks.length || !G[base] || marks.some(m => !MARKS[m])) return null;
-  const up = base === base.toUpperCase();
-  return [G[base === 'i' ? 'ı' : base],
-    ...marks.map(m => lift(MARKS[m], up && !BELOW.includes(m) ? RAISE : 0))].join('\n');
+  return G[base === 'i' ? 'ı' : base] + '\n' + accents(base, marks, MONO);
 }
 
 /**
@@ -226,18 +221,44 @@ export function compile(src, { over = 0 } = {}) {
   });
 }
 
-export const SHEET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?&@#%€£$+-=×/()[]→←↑↓↗°ßØÖÓÜÅéàçñ'];
+const SANS = letters(WIDER);   // the proportional cut
+
+// Outlined letters: a ring or a box, with the letter redrawn small inside it at the full pen.
+// Unicode has places for the circled set and for boxed capitals. The rest use private codes.
+const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', FIG = '0123456789', code = (s, at) => [...s].map((c, i) => [c, String.fromCodePoint(at + i)]);
+export const CIRCLED = Object.fromEntries([...code(AZ, 0x24b6), ...code(AZ.toLowerCase(), 0x24d0), ['0', '⓪'], ...code(FIG.slice(1), 0x2460)]);
+export const BOXED = Object.fromEntries([...code(AZ, 0x1f130), ...code(AZ.toLowerCase(), 0xe100), ...code(FIG, 0xe130)]);
+export const ALT = { '&': '\ue000' };
+const FRAMES = {
+  mono: { ring: 250, k: .47, w: 235, h: 335, r: 120, kb: .62 },
+  sans: { ring: 350, k: .55, w: 320, h: 350, r: 140, kb: .62 },
+};
+function enclose(src, box, f) {
+  const pts = compile(src).flatMap(s => s.segs.flatMap(g => Array.from({ length: 9 }, (_, i) => { const t = i / 8, u = 1 - t; return [0, 1].map(d => u ** 3 * g.p[d] + 3 * u * u * t * g.p[2 + d] + 3 * u * t * t * g.p[4 + d] + t ** 3 * g.p[6 + d]); })));
+  const mid = d => (Math.min(...pts.map(p => p[d])) + Math.max(...pts.map(p => p[d]))) / 2, cx = mid(0), cy = mid(1);
+  // the ink has to keep clear of the frame, so only the widest letters shrink further
+  const need = box ? Math.max(...pts.map(p => Math.max(Math.abs(p[0] - cx) / (f.w - 88), Math.abs(p[1] - cy) / (f.h - 88)))) : Math.max(...pts.map(p => Math.hypot(p[0] - cx, p[1] - cy))) / (f.ring - 82);
+  const k = Math.min(box ? f.kb : f.k, 1 / need), X = x => Math.round(300 + (x - cx) * k), Y = y => Math.round(350 + (y - cy) * k);
+  const inner = src.split('\n').map(line => { let i = 0; const dot = line[0] === 'O'; return line.replace(/[A-Z]|-?\d+/g, t => { if (/[A-Z]/.test(t)) { i = 0; return t; } const j = i++; return dot && j === 2 ? 22 : j % 2 ? Y(+t) : X(+t); }); }).join('\n');
+  const L = 300 - (box ? f.w : f.ring), R = 600 - L, T = 350 + (box ? f.h : f.ring), B = 700 - T, q = f.r;
+  return (box ? `M 300 ${T} L ${L + q} ${T} H ${L} ${T - q} L ${L} ${B + q} V ${L + q} ${B} L ${R - q} ${B} H ${R} ${B + q} L ${R} ${T - q} V ${R - q} ${T} Z` : `O 300 350 ${f.ring}`) + '\n' + inner;
+}
+for (const [set, f] of [[G, FRAMES.mono], [SANS, FRAMES.sans]]) {
+  for (const [c, e] of Object.entries(CIRCLED)) set[e] = enclose(set[c], false, f);
+  for (const [c, e] of Object.entries(BOXED)) set[e] = enclose(set[c], true, f);
+  set['©'] = set[CIRCLED.C]; set['®'] = set[CIRCLED.R];
+}
+
+export const SHEET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?&@#%€£$+-=×/()[]→←↑↓↗°ßØÖÓÜÅéàçñ↩↪Ⓐⓑ', ALT['&']];
 
 /** Every character the font can draw. */
 export const CHARSET = [...new Set([...Object.keys(G), ...Array.from({ length: 0x24f - 0xa0 }, (_, i) => String.fromCodePoint(0xa1 + i))])]
   .filter(c => [...c].length === 1 && source(c)).sort((a, b) => a.codePointAt() - b.codePointAt());
 
-const SANS = letters(WIDER);   // the proportional cut
-
 /** Code of a character split into its letter and its accents, which the font builder weights separately. */
 export function parts(ch, sans = false) {
   const g = c => sans && SANS[c] || G[c];
   if (G[ch]) return { base: ch, code: g(ch), marks: '' };
-  const all = source(ch), b = ch.normalize('NFD')[0], base = b === 'i' ? 'ı' : b;
-  return { base, code: g(base), marks: all.slice(G[base].length + 1) };
+  const [b, ...m] = ch.normalize('NFD'), base = b === 'i' ? 'ı' : b;
+  return { base, code: g(base), marks: accents(b, m, sans ? WIDER : MONO) };
 }

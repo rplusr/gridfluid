@@ -1,16 +1,18 @@
 // Pen lines to weighted outlines, with optical corrections. Prints JSON for build_fonts.py.
-import { CHARSET, parts, compile } from './font.js';
+import { CHARSET, CIRCLED, BOXED, ALT, parts, compile } from './font.js';
 import { outline } from './curves.js';
 
 const BASE = 62;
 const set = (chars, v) => Object.fromEntries([...chars].map(c => [c, v]));
 // Crowded letters take on less of the extra weight, so they don't turn into dark spots.
-const CROWD = { ...set('aegs', .95), ...set('M8Bß®©¥£¢*ẞ', .88), ...set('mwW@%#&$€æœÆŒ¶', .76), '§': .6 };
-Object.assign(CROWD, { '@': .5, W: .62, M: .76, B: .82, m: .72 });
-const ROOMY = { ...CROWD, ...set('mwWMBæœÆŒ', .94), '@': .7, '%': .85 };   // the proportional cut gives them space instead
-const CAPS = new Set('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ØÆŒÐĐÞŁẞß&@%€£$¥§¶');
+const CROWD = { ...set('aegs', .95), ...set('M8Bß®©¥£¢*ẞ', .88), ...set('mwW@%#&$€æœÆŒ¶', .76), '§': .75 };
+Object.assign(CROWD, { '@': .5, '\ue000': .8, '⌫': .25, W: .62, M: .76, B: .82, m: .72 });
+const ROOMY = { ...CROWD, ...set('mwWMBæœÆŒ', .94), '@': .66, '%': .85 };   // the proportional cut gives them space instead
+const CAPS = new Set('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ØÆŒÐĐÞŁẞß&@%€£$¥§¶#');
 // Proportional cut: the few symbols the rules don't draw, widened to match.
-const WIDE = { '@': 1.3, '%': 1.25, '&': 1.1, '#': 1.08, Æ: 1.4, Œ: 1.5, æ: 1.45, œ: 1.5, ß: 1.12, ẞ: 1.12, '£': 1.08, '©': 1.25, '®': 1.25, '—': 1.4 };
+const WIDE = { '%': 1.25, '&': 1.1, Æ: 1.4, ß: 1.12, ẞ: 1.12, '—': 1.4 };
+
+const FRAMED = new Set([...Object.values(CIRCLED), ...Object.values(BOXED), '©', '®']);
 
 const warp = nodes => y => {
   if (y <= nodes[0][0]) return y + nodes[0][1] - nodes[0][0];
@@ -24,7 +26,7 @@ function glyph(ch, w, sans) {
   // Heights stay put as the pen widens: the line moves in by half the added weight.
   let fy = warp('.,:;…‚„'.includes(base) ? [[28, 28 + half]] : '!?'.includes(base) ? [[28, 28 + half], [190, 190 + 2.2 * grow], [700, 700 - half]]
     : '¡¿'.includes(base) ? [[-190, -190 + half], [320, 320 - 2.2 * grow], [482, 482 - half]]
-    : CAPS.has(base) ? [[0, half], [700, 700 - half]] : /\p{L}/u.test(base) ? [[0, half], [500, 500 - half]] : [[0, 0]]);
+    : '○◉□⌫'.includes(base) ? [[0, 0]] : base === '\ue000' ? [[0, half], [700, 700 - half]] : base === '@' ? [[-42, -42 + half], [700, 700 - half]] : CAPS.has(base) ? [[0, half], [700, 700 - half]] : /\p{L}/u.test(base) ? [[0, half], [500, 500 - half]] : [[0, 0]]);
   const wide = sans ? (WIDE[base] ?? 1) * (1 + half / 420) : 1 - half / 210;
   const fx = x => 300 + (x - 300) * wide;
   // Horizontals look heavier than verticals, so the pen is a touch flatter than it is wide.
@@ -46,7 +48,12 @@ function glyph(ch, w, sans) {
     out.push(...shape.map(c => c.map(q => q.map((v, i) => i % 2 ? v * f : v))));
   } };
   const body = compile(code, { over: 10 });
-  if (base === '0') { run(body.slice(0, 1), own, fx, fy); run(body.slice(1), Math.min(own, 64), x => 300 + (x - 300) * (1 - grow / 55), y => 350 + (y - 350) * (1 - grow / 120)); }
+  if (FRAMED.has(base)) {                              // the frame grows inwards, the letter keeps its size and takes a lighter pen
+    const p = body[0].segs.map(g => g.p[0]), R = (Math.max(...p) - Math.min(...p)) / 2, pen = Math.min(w, BASE + (w - BASE) * (sans ? .5 : .35)), h = body[0].ring ? 1 : 1 - (pen - BASE) / 2 / R;
+    run(body.slice(0, 1), pen, x => 300 + (x - 300) * h, y => 350 + (y - 350) * h); run(body.slice(1), Math.min(w * .9, BASE * .9 + Math.max(0, w - BASE) * (sans ? .45 : .2)), x => x, y => y);
+  } else if ('ďľťĽ'.includes(base)) {                  // the tick stays slim and steps clear of a heavier stem
+    run(body.slice(0, -1), own, fx, fy); run(body.slice(-1), Math.min(w, 58), x => fx(x) + grow * .75, y => y);
+  } else if (base === '0') { run(body.slice(0, 1), own, fx, fy); run(body.slice(1), Math.min(own, 64), x => 300 + (x - 300) * (1 - grow / 55), y => 350 + (y - 350) * (1 - grow / 120)); }
   else run(body, own, fx, fy);
   if (marks) {
     const pen = Math.min(w, 84), all = compile(marks), top = s => Math.max(...s.segs.map(g => g.p[7])) > 300;
@@ -56,5 +63,5 @@ function glyph(ch, w, sans) {
 }
 
 const weights = JSON.parse(process.argv[2]);
-console.log(JSON.stringify({ chars: CHARSET, bases: CHARSET.map(c => parts(c).base),
+console.log(JSON.stringify({ chars: CHARSET, circled: CIRCLED, boxed: BOXED, alt: ALT, bases: CHARSET.map(c => parts(c).base),
   fonts: ['mono', 'sans'].flatMap(cut => Object.entries(weights).map(([style, w]) => ({ cut, style, w, glyphs: CHARSET.map(c => glyph(c, w, cut === 'sans')) }))) }));

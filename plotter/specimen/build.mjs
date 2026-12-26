@@ -1,6 +1,6 @@
 // Sets the type specimen and prints it: node plotter/specimen/build.mjs   (needs playwright)
 import { createRequire } from 'module'; import { writeFileSync } from 'fs'; import { fileURLToPath } from 'url'; import { dirname, join } from 'path';
-import { CHARSET, parts, compile } from '../font.js'; import { MONO, SANS } from '../rules.js';
+import { CHARSET, CIRCLED, BOXED, ALT, parts, compile } from '../font.js'; import { MONO, SANS } from '../rules.js';
 const here = dirname(fileURLToPath(import.meta.url)), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const W = [['Thin', 100, 22], ['Light', 300, 42], ['Regular', 400, 62], ['Medium', 500, 82], ['Bold', 700, 110]];
 const face = ['Mono', 'Sans'].flatMap(c => W.map(([n, w]) => `@font-face{font-family:G${c};font-weight:${w};src:url(../fonts/Gridfluid${c}/Gridfluid${c}-${n}.ttf)}`)).join('');
@@ -37,7 +37,7 @@ const lineup = (sans, y) => { let x = 40; const gap = sans ? 150 : 236; return `
   [...'OHEAonp'].map(c => { const L = line(c, sans).flatMap(k => k.segs.flatMap(g => [g.p[0], g.p[6]])), a = Math.min(...L), b = Math.max(...L), o = stage(c, sans, x - a); x += b - a + gap; return o; }).join('') + '</g>'; };
 P.push(page('white', 'Proportion', `<svg class="prop" viewBox="-190 -760 4890 2230">${lineup(true, 0)}${lineup(false, 1190)}</svg>
   <div class="cols"><p><b>One rule per class</b>No letter owns its width. O, C, G and Q share ${2 * SANS.O}. H, N, U and T share ${2 * SANS.H}. b, d, p and q share one bowl.</p>
-  <p><b>Shared curves</b>C is O, opened. P and R have the same bowl. 9 is 6 turned over. Open ends all stop at the same share of their curve.</p>
+  <p><b>Shared curves</b>C is O, opened. P and R have the same bowl. 9 is 6 turned over, a touch fuller. C, G, c and e all stop at the same share of their curve.</p>
   <p><b>Shared heights</b>Most crossbars meet at 360. Rounds and points pass the line by 10 units, so they look level with flat letters.</p></div>`));
 
 P.push(page('grey', 'Construction', `<div class="con"><svg viewBox="-60 -790 720 1010"><path class="g" d="M-60 -700H660M-60 0H660M-60 -360H660"/><g transform="scale(1 -1)" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#ff4a12">${pen('S', true, 62)}</g><g class="pts big">${points('S', true)}</g></g></svg>
@@ -60,7 +60,7 @@ P.push(page('white', 'In use', `<div class="ui">
   <div class="w g light"><b>[S]</b><b>→</b><b>{x: 90}</b></div></div>`.replace('<small>∠</small>', '<small>R</small>')));
 
 const para = 'A plotter does not print. It draws. An arm carries a pen across the sheet, one line after another, and the paper keeps every decision it makes. There is no going back over a letter to thicken it, so the shape has to be right the first time. That limit is what gives single-line lettering its calm.';
-P.push(page('grey', 'Text sizes', `<div class="water">${[[46], [21], [13], [9]].map(([s], i) => `<em>${s} pt</em><p style="font-size:${s}pt;${i > 1 ? 'columns:2;column-gap:8mm' : ''}">${i ? para + (i > 1 ? ' ' + 'Figures such as 14/09/2023, £1,299.00 and 100% keep the same even colour as the words around them.' : '') : 'A plotter does not print. It draws.'}</p>`).join('')}<em>12 pt</em><p class="mono" style="font-size:12pt">${para}</p></div>`));
+P.push(page('grey', 'Text sizes', `<div class="water">${[[42], [21], [13], [9]].map(([s], i) => `<em>${s} pt</em><p style="font-size:${s}pt;${i > 1 ? 'columns:2;column-gap:8mm' : ''}">${i ? para + (i > 1 ? ' ' + 'Figures such as 14/09/2023, £1,299.00 and 100% keep the same even colour as the words around them.' : '') : 'A plotter does not print. It draws.'}</p>`).join('')}<em>12 pt</em><p class="mono" style="font-size:12pt">${para}</p></div>`));
 
 P.push(page('black', 'Kerning', `<div class="kern"><div><small>Off</small><p style="font-kerning:none">AVATAR<br>To Type,<br>Water LTD.</p></div><div><small>On</small><p class="or">AVATAR<br>To Type,<br>Water LTD.</p></div></div>
   <p class="note">Spacing is measured, not guessed: the white between each pair is compared with the rhythm of nn and HH, then closed up where it falls behind. The Mono has no kerning, so its columns stay true.</p>`));
@@ -69,14 +69,20 @@ const rows = [['Osc 1', '440.00', '+3.5', '1,024'], ['Osc 2', '111.10', '−0.2'
 P.push(page('white', 'Figures', `<div class="fig"><div class="num">0123<br>4567<br>89</div><div><table><tr><th></th><th>Hz</th><th>dB</th><th>Size</th></tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>
   <p><b>Tabular figures</b>Turn on tnum and figures share one width, so columns line up. They are proportional by default in the Sans.</p><p class="sym">£ € $ ¥ ¢ % ° + − × ÷ = ≠ ≤ ≥ ± # @ &amp; § ¶</p></div></div>`));
 
-P.push(page('grey', `${N} characters`, `<div class="set">${CHARSET.map(c => `<i>${esc(c)}</i>`).join('')}</div>`));
+const sign = (f, t) => `<p class="${f}">${t}</p>`;
+P.push(page('orange', 'Alternates and signs', `<div class="alt"><div><small>Ampersand, as standard</small><span>R&amp;D</span></div><div><small>Alternate, ss01</small><span class="s1">R&amp;D</span></div></div>
+  <div class="sig">${sign('s2', 'Circled')}${sign('mono s3', 'Boxed 25')}${sign('', '→ ← ↑ ↓ ↗ ↘ ↙ ↖ ↔ ↕')}${sign('', '↩ ↪ ↵ ↳ ↰ ↱ ⌫ ○ ◉ □')}</div>
+  <div class="cols"><div>Turn on ss01 for the alternate ampersand.</div><div>ss02 puts letters and figures in a circle.</div><div>ss03 puts them in a box.</div></div>`));
+
+const framed = new Set([...Object.values(CIRCLED), ...Object.values(BOXED), ...Object.values(ALT)]);
+P.push(page('grey', 'Character set', `<div class="set">${CHARSET.filter(c => !framed.has(c)).map(c => `<i>${esc(c)}</i>`).join('')}</div>`));
 
 const L = [['Deutsch', 'Größere Übung führt zu schönen Bögen'], ['Français', 'Un trait léger, posé là où il faut'], ['Polski', 'Źródło światła i cień żółtej łódki'], ['Čeština', 'Příliš žluťoučký kůň úpěl'], ['Íslenska', 'Þú ert það sem þú teiknar'], ['Türkçe', 'Işığın çizgisi kağıtta kalır'], ['Română', 'Știința liniei și a hârtiei'], ['Magyar', 'Őrült tűző fény, hűvös árnyék'], ['Svenska', 'Ett streck åt gången, från början'], ['Español', '¿Cuántas líneas dibuja el señor?']];
 const missing = [...new Set(L.flatMap(l => [...l.join('')]).filter(c => c !== ' ' && !CHARSET.includes(c)))];
 if (missing.length) throw Error('Not in the font: ' + missing.join(' '));
 P.push(page('white', 'Languages', `<div class="lang">${L.map(([a, b], i) => `<em>${a}</em><p class="${i % 3 === 2 ? 'mono' : ''}" style="font-weight:${[400, 700, 300, 500][i % 4]}">${b}</p>`).join('')}</div>`));
 
-P.push(page('orange last', 'Label', `<dl><dt>ID</dt><dd class="x">GF-600-2</dd><dt>Family</dt><dd>2 Sans, Mono</dd><dt>Weights</dt><dd>5 Thin to Bold</dd><dt>Characters</dt><dd>${N}</dd><dt>Material</dt><dd>1 line, 1 pen</dd><dt>Features</dt><dd>kern, tnum</dd><dt>Formats</dt><dd>TTF, WOFF2</dd><dt></dt><dd class="sm">Drawn in code</dd><dt></dt><dd class="sm">First production <span>26/12/26</span></dd></dl>`));
+P.push(page('orange last', 'Label', `<dl><dt>ID</dt><dd class="x">GF-600-2</dd><dt>Family</dt><dd>2 Sans, Mono</dd><dt>Weights</dt><dd>5 Thin to Bold</dd><dt>Characters</dt><dd>${N}</dd><dt>Material</dt><dd>1 line, 1 pen</dd><dt>Features</dt><dd>kern, tnum, case, ss01–03</dd><dt>Formats</dt><dd>TTF, WOFF2</dd><dt></dt><dd class="sm">Drawn in code</dd><dt></dt><dd class="sm">First production <span>26/12/26</span></dd></dl>`));
 
 const css = `${face}
 @page{size:297mm 210mm;margin:0}*{box-sizing:border-box;margin:0;padding:0}html{-webkit-print-color-adjust:exact}
@@ -107,7 +113,9 @@ h2{font-weight:500;font-size:34pt;line-height:1.02;letter-spacing:-.01em;margin-
 .water{display:grid;grid-template-columns:22mm 1fr;gap:6mm 0}.water em{font-size:8.5pt;padding-top:1mm}.water p{line-height:1.38}.water p:first-of-type{line-height:1.05;font-weight:500}
 .kern{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-top:10mm}.kern p{font-weight:500;font-size:64pt;line-height:1.1;white-space:nowrap}.kern .or{color:#ff4a12}.kern small{font-size:10pt;display:block;border-top:.25mm solid;padding:2mm 0 8mm}.note{position:absolute;bottom:12mm;left:12mm;width:132mm;font-size:11.5pt}
 .fig{display:grid;grid-template-columns:150mm 1fr;gap:10mm}.num{font-weight:300;font-size:192pt;line-height:.87;margin-left:-2mm;letter-spacing:-.02em}table{border-collapse:collapse;width:100%;font-feature-settings:"tnum";font-size:14pt;margin-top:4mm}td,th{border-top:.25mm solid;padding:2.4mm 0;text-align:right;font-weight:400}tr>:first-child{text-align:left}th{font-size:9pt;border:0}.fig p{margin-top:8mm;font-size:11.5pt}.fig .sym{font-size:23pt;line-height:1.35}
-.set{display:grid;grid-template-columns:repeat(25,1fr);border-top:.15mm solid #9a9a95;border-left:.15mm solid #9a9a95;font-size:16.5pt;line-height:1}.set i{height:11.6mm;display:grid;place-items:center;border-right:.15mm solid #9a9a95;border-bottom:.15mm solid #9a9a95}
+.alt{display:grid;grid-template-columns:1fr 1fr;gap:8mm;font-size:120pt;line-height:1;font-weight:500}.alt small{display:block;font-size:10pt;font-weight:400;border-top:.25mm solid;padding:2mm 0 4mm;line-height:1.2}
+.s1{font-feature-settings:"ss01"}.s2{font-feature-settings:"ss02"}.s3{font-feature-settings:"ss03"}.sig{display:grid;grid-template-columns:1fr 1fr;gap:6mm 8mm;margin-top:14mm;font-size:46pt;line-height:1.15;white-space:nowrap}
+.set{display:grid;grid-template-columns:repeat(26,1fr);border-top:.15mm solid #9a9a95;border-left:.15mm solid #9a9a95;font-size:16.5pt;line-height:1}.set i{height:11.6mm;display:grid;place-items:center;border-right:.15mm solid #9a9a95;border-bottom:.15mm solid #9a9a95}
 .lang{display:grid;grid-template-columns:30mm 1fr}.lang>*{border-top:.25mm solid;height:17.4mm;padding-top:2.4mm}.lang em{font-size:9pt;padding-top:6.6mm}.lang p{font-size:30pt;line-height:1.1;white-space:nowrap}.lang .mono{font-size:26pt}
 .last dl{display:grid;grid-template-columns:86mm 1fr;gap:1.5mm 8mm;align-items:baseline;font-size:25pt;line-height:1.2;margin-top:26mm}.last dt{text-align:right;font-size:12pt;font-weight:500}.last .x{font:400 58pt/1.1 GMono;letter-spacing:.06em}.last .sm{font-size:14pt}.last .sm span{font:400 38pt/1 GMono;letter-spacing:.06em;margin-left:4mm;vertical-align:-1.4mm}`;
 const html = `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Gridfluid type specimen</title><style>${css}</style>${P.map((p, i) => `<section class="${p.cls}"><header><span>Gridfluid</span><span>${p.left}</span><span>${i + 1}/${P.length}</span></header>${p.body}</section>`).join('')}</html>`;
