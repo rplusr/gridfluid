@@ -24,7 +24,7 @@ from fontTools.ttLib import TTFont
 from ttfautohint import ttfautohint
 
 HERE = Path(__file__).parent
-VERSION, K = "1.500", 2                                # 2000 units per em
+VERSION, K = "1.600", 2                                # 2000 units per em
 WEIGHTS = {"Thin": (100, 22), "Light": (300, 42), "Regular": (400, 62), "Medium": (500, 82), "Bold": (700, 110)}
 FAMILIES = {"mono": "Gridfluid Mono", "sans": "Gridfluid Sans"}
 

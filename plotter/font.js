@@ -253,14 +253,14 @@ export const BOXED = Object.fromEntries([...code(AZ, 0x1f130), ...code(AZ.toLowe
 // Sans only: one-stroke letters, with every accented form, and hanging figures. ALTERNATE says which letter each one stands in for
 export const ALT = { '&': '\ue000' }, ZERO = { 0: '\ue001' }, CLEAR = { l: '\ue002', I: '\ue003' };
 const FRAMES = {
-  mono: { ring: 250, k: .47, w: 235, h: 335, r: 120, kb: .62 },
-  sans: { ring: 350, k: .55, w: 320, h: 350, r: 140, kb: .62 },
+  mono: { ring: 250, k: .4, w: 235, h: 335, r: 120, kb: .52 },
+  sans: { ring: 350, k: .46, w: 320, h: 350, r: 140, kb: .5 },
 };
 function enclose(src, box, f) {
   const pts = compile(src).flatMap(s => s.segs.flatMap(g => Array.from({ length: 9 }, (_, i) => { const t = i / 8, u = 1 - t; return [0, 1].map(d => u ** 3 * g.p[d] + 3 * u * u * t * g.p[2 + d] + 3 * u * t * t * g.p[4 + d] + t ** 3 * g.p[6 + d]); })));
   const mid = d => (Math.min(...pts.map(p => p[d])) + Math.max(...pts.map(p => p[d]))) / 2, cx = mid(0), cy = mid(1);
   // the ink has to keep clear of the frame, so only the widest letters shrink further
-  const need = box ? Math.max(...pts.map(p => Math.max(Math.abs(p[0] - cx) / (f.w - 88), Math.abs(p[1] - cy) / (f.h - 88)))) : Math.max(...pts.map(p => Math.hypot(p[0] - cx, p[1] - cy))) / (f.ring - 82);
+  const need = box ? Math.max(...pts.map(p => Math.max(Math.abs(p[0] - cx) / (f.w * .53), Math.abs(p[1] - cy) / (f.h * .58)))) : Math.max(...pts.map(p => Math.hypot(p[0] - cx, p[1] - cy))) / (f.ring * .62);
   const k = Math.min(box ? f.kb : f.k, 1 / need), X = x => Math.round(300 + (x - cx) * k), Y = y => Math.round(350 + (y - cy) * k);
   const inner = src.split('\n').map(line => { let i = 0; const dot = line[0] === 'O'; return line.replace(/[A-Z]|-?\d+/g, t => { if (/[A-Z]/.test(t)) { i = 0; return t; } const j = i++; return dot && j === 2 ? 22 : j % 2 ? Y(+t) : X(+t); }); }).join('\n');
   const L = 300 - (box ? f.w : f.ring), R = 600 - L, T = 350 + (box ? f.h : f.ring), B = 700 - T, q = f.r;

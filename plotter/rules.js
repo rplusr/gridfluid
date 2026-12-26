@@ -112,19 +112,19 @@ export function letters(p) {
   g.q = `M ${r} 500 L ${r} -240\n${bowl(r, l)}`;
   g.g = `${bowl(r, l)}\nM ${r} 500 L ${r} 0 V ${c} -240 ${to(c, -240, l, 0, .5)}`;
   l = c - p.n; r = c + p.n;
-  const arch = (a, b) => `${leave(a, n((a + b) / 2), 500, 290)} H ${b} 290 L ${b} 0`;
+  const arch = (a, b) => `M ${a} 200 L ${a} 300 V ${n((a + b) / 2)} 500 H ${b} 290 L ${b} 0`;
   g.n = `M ${l} 500 L ${l} 0\n${arch(l, r)}`;
   g.h = `M ${l} 756 L ${l} 0\n${arch(l, r)}`;
-  g.u = `M ${l} 500 L ${l} 210 V ${c} 0 ${arrive(r, c, 0, 180)}\nM ${r} 500 L ${r} 0`;
+  g.u = `M ${l} 500 L ${l} 210 V ${c} 0 H ${r} 200 L ${r} 300\nM ${r} 500 L ${r} 0`;
   l = c - p.m; r = c + p.m;
   // m's arches are half as wide, so they spring from higher up. At n's height they would come to a point
-  { const y = p.slab ? 345 : 308, half = (a, b) => `${leave(a, n((a + b) / 2) + 2, 500, y)} H ${b} ${y} L ${b} 0`;
+  { const y = p.slab ? 345 : 308, half = (a, b) => `M ${a} 200 L ${a} ${y} V ${n((a + b) / 2)} 500 H ${b} ${y} L ${b} 0`;
     g.m = `M ${l} 500 L ${l} 0\n${half(l, c)}\n${half(c, r)}`; }
-  { const x = p.slab ? 255 : 195, a = n(p.n * .735);
-    g.r = `${p.slab ? `M 135 500 L ${x} 500 L ${x} 0\nM 125 0 L 425 0` : `M ${x} 500 L ${x} 0`}\n${leave(x, x + a, 500, 290)} ${to(x + a, 500, x + 2 * a, 290, .285)}`; }      // n's own arch at 73% width, cut a little past its peak
+  { const x = p.slab ? 255 : 195, m = n(x + p.n * .84);      // the arm of r starts inside the stem heading straight up, so its underside grows out without a corner, and it ends level like f, j and t
+    g.r = `${p.slab ? `M 135 500 L ${x} 500 L ${x} 0\nM 125 0 L 425 0` : `M ${x} 500 L ${x} 0`}\nM ${x} 200 L ${x} 316 V ${m} 506 L ${m + 48} 506`; }
   // a: the roof runs over into the stem. The bowl springs off the stem like n's arch, turns once, and comes back to it
   l = c - p.a; r = c + p.a;
-  g.a = `${from(c + 2, 500, l, 344, .5)} H ${r} 320 L ${r} 0\nM ${r} 250 C ${r - 48} 284 ${c + 68} 300 ${c} 300 H ${l - 2} 150 V ${c - 12} 0 C ${c + 74} 0 ${r - 40} 36 ${r} 100`;
+  g.a = `${from(c + 2, 500, l, 344, .5)} H ${r} 320 L ${r} 0\nM ${r} 250 C ${r - 48} 284 ${c + 68} 300 ${c} 300 H ${l - 2} 150 V ${c - 6} 0 H ${r} 172 L ${r} 260`;
   g.s = S(p.s, 500, 256);
   g.v = `M ${c - p.v} 500 L ${c} 0 L ${c + p.v} 500`;
   g.y = `M ${c - p.v} 500 L ${c} 0\nM ${c + p.v} 500 L ${n(c - p.v * .48)} -240`;
