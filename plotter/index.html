@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Single-line plotter</title>
+<meta name="claude:search" content="A simulated pen plotter that draws a single-line monospaced typeface stroke by stroke while the drawing code runs beside it. Plot the whole alphabet, your own words with boxes and pills, or one large letter with its construction points, then save SVG or G-code. Grey machine, pale paper, blue ink. Also: pen plotter simulator, stroke font, engraving font.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="plotter.css">
+</head>
+<body>
+<main>
+  <section class="work" aria-label="Plotter">
+    <div class="bed"><canvas id="bed" role="img" aria-label="Pen plotter drawing on paper"></canvas></div>
+    <div class="transport">
+      <button id="play" class="go" aria-label="Pause"><svg viewBox="0 0 24 24"><path id="playicon" d=""/></svg></button>
+      <button id="restart" aria-label="Start again" title="Start again"><svg viewBox="0 0 24 24"><path d="M5 5v5h5M5.5 10a7.5 7.5 0 1 1-1 5"/></svg></button>
+      <button id="back" aria-label="Previous stroke" title="Previous stroke"><svg viewBox="0 0 24 24"><path d="M15 6l-7 6 7 6"/></svg></button>
+      <button id="next" aria-label="Next stroke" title="Next stroke"><svg viewBox="0 0 24 24"><path d="M9 6l7 6-7 6"/></svg></button>
+      <label class="tile scrub"><span>Progress</span><output id="progresso"></output><input id="progress" type="range" min="0" max="1000" value="0" aria-label="Progress"></label>
+    </div>
+  </section>
+
+  <aside aria-label="Controls">
+    <h1 aria-label="Single-line plotter"><svg id="title" aria-hidden="true"></svg></h1>
+
+    <div class="seg" role="group" aria-label="What to draw">
+      <button data-mode="sheet">Alphabet</button><button data-mode="words">Words</button><button data-mode="letter">One letter</button>
+    </div>
+
+    <div class="only words">
+      <textarea id="text" rows="5" spellcheck="false" aria-label="Words to draw"></textarea>
+      <div class="wrap">
+        <button data-wrap="[]"><i class="box">A</i> Box</button><button data-wrap="{}"><i class="pill">1</i> Pill</button><button data-wrap="^^"><i class="sm">A</i> Small</button>
+      </div>
+    </div>
+    <div class="only letter pick">
+      <button id="prevl" aria-label="Previous letter"><svg viewBox="0 0 24 24"><path d="M15 6l-7 6 7 6"/></svg></button>
+      <input id="letter" value="g" aria-label="Letter to draw" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="nextl" aria-label="Next letter"><svg viewBox="0 0 24 24"><path d="M9 6l7 6-7 6"/></svg></button>
+    </div>
+
+    <section class="code" aria-label="Code being drawn">
+      <header><svg id="glyph" viewBox="-60 -960 720 1190" aria-hidden="true"></svg><div><b id="now"></b><span id="where"></span></div></header>
+      <pre id="lines"></pre>
+      <details><summary>How to read it</summary>
+        <dl><dt>M</dt><dd>lift the pen and move</dd><dt>L</dt><dd>straight line</dd><dt>V</dt><dd>curve that sets off vertically</dd><dt>H</dt><dd>curve that sets off sideways</dd><dt>C</dt><dd>free curve with two steering points</dd><dt>O</dt><dd>circle: centre, then radius</dd><dt>Z</dt><dd>close the shape</dd></dl>
+      </details>
+    </section>
+
+    <div class="two">
+      <label class="tile"><span>Speed</span><output id="speedo"></output><input id="speed" type="range" min="0" max="100" value="50"></label>
+      <label class="tile"><span>Pen width</span><output id="nibo"></output><input id="nib" type="range" min="15" max="150" step="5" value="50"></label>
+    </div>
+    <div class="two">
+      <div class="sw" role="group" aria-label="Ink" id="inks"></div>
+      <div class="sw" role="group" aria-label="Paper" id="papers"></div>
+    </div>
+    <div class="tog">
+      <button id="machine" aria-pressed="true">Machine</button><button id="points" aria-pressed="false">Points</button><button id="travel" aria-pressed="false">Pen-up path</button>
+    </div>
+    <div class="out">
+      <button id="svg">Save SVG</button><button id="gcode">Save G-code</button>
+    </div>
+    <p id="note" role="status"></p>
+  </aside>
+</main>
+<script type="module" src="plotter.js"></script>
+</body>
+</html>
