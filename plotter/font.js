@@ -13,13 +13,15 @@
 //
 // One line of code is one stroke: the pen goes down, draws, and lifts.
 
-import { ROUND, MONO, SANS as WIDER, letters } from './rules.js';
+import { ROUND, SANS as WIDER, letters } from './rules.js';
+import { MONO, mono } from './mono.js';
 import { smooth, overshoot, CIRCLE } from './curves.js';
 
 export const METRICS = { width: 600, cap: 700, x: 500, asc: 740, desc: -240 };
 
 // Letters and figures come from the proportion rules. Punctuation and symbols are drawn here.
-const G = { ...letters(MONO),
+const shared = letters(MONO);                       // ß § æ œ and the clearer I and l are drawn one way for both cuts
+const G = { ...mono(), ...Object.fromEntries([...'ß§æœ\ue002\ue003'].map(c => [c, shared[c]])),
 '.': `O 300 33 33`,
 ',': `M 325 50 L 243 -128`,
 ':': `O 300 455 33
@@ -66,7 +68,6 @@ M 140 280 L 300 120 L 460 280`,
 M 210 510 L 460 510 L 460 260`,
 '↘': `M 140 510 L 460 190
 M 210 190 L 460 190 L 460 440`,
-'ß': `M 120 0 L 120 560 V 285 740 H 445 580 V 300 410 H 490 205 V 300 0 L 225 0`,
 '{': `M 410 780 L 375 780 H 290 695 L 290 440 V 190 350 H 290 260 L 290 5 V 375 -80 L 410 -80`,
 '}': `M 190 780 L 225 780 H 310 695 L 310 440 V 410 350 H 310 260 L 310 5 V 225 -80 L 190 -80`,
 '<': `M 480 560 L 120 350 L 480 140`,
@@ -121,7 +122,8 @@ M 390 190 L 140 190 L 140 440`,
 M 310 700 L 310 0 L 535 0
 M 135 220 L 310 220
 M 310 362 L 500 362`,
-'ẞ': `M 110 0 L 110 510 V 290 700 L 470 700 L 300 425 H 490 215 V 300 0 L 215 0`,
+'ẞ': `M 110 0 L 110 510 V 290 700 L 470 700 L 300 425
+M 300 425 H 490 215 V 300 0 L 215 0`,
 };
 G['−'] = `M 115 350 L 485 350`;
 
@@ -169,13 +171,20 @@ const lift = (src, dy) => !dy ? src : src.split('\n').map(line => {
 
 /** The source code of a character, or null if the font lacks it. */
 // Where the ogonek grows from: the last stem, when the letter has one
-const FOOT = p => ({ a: 300 + p.a, A: 300 + p.A - 6, u: 300 + p.n, E: 300 + p.E - 25 });
+const FOOT = p => ({ i: 300, a: 300 + p.a, A: 300 + p.A - 6, u: 300 + p.n, E: 300 + p.E - 25 });
 const LATVIAN = 'gGkKlLnNrR';                        // these take a comma, and g wears it on top
+const REACH = { '\u0308': [650, 690], '\u0307': [650, 690], '\u0304': [650, 650], '\u030a': [605, 725], '\u0303': [620, 710], '\u0306': [605, 710] };      // lowest and highest pen line; the rest run 600 to 700
+const DOTLESS = { i: 'ı', j: 'ȷ' }, bare = (b, marks) => DOTLESS[b] && marks.some(m => !BELOW.includes(m)) ? DOTLESS[b] : b;
 function accents(base, marks, p) {
-  const up = base === base.toUpperCase();
+  const up = base === base.toUpperCase() && base !== base.toLowerCase(); let floor = 0;
   return marks.map(m => {
     if (m === '\u0327' && LATVIAN.includes(base)) return base === 'g' ? `M 325 725 L 280 605` : MARKS['\u0326'];
-    const s = lift(MARKS[m], up && !BELOW.includes(m) ? RAISE : 0), to = m === '\u0328' && FOOT(p)[base]; if (!to) return s;
+    let dy = 0;
+    if (!BELOW.includes(m)) {                         // a second accent stands clear of the first; l's stands clear of its stem
+      const [lo, hi] = REACH[m] || [600, 700], dot = p === MONO && lo === 650 && hi === 690 ? 13 : 0; dy = up ? RAISE : base === 'l' ? 240 : 0;
+      if (floor) dy = Math.max(dy, floor - lo + dot); floor = hi + dot + dy + 116;
+    }
+    const s = lift(p === MONO ? MARKS[m] : MARKS[m].replace(/670 33/g, `670 ${DOT.mark}`), dy), to = m === '\u0328' && FOOT(p)[base]; if (!to) return s;
     let i = 0; return s.replace(/[A-Z]|-?\d+/g, t => { if (/[A-Z]/.test(t)) { i = 0; return t; } return i++ % 2 ? t : String(+t + to - 400); });
   }).join('\n');
 }
@@ -183,14 +192,14 @@ export function source(ch) {
   if (G[ch] !== undefined) return G[ch];
   const [base, ...marks] = ch.normalize('NFD');
   if (!marks.length || !G[base] || marks.some(m => !MARKS[m])) return null;
-  return G[base === 'i' ? 'ı' : base] + '\n' + accents(base, marks, MONO);
+  return G[bare(base, marks)] + '\n' + accents(base, marks, MONO);
 }
 
 /**
  * Turn code into strokes: [{ line, tokens, start, segs: [{ kind, token, p: [x0,y0,ax,ay,bx,by,x,y] }] }]
  * Curves are then made exact by smooth(). `over` adds optical overshoot, used by the font builder.
  */
-export function compile(src, { over = 0 } = {}) {
+export function compile(src, { over = 0, ease } = {}) {
   return src.split('\n').filter(l => l.trim()).map(line => {
     const tokens = line.trim().match(/[A-Z][^A-Z]*/g).map(s => s.trim());
     let segs = [], x = 0, y = 0, sx = 0, sy = 0; const ring = line.trim()[0] === 'O';
@@ -213,19 +222,21 @@ export function compile(src, { over = 0 } = {}) {
         seg('curve', a + r, b + k, a + k, b + r, a, b + r, i);
       }
     });
-    if (!ring) segs = smooth(over ? overshoot(segs, over) : segs);
+    if (!ring) segs = smooth(over ? overshoot(segs, over) : segs, ease);
     return { line, tokens, segs, ring, start: [sx, sy] };
   });
 }
 
-const SANS = letters(WIDER);   // the proportional cut
+G['ȷ'] = G.j.split('\n')[0]; G['\ue001'] = G[0];
+const DOT = { sans: 25, mark: 20 };                 // the Sans takes lighter dots than the Mono, which needs them at code sizes
+const SANS = { ...Object.fromEntries([...'.:;!…¡¿÷·'].map(c => [c, G[c].replace(/^O (\d+) (\d+) 33$/gm, (_, x, y) => `O ${x} ${y === '33' ? DOT.sans : y} ${DOT.sans}`)])), ...letters(WIDER) };   // the proportional cut
 
 // Outlined letters: a ring or a box, with the letter redrawn small inside it at the full pen.
 // Unicode has places for the circled set and for boxed capitals. The rest use private codes.
 const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', FIG = '0123456789', code = (s, at) => [...s].map((c, i) => [c, String.fromCodePoint(at + i)]);
 export const CIRCLED = Object.fromEntries([...code(AZ, 0x24b6), ...code(AZ.toLowerCase(), 0x24d0), ['0', '⓪'], ...code(FIG.slice(1), 0x2460)]);
 export const BOXED = Object.fromEntries([...code(AZ, 0x1f130), ...code(AZ.toLowerCase(), 0xe100), ...code(FIG, 0xe130)]);
-export const ALT = { '&': '\ue000' };
+export const ALT = { '&': '\ue000' }, ZERO = { 0: '\ue001' }, CLEAR = { l: '\ue002', I: '\ue003' };
 const FRAMES = {
   mono: { ring: 250, k: .47, w: 235, h: 335, r: 120, kb: .62 },
   sans: { ring: 350, k: .55, w: 320, h: 350, r: 140, kb: .62 },
@@ -253,9 +264,10 @@ export const CHARSET = [...new Set([...Object.keys(G), ...Array.from({ length: 0
   .filter(c => [...c].length === 1 && source(c)).sort((a, b) => a.codePointAt() - b.codePointAt());
 
 /** Code of a character split into its letter and its accents, which the font builder weights separately. */
+export const EASE = { sans: .34, mono: .42 };          // how far a curve's ease reaches back into the straight before it
 export function parts(ch, sans = false) {
   const g = c => sans && SANS[c] || G[c];
   if (G[ch]) return { base: ch, code: g(ch), marks: '' };
-  const [b, ...m] = ch.normalize('NFD'), base = b === 'i' ? 'ı' : b;
+  const [b, ...m] = ch.normalize('NFD'), base = bare(b, m);
   return { base, code: g(base), marks: accents(b, m, sans ? WIDER : MONO) };
 }

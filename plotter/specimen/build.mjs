@@ -1,6 +1,6 @@
 // Sets the type specimen and prints it: node plotter/specimen/build.mjs   (needs playwright)
 import { createRequire } from 'module'; import { writeFileSync } from 'fs'; import { fileURLToPath } from 'url'; import { dirname, join } from 'path';
-import { CHARSET, CIRCLED, BOXED, ALT, parts, compile } from '../font.js'; import { MONO, SANS } from '../rules.js';
+import { CHARSET, CIRCLED, BOXED, ALT, parts, compile } from '../font.js'; import { SANS } from '../rules.js'; import { MONO } from '../mono.js';
 const here = dirname(fileURLToPath(import.meta.url)), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const W = [['Thin', 100, 22], ['Light', 300, 42], ['Regular', 400, 62], ['Medium', 500, 82], ['Bold', 700, 110]];
 const face = ['Mono', 'Sans'].flatMap(c => W.map(([n, w]) => `@font-face{font-family:G${c};font-weight:${w};src:url(../fonts/Gridfluid${c}/Gridfluid${c}-${n}.ttf)}`)).join('');
@@ -72,17 +72,17 @@ P.push(page('white', 'Figures', `<div class="fig"><div class="num">0123<br>4567<
 const sign = (f, t) => `<p class="${f}">${t}</p>`;
 P.push(page('orange', 'Alternates and signs', `<div class="alt"><div><small>Ampersand, as standard</small><span>R&amp;D</span></div><div><small>Alternate, ss01</small><span class="s1">R&amp;D</span></div></div>
   <div class="sig">${sign('s2', 'Circled')}${sign('mono s3', 'Boxed 25')}${sign('', '→ ← ↑ ↓ ↗ ↘ ↙ ↖ ↔ ↕')}${sign('', '↩ ↪ ↵ ↳ ↰ ↱ ⌫ ○ ◉ □')}</div>
-  <div class="cols"><div>Turn on ss01 for the alternate ampersand.</div><div>ss02 puts letters and figures in a circle.</div><div>ss03 puts them in a box.</div></div>`));
+  <div class="cols"><div>Turn on ss01 for the alternate ampersand.</div><div>ss02 puts letters and figures in a circle.</div><div>ss03 puts them in a box. ss04 gives I and l clearer shapes. zero adds a slash to 0.</div></div>`));
 
 const framed = new Set([...Object.values(CIRCLED), ...Object.values(BOXED), ...Object.values(ALT)]);
-P.push(page('grey', 'Character set', `<div class="set">${CHARSET.filter(c => !framed.has(c)).map(c => `<i>${esc(c)}</i>`).join('')}</div>`));
+P.push(page('grey', 'Character set', `<div class="set">${CHARSET.filter(c => !'\ue001\ue002\ue003'.includes(c) && !framed.has(c)).map(c => `<i>${esc(c)}</i>`).join('')}</div>`));
 
 const L = [['Deutsch', 'Größere Übung führt zu schönen Bögen'], ['Français', 'Un trait léger, posé là où il faut'], ['Polski', 'Źródło światła i cień żółtej łódki'], ['Čeština', 'Příliš žluťoučký kůň úpěl'], ['Íslenska', 'Þú ert það sem þú teiknar'], ['Türkçe', 'Işığın çizgisi kağıtta kalır'], ['Română', 'Știința liniei și a hârtiei'], ['Magyar', 'Őrült tűző fény, hűvös árnyék'], ['Svenska', 'Ett streck åt gången, från början'], ['Español', '¿Cuántas líneas dibuja el señor?']];
 const missing = [...new Set(L.flatMap(l => [...l.join('')]).filter(c => c !== ' ' && !CHARSET.includes(c)))];
 if (missing.length) throw Error('Not in the font: ' + missing.join(' '));
 P.push(page('white', 'Languages', `<div class="lang">${L.map(([a, b], i) => `<em>${a}</em><p class="${i % 3 === 2 ? 'mono' : ''}" style="font-weight:${[400, 700, 300, 500][i % 4]}">${b}</p>`).join('')}</div>`));
 
-P.push(page('orange last', 'Label', `<dl><dt>ID</dt><dd class="x">GF-600-2</dd><dt>Family</dt><dd>2 Sans, Mono</dd><dt>Weights</dt><dd>5 Thin to Bold</dd><dt>Characters</dt><dd>${N}</dd><dt>Material</dt><dd>1 line, 1 pen</dd><dt>Features</dt><dd>kern, tnum, case, ss01–03</dd><dt>Formats</dt><dd>TTF, WOFF2</dd><dt></dt><dd class="sm">Drawn in code</dd><dt></dt><dd class="sm">First production <span>26/12/26</span></dd></dl>`));
+P.push(page('orange last', 'Label', `<dl><dt>ID</dt><dd class="x">GF-600-2</dd><dt>Family</dt><dd>2 Sans, Mono</dd><dt>Weights</dt><dd>5 Thin to Bold</dd><dt>Characters</dt><dd>${N}</dd><dt>Material</dt><dd>1 line, 1 pen</dd><dt>Features</dt><dd>kern, tnum, zero, case, ss01–04</dd><dt>Formats</dt><dd>TTF, WOFF2</dd><dt></dt><dd class="sm">Drawn in code</dd><dt></dt><dd class="sm">First production <span>26/12/26</span></dd></dl>`));
 
 const css = `${face}
 @page{size:297mm 210mm;margin:0}*{box-sizing:border-box;margin:0;padding:0}html{-webkit-print-color-adjust:exact}

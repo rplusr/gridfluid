@@ -68,7 +68,7 @@ function ease(half, back) {
 export function overshoot(segs, over) {
   const n = segs.length, s = segs.map(g => ({ ...g, p: [...g.p] })), closed = near(s[0].p.slice(0, 2), s[n - 1].p.slice(6));
   for (let i = closed ? 0 : 1; i < n; i++) {
-    const A = s[(i + n - 1) % n], B = s[i], y = B.p[1]; if (![0, 500, 700, 740, -195].includes(y)) continue;
+    const A = s[(i + n - 1) % n], B = s[i], y = B.p[1]; if (![0, 500, 700, 740, -240].includes(y)) continue;
     const ya = A.p[1], yb = B.p[7], side = Math.sign(y - ya); if (!side || side !== Math.sign(y - yb)) continue;
     if (A.kind !== B.kind) continue;
     if (A.kind === 'line') { if (A.p[0] === A.p[6] || B.p[0] === B.p[6]) continue; A.p[5] = A.p[7] = B.p[1] = B.p[3] = y + side * over; continue; }
@@ -79,7 +79,7 @@ export function overshoot(segs, over) {
 const near = (a, b) => len(sub(a, b)) < 1e-6;
 
 /** Make every smooth join exact in direction and curvature. */
-export function smooth(segs) {
+export function smooth(segs, reach = EASE) {
   // extremes always get their own point
   let s = segs.flatMap(g => {
     if (g.kind === 'line') return [g];
@@ -108,8 +108,8 @@ export function smooth(segs) {
     }
     if (!e.line0 && !e.line1) return [{ ...g, p }];
     let [x, y] = split(p, 0.5); const D = sub(Q, P);
-    if (e.line0) { const d = Math.min(EASE * Math.abs(dot(D, e.T)), e.line0 * 0.45), z = ease(x, d); if (z) { x = z; trim[(i + n - 1) % n][1] = d; } }
-    if (e.line1) { const d = Math.min(EASE * Math.abs(dot(D, e.U)), e.line1 * 0.45), z = ease(reverse(y), d); if (z) { y = reverse(z); trim[(i + 1) % n][0] = d; } }
+    if (e.line0) { const d = Math.min(reach * Math.abs(dot(D, e.T)), e.line0 * 0.45), z = ease(x, d); if (z) { x = z; trim[(i + n - 1) % n][1] = d; } }
+    if (e.line1) { const d = Math.min(reach * Math.abs(dot(D, e.U)), e.line1 * 0.45), z = ease(reverse(y), d); if (z) { y = reverse(z); trim[(i + 1) % n][0] = d; } }
     return [{ ...g, p: x }, { ...g, p: y }];
   });
   return out.flatMap((gs, i) => {
@@ -161,7 +161,7 @@ export function outline(curves, w) {
       if (prev) {
         const U = frame(prev, 1).dir, T = frame(p, 0).dir, turn = Math.atan2(cross(U, T), dot(U, T)), c = p.slice(0, 2);
         const from = [c[0] + U[1] * r, c[1] - U[0] * r], to = edge[0].slice(0, 2);
-        if (turn > 1e-4) { const a = Math.atan2(-U[0], U[1]); out.push(...arc(c, r, a, a + turn)); }
+        if (turn > 1e-4 || turn < -3.1) { const a = Math.atan2(-U[0], U[1]); out.push(...arc(c, r, a, a + Math.abs(turn))); }      // a line doubling back is rounded too
         else if (turn < -1e-4) out.push(seg(from, c), seg(c, to));
       }
       out.push(...edge);
