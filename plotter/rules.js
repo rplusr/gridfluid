@@ -18,7 +18,7 @@ const OPEN = 0.54;               // how much of the last quarter an open letter 
 export const MONO = {
   slab: true, tick: 98, hook: .74,
   O: 218, D: 205, H: 200, B: 192, E: 188, S: 196, T: 218, A: 226, X: 212, M: 212, W: 242, Z: 200, J: 165,
-  o: 204, b: 196, n: 186, a: 180, s: 178, v: 200, x: 192, z: 184, w: 240, m: 230, k: 186,
+  o: 204, b: 196, n: 186, a: 180, s: 178, v: 200, x: 192, z: 184, w: 240, m: 245, k: 186,
   fig: 194, corner: 270, dip: 270, mid: 440, wmid: 350,
   at: { ring: 240, high: 370, eye: 106, tall: 156, mid: 330 }, ae: 243, ask: 178, pound: 145,
 };
@@ -26,7 +26,7 @@ export const MONO = {
 export const SANS = {
   slab: false, tick: 108, hook: .74,
   O: 308, D: 270, H: 254, B: 218, E: 200, S: 218, T: 254, A: 290, X: 262, M: 306, W: 430, Z: 226, J: 160,
-  o: 246, b: 238, n: 206, a: 194, s: 178, v: 222, x: 210, z: 194, w: 350, m: 352, k: 204,
+  o: 246, b: 238, n: 206, a: 194, s: 178, v: 222, x: 210, z: 194, w: 350, m: 380, k: 204,
   fig: 216, corner: 350, dip: 190, mid: 700, wmid: 500,
   at: { ring: 372, high: 372, eye: 164, tall: 164, mid: 328 }, ae: 392, ask: 188, pound: 160,
 };
