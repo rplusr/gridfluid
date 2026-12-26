@@ -25,7 +25,7 @@ from fontTools.ttLib.tables.ttProgram import Program
 from ttfautohint import ttfautohint
 
 HERE = Path(__file__).parent
-VERSION, K = "1.800", 2                                # 2000 units per em
+VERSION, K = "1.810", 2                                # 2000 units per em
 WEIGHTS = {"Ultralight": (100, 10), "Thin": (200, 22), "Light": (300, 42), "Regular": (400, 62), "Medium": (500, 82), "Bold": (700, 110)}
 FAMILIES = {"mono": "Gridfluid Mono", "sans": "Gridfluid Sans"}
 
@@ -124,7 +124,8 @@ def bearings(ch, prof, w, alt=False):
     if ch == "j": lo = min(r[0] for r in prof[-LO // STEP:(500 - LO) // STEP] if r[0] is not None)      # the tail hangs under its neighbour
     room = (106 if ch.isupper() else 90 if ch in "ijlı" else 80) - (w - 62) * .28; room += AIR; zone = rows_for(ch) if ch.isalpha() else (0, 500) if alt else (0, 700)      # a hanging figure is spaced where the lowercase is
     side = lambda s, e: max(room - (.74 if ch.isupper() else .9) * sum(d := depths(prof, s, zone, e)) / len(d), (62 if ch in "EFZ" and s else 36 if ch == "e" else 32 if ch.isupper() else 25) + AIR if ch.isalpha() else 34 if ch in "0123456789$€£¥¢%#&@+=/\\" else 52)
-    return lo, hi, side(0, lo) + (11 if ch == 'a' else 0), side(1, hi) - (17 if ch == 'c' else 0)      # c's open side holds white of its own
+    more = lambda big, small: 11 if ch in big else 7 if ch in small else -14 if ch == 'l' else 0      # round sides stand on their own spacing, not on kerning
+    return lo, hi, side(0, lo) + (11 if ch == 'a' else 0) + more('OCGQ', 'ocdegq'), side(1, hi) - (17 if ch == 'c' else 0) + more('OQD', 'obpe')      # c's open side holds white of its own
 
 TRIM = {}                                               # what area alone gets wrong, by the shapes that meet: + opens a pair, - closes it
 for left, right, by in (("nmhuaiobpdqgecs", "vy", -20), ("nmhuaiobpdqgec", "w", -13), ("vyw", "oecdqgnmupr", -17), ("AL", "vyw", -30), ("Z", "oecdqgu", -16), ("X", "vyw", -14),

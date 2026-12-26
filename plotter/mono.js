@@ -39,7 +39,7 @@ export function mono(p = MONO) {
   g.O = O(p.O, 700, k);
   g.Q = g.O + `\nM ${c + n(p.O * .2)} 185 L ${c + n(p.O * .96)} ${p.foot}`;
   g.C = C(p.C, 700, k);          // opening a letter takes ink off its side, so C and c start a little wider than O and o
-  { const b = Math.min(k, 270); g.G = `${from(c, 700, c + p.O, 700 - k)} H ${c - p.O} ${700 - k} ${side(c - p.O, 700 - k, k)}V ${c} 0 H ${c + p.O} ${Math.min(b, 260)} V ${c + p.O - 60} 320 L ${c + 15} 320`; }
+  { const b = Math.min(k, 270); g.G = `${from(c, 700, c + p.O, 700 - k)} H ${c - p.O} ${700 - k} ${side(c - p.O, 700 - k, k)}V ${c} 0 H ${c + p.O} ${b} L ${c + p.O} 330 L ${c + 15} 330`; }
   l = c - p.D; r = c + p.D; m = r - n(p.D * 1.24);
   g.D = `M ${l} 0 L ${l} 700 L ${m} 700 H ${r} ${700 - k} ${side(r, 700 - k, k)}V ${m} 0 Z`;
   l = c - p.B; r = c + p.B; m = r - 190;
@@ -73,7 +73,7 @@ export function mono(p = MONO) {
   g.o = O(p.o, 500, 250);
   g.c = C(p.c, 500, 250);
   l = c - n(p.o * .97); r = c + n(p.o * .97);      // the bar fills e's right side, so it needs a little less width
-  g.e = `M ${l + 2} 268 L ${r - 62} 268 H ${r} 332 V ${c} 500 H ${l} 250 V ${c} 0 C ${c + 66} 0 ${c + 136} 26 ${c + 182} 90`;
+  g.e = `M ${l + 2} 268 L ${r} 268 V ${c} 500 H ${l} 250 V ${c} 0 C ${c + 66} 0 ${c + 136} 26 ${c + 182} 90`;
   l = c - p.b; r = c + p.b;
   const bowl = (x, z) => `M ${x} 250 V ${c} 500 H ${z} 250 V ${c} 0 H ${x} 250`;
   g.b = `M ${l} 740 L ${l} 0\n${bowl(l, r)}`;

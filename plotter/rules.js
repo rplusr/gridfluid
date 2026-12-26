@@ -68,7 +68,7 @@ export function letters(p) {
   g.O = O(p.O, 700, k);
   g.Q = g.O + `\nM ${c + n(p.O * .2)} 185 L ${c + n(p.O * .96)} ${p.foot}`;
   g.C = C(p.C, 700, k);          // opening a letter takes ink off its side, so C and c start a little wider than O and o
-  g.G = `${from(c, 700, c + p.O, 700 - k)} H ${c - p.O} ${700 - k} ${side(c - p.O, 700 - k, k)}V ${c} 0 H ${c + p.O} 268 V ${c + p.O - 66} 334 L ${c + 15} 334`;      // round like O all the way to the bar
+  g.G = `${from(c, 700, c + p.O, 700 - k)} H ${c - p.O} ${700 - k} ${side(c - p.O, 700 - k, k)}V ${c} 0 H ${c + p.O} 350 L ${c + 15} 350`;      // O's own curve up to its widest point, where the bar meets it
   l = c - p.D; r = c + p.D; m = r - n(p.D * (p.slab ? 1.3 : 1.42));
   g.D = `M ${l} 0 L ${l} 700 L ${m} 700 H ${r} ${700 - k} ${side(r, 700 - k, k)}V ${m} 0 Z`;
   l = c - p.B; r = c + p.B; m = r - (p.slab ? 196 : 212);
@@ -103,7 +103,7 @@ export function letters(p) {
   g.o = O(p.o, 500, 250);
   g.c = C(p.c, 500, 250);
   l = c - n(p.o * .97); r = c + n(p.o * .97);      // the bar fills e's right side, so it needs a little less width
-  g.e = `M ${l + 1} 264 L ${r - 72} 264 H ${r} 330 V ${c} 500 H ${l} 250 V ${c} 0 C ${c + 76} 0 ${c + 158} 26 ${c + 214} 86`;
+  g.e = `M ${l + 1} 264 L ${r} 264 V ${c} 500 H ${l} 250 V ${c} 0 C ${c + 76} 0 ${c + 158} 26 ${c + 214} 86`;
   l = c - p.b; r = c + p.b;
   const bowl = (x, z) => `M ${x} 250 V ${c} 500 H ${z} 250 V ${c} 0 H ${x} 250`;
   g.b = `M ${l} 756 L ${l} 0\n${bowl(l, r)}`;
@@ -180,7 +180,7 @@ export function letters(p) {
     g['@'] = `M ${x} ${mid} V ${c} ${mid + tall} H ${c - eye} ${mid} V ${c} ${low} H ${x} ${mid}\nM ${x} ${mid} L ${x} ${turnY} V ${n((x + R) / 2)} ${low} H ${R} ${turnY} L ${R} ${mid} V ${c} ${mid + high} H ${L} ${mid} V ${c} ${mid - high} ${to(c, mid - high, R, mid, .42)}`; }
 
   // Joined letters: two round letters that touch at one point, ending like a and e
-  { const pair = w => { const L = c - w, R = c + w, i = n(c - w / 2), j = n(c + w / 2), q = p.slab ? 40 : 68; return { L, i, e: `M ${c} 264 L ${R - q} 264 H ${R} ${264 + q} V ${j} 500 H ${c} 250 V ${j} 0 C ${n(j + (R - j) * .32)} 0 ${n(j + (R - j) * .66)} 26 ${n(R - (R - j) * .12)} 88` }; };
+  { const pair = w => { const L = c - w, R = c + w, i = n(c - w / 2), j = n(c + w / 2); return { L, i, e: `M ${c} 264 L ${R} 264 V ${j} 500 H ${c} 250 V ${j} 0 C ${n(j + (R - j) * .32)} 0 ${n(j + (R - j) * .66)} 26 ${n(R - (R - j) * .12)} 88` }; };
     { const { L, i, e } = pair(p.ae); g['æ'] = `${from(i, 500, L + 4, 290, .5)} H ${c} 250\nM ${c} 264 L ${i - 10} 264 H ${L} 132 V ${i - 10} 0 H ${c} 250\n${e}`; }
     { const { L, i, e } = pair(p.oe); g['œ'] = `M ${c} 250 V ${i} 500 H ${L} 250 V ${i} 0 H ${c} 250\n${e}`; } }      // each half stays close to the width of its own letter
   { const l = c - (p.slab ? 192 : 200), x = p.slab ? 290 : 285, a = p.slab ? 150 : 158, b = p.slab ? 202 : 218, m = n((l + x + a) / 2);
