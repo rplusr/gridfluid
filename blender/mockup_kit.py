@@ -214,7 +214,8 @@ class Kit:
         if "day" not in self.lit:
             if sun: self.lamp("day", Vector(sun), mid, .009, 3.2, (1, .95, .88), "SUN")
             self.lamp("day", p(-.9, .9, 1.0), mid, 1.8 * d, W * .8, sky)
-        for g, r in (("keyL", -1.1), ("keyC", 0), ("keyR", 1.1)): self.lamp(g, p(r, .75, .7), mid, .1 * d, W * .9, (1, .97, .92), shine=False)
+        for g, r in (("keyL", -1.1), ("keyC", 0), ("keyR", 1.1)):
+            if g not in self.lit: self.lamp(g, p(r, .75, .7), mid, .1 * d, W * .9, (1, .97, .92), shine=False)
 
     # ---------------------------------------------------------------- checking and rendering
     def finish(self):
