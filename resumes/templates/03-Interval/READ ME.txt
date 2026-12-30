@@ -1,5 +1,5 @@
 03 Interval
-Two sizes and nothing between them. The jump does the work of every other ornament.
+Eight narrow beats, half of them silent. Everything hangs from the left.
 
 WORD       Open 03-Interval.docx and type over the text. The fonts are embedded.
            Headings sit in frames beside the text: click one and type as normal.
@@ -11,6 +11,6 @@ APPLYING   Send the .docx, or export a PDF from it. Never send a scan or a pictu
 EDITING    Use the named styles. To add a job, copy a whole job and type over it.
            For a longer name, lower the size of the Title style.
 
-GRID       A4, 6 columns x 7 rows, gutter 13 pt, baseline 13 pt
-           Margins: top 39, right 52.1, bottom 87.9, left 39 pt
-FONTS      Ronzino. SIL Open Font License, included. Free for commercial use.
+GRID       A4, 8 columns x 8 rows, gutter 12 pt, baseline 12 pt
+           Margins: top 36, right 24.1, bottom 49.9, left 24 pt
+FONTS      Host Grotesk, Host Grotesk Bold. SIL Open Font License, included. Free for commercial use.

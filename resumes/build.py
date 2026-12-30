@@ -26,7 +26,7 @@ def nlines(text,s,width):
     return n
 def pull(p,s):
     """hang the side bearing of big type so its stem meets the margin"""
-    return round(lsb(p['text'][0],s)*20) if s['size']>=30 and s['align']=='left' else 0
+    return round(lsb(p['text'][0],s)*20) if s['size']>=14 and s['align']=='left' else 0
 def resolve(d):
     """fit names, then give every block its place: y in baselines from the top margin"""
     t=d.styles['Title']; name=d.p['name']
@@ -38,17 +38,17 @@ def resolve(d):
         if r['rule']: y+=2          # a rule owns two lines: 1.5 above it, half a line of air below
         r['y']=y
         for bl in [r['main'],*r['sides']]:
-            bl_h=0
+            bl_h=0 if len(bl)<4 else bl[3]
             for p in bl[2]:
                 s=d.styles[p['style']]; p['n']=nlines(p['text'],s,d.w(bl[0],bl[1])); bl_h+=p['n']*s['lines']+p['after']
             r.setdefault('h',[]).append(bl_h)
-        full=max(r['h']); r['tail']=full-r['h'][0]+r['gap']; y+=full+r['gap']; r['end']=r['y']+full
+        full=max(h for h,bl in zip(r['h'],[r['main'],*r['sides']]) if len(bl)<5); r['tail']=full-r['h'][0]+r['gap']; y+=full+r['gap']; r['end']=r['y']+full
     d.used=d.rows[-1]['end']
     for r in d.rows:                      # typographic lint: a last line should not be one stranded word
         for bl in [r['main'],*r['sides']]:
             for p in bl[2]:
                 ws=p['text'].split()
-                if p['n']>1 and p['style']!='Title' and nlines(' '.join(ws[:-1]),d.styles[p['style']],d.w(bl[0],bl[1]))<p['n']: print('  stranded word',d.g['id'],'...',' '.join(ws[-4:]))
+                if p['n']>1 and p['style'] not in('Title','Subtitle') and nlines(' '.join(ws[:-1]),d.styles[p['style']],d.w(bl[0],bl[1]))<p['n']: print('  stranded word',d.g['id'],'...',' '.join(ws[-4:]))
 
 NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
 XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
@@ -78,16 +78,20 @@ def docx(d,path):
     def para(p,left,right,after,frame=''):
         s=d.styles[p['style']]
         left-=pull(p,s)
-        return f'<w:p><w:pPr><w:pStyle w:val="{IDS[p["style"]]}"/>{frame}{spacing(s,after,b)}<w:ind w:left="{left}" w:right="{right}"/></w:pPr><w:r><w:t xml:space="preserve">{E(p["text"])}</w:t></w:r></w:p>'
+        tab=f'<w:tabs><w:tab w:val="right" w:pos="{wd}"/></w:tabs>' if '\t' in p['text'] else ''      # one right tab: name split across the page
+        tx='</w:t><w:tab/><w:t xml:space="preserve">'.join(E(x) for x in p['text'].split('\t'))
+        return f'<w:p><w:pPr><w:pStyle w:val="{IDS[p["style"]]}"/>{frame}{tab}{spacing(s,after,b)}<w:ind w:left="{left}" w:right="{right}"/></w:pPr><w:r><w:t xml:space="preserve">{tx}</w:t></w:r></w:p>'
     ps=''; wd=W-d.g['left']-d.g['right']
-    if d.foot:
-        s=d.styles['Title']; y=round(H-3*b-.8*s['lines']*b)
-        ps+=para(d.foot,0,0,0,f'<w:framePr w:w="{wd}" w:wrap="around" w:vAnchor="page" w:hAnchor="margin" w:x="1" w:y="{y}"/>')
+    if d.foot:                            # last baseline sits three lines above the page edge
+        n=[d.styles[q['style']]['lines'] for q in d.foot]; y=round(H-(3+sum(n)-.2*n[-1])*b)
+        foot=''.join(para(q,0,0,0,f'<w:framePr w:w="{wd if d.foot[0]["style"]=="Title" else d.w(1,2)}" w:wrap="around" w:vAnchor="page" w:hAnchor="margin" w:x="1" w:y="{y}"/>') for q in d.foot)
+        if d.foot[0]['style']=='Title': ps+=foot; foot=''
     for r in d.rows:
         if r['rule']: ps+=f'<w:p><w:pPr><w:pStyle w:val="Rule"/><w:ind w:left="{d.x(r["rule_from"])}"/></w:pPr></w:p>'
-        for a,z,pp in r['sides']:
-            fr=f'<w:framePr w:w="{d.w(a,z)}" w:wrap="around" w:vAnchor="text" w:hAnchor="margin" w:x="{d.x(a) or 1}" w:y="1"/>'
+        for a,z,pp,*o in r['sides']:
+            fr=f'<w:framePr w:w="{d.w(a,z)}" w:wrap="around" w:vAnchor="text" w:hAnchor="margin" w:x="{d.x(a) or 1}" w:y="{(o[0] if o else 0)*b or 1}"/>'
             ps+=''.join(para(p,0,0,p['after'],fr) for p in pp)
+            if d.foot and r is d.rows[0]: ps+=foot; foot=''
         a,z,pp=r['main']
         for i,p in enumerate(pp): ps+=para(p,d.x(a),wd-d.x(a)-d.w(a,z),p['after']+(r['tail'] if i==len(pp)-1 and r is not d.rows[-1] else 0))
     g=d.g
@@ -100,7 +104,7 @@ def docx(d,path):
     for n in sorted({x['font'] for x in d.styles.values()}): fams.setdefault(FONTS[n]['word'],[]).append(FONTS[n])
     for fam,faces in fams.items():
         ft+=f'<w:font w:name="{fam}"><w:altName w:val="Arial"/><w:charset w:val="00"/><w:family w:val="auto"/><w:pitch w:val="variable"/>'
-        for x in sorted(faces,key=lambda x:(x['b'],x['i'])):
+        for x in sorted(faces,key=lambda x:(x['i'],x['b'])):
             k+=1; gid=str(uuid.uuid5(uuid.NAMESPACE_URL,x['ps'])).upper(); key=bytes.fromhex(gid.replace('-',''))[::-1]
             raw=bytearray(open(x['path'],'rb').read())
             for i in range(32): raw[i]^=key[i%16]
@@ -142,22 +146,25 @@ def idml(d,path):
     items=''; stories=[]; X0=g['left']/20-pw/2; Y0=g['top']/20-ph/2
     def frame(x,w,y,h,paras,first_y=None):
         nonlocal items
-        k=len(stories)+1; x-=(hang:=pull(paras[0],d.styles[paras[0]['style']])); w+=hang+(800 if (q:=d.styles[paras[0]['style']])['size']>=30 and q['align']=='left' else 0); x0,x1,y0,y1=X0+x/20,X0+(x+w)/20,y,y+h
+        k=len(stories)+1; x-=(hang:=pull(paras[0],d.styles[paras[0]['style']])); big=[d.styles[q['style']] for q in paras]; w+=hang+(800 if all(q['size']>=14 and q['align']=='left' for q in big) and all(q['n']==1 for q in paras) and 'right' not in paras[0] else 0); x0,x1,y0,y1=X0+x/20,X0+(x+w)/20,y,y+h
         items+=f'<TextFrame Self="tf{k}" Name="{paras[0]["style"]}" ParentStory="st{k}" PreviousTextFrame="n" NextTextFrame="n" ContentType="TextType" ItemLayer="ltext" AppliedObjectStyle="ObjectStyle/$ID/[None]" FillColor="Swatch/None" StrokeColor="Swatch/None" StrokeWeight="0" ItemTransform="1 0 0 1 0 0">{shape([(x0,y0),(x0,y1),(x1,y1),(x1,y0)],"false")}<TextFramePreference TextColumnCount="1" FirstBaselineOffset="LeadingOffset" VerticalJustification="TopAlign"/></TextFrame>'
         t=''
         for i,p in enumerate(paras):
             sa=f' SpaceAfter="{p["after"]*b:g}"' if p['after'] else ''
-            t+=f'<ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/{p["style"]}"{sa}><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content>{E(p["text"])}</Content>{"<Br/>" if i<len(paras)-1 else ""}</CharacterStyleRange></ParagraphStyleRange>'
+            t+=f'<ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/{p["style"]}"{sa}{' Justification="RightAlign"' if 'right' in p else ''}><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content>{E(p["text"])}</Content>{"<Br/>" if i<len(paras)-1 else ""}</CharacterStyleRange></ParagraphStyleRange>'
         stories.append(t)
     for i,r in enumerate(d.rows):
         if r['rule']:
             yy=Y0+r['y']*b-b/2-r['rule']/2; xa=X0+d.x(r['rule_from'])/20; xb=(W-g['right'])/20-pw/2
             items+=f'<GraphicLine Self="gl{i}" Name="Rule" ItemLayer="ltext" StrokeWeight="{r["rule"]:g}" StrokeColor="Color/Black" StrokeType="StrokeStyle/$ID/Solid" FillColor="Swatch/None" AppliedObjectStyle="ObjectStyle/$ID/[None]" ItemTransform="1 0 0 1 0 0">{shape([(xa,yy),(xb,yy)],"true")}</GraphicLine>'
         for bl,hh in sorted(zip([r['main'],*r['sides']],r['h']),key=lambda q:q[0][0]):
-            frame(d.x(bl[0]),d.w(bl[0],bl[1]),Y0+r['y']*b,(hh+(3 if d.styles[bl[2][0]['style']]['size']>=30 else 1))*b,bl[2])
+            if '\t' in bl[2][0]['text']:      # name split across the page: one frame at each margin
+                q=bl[2][0]; u,v=q['text'].split('\t'); m=(bl[0]+bl[1])//2
+                frame(d.x(bl[0]),d.w(bl[0],m),Y0+r['y']*b,(hh+3)*b,[{**q,'text':u}]); frame(d.x(m+1),d.w(m+1,bl[1]),Y0+r['y']*b,(hh+3)*b,[{**q,'text':v,'right':1}]); continue
+            frame(d.x(bl[0]),d.w(bl[0],bl[1]),Y0+(r['y']+(bl[3] if len(bl)>3 else 0))*b,(hh-(bl[3] if len(bl)>3 else 0)+(3 if d.styles[bl[2][0]['style']]['size']>=14 else 1))*b,bl[2])
     if d.foot:
-        s=d.styles['Title']; k=round((ph-3*b-g['top']/20)/b)      # grid line nearest the foot margin
-        frame(0,W-g['left']-g['right'],Y0+(k-s['lines'])*b,(s['lines']+2)*b,[d.foot])
+        n=sum(d.styles[q['style']]['lines'] for q in d.foot); k=round((ph-3*b-g['top']/20)/b)      # grid line nearest the foot margin
+        [q.setdefault('n',1) for q in d.foot]; frame(0,W-g['left']-g['right'] if d.foot[0]['style']=='Title' else d.w(1,2),Y0+(k-n)*b,(n+2)*b,d.foot)
     F['MasterSpreads/MasterSpread_m1.xml']=pk('MasterSpread',f'<MasterSpread Self="m1" Name="A-Grid" NamePrefix="A" BaseName="Grid" ShowMasterItems="true" PageCount="1" ItemTransform="1 0 0 1 0 0">{page("mp1","A","AppliedMaster=%sn%s"%(chr(34),chr(34)))}</MasterSpread>')
     F['Spreads/Spread_s1.xml']=pk('Spread',f'<Spread Self="s1" PageCount="1" BindingLocation="0" ShowMasterItems="true" ItemTransform="1 0 0 1 0 0">{page("p1","1","AppliedMaster=%sm1%s"%(chr(34),chr(34)))}{guides}{items}</Spread>')
     for k,t in enumerate(stories,1): F[f'Stories/Story_st{k}.xml']=pk('Story',f'<Story Self="st{k}" AppliedTOCStyle="n" TrackChanges="false" StoryTitle="$ID/"><StoryPreference OpticalMarginAlignment="false" StoryDirection="LeftToRightDirection"/>{t}</Story>')
@@ -210,6 +217,6 @@ FONTS      {fams}. SIL Open Font License, included. Free for commercial use.
                     if os.path.isfile(f): z.write(f,os.path.relpath(f,OUT))
             if len(items)>1: z.write(HERE+'/Save all as INDD.jsx','Save all as INDD.jsx')
     for m in made: pack(f'{dl}/{m[2]}.zip',[m])
-    if len(made)==12: pack(f'{dl}/All-12-resume-templates.zip',made)
+    if len(made)==len(docs): pack(f'{dl}/All-{len(made)}-resume-templates.zip',made)
     return made
 if __name__=='__main__': main(sys.argv[1:])

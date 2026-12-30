@@ -38,12 +38,9 @@ def split(pk,fam,wt,sty,sl='normal'):
     f=Merger().merge(ps); d=f'{HERE}/fonts/{pk}'; os.makedirs(d,exist_ok=True); f.save(f'{d}/{names(f,fam,sty,wt)}.ttf')
     shutil.copy(f'{N}/fs-{pk}/package/LICENSE',d+'/OFL.txt')
 def google(pk,src,fam,wt,sty):
-    d=f'{HERE}/fonts/{pk}'; os.makedirs(d,exist_ok=True)   # verbatim: Marcellus has a reserved name
+    d=f'{HERE}/fonts/{pk}'; os.makedirs(d,exist_ok=True)   # copied unchanged
     shutil.copy(f'{N}/{pk}/package/{src}.ttf',f"{d}/{(fam+'-'+sty).replace(' ','')}.ttf"); shutil.copy(f'{N}/{pk}/package/LICENSE_FONT',d+'/OFL.txt')
-for w,s in((400,'Regular'),(500,'Medium'),(700,'Bold')): split('bdo-grotesk','BDO Grotesk',w,s); split('ronzino','Ronzino',w,s)
-google('newsreader','400Regular/Newsreader_400Regular','Newsreader',400,'Regular')
+for w,s in((400,'Regular'),(700,'Bold')): split('bdo-grotesk','BDO Grotesk',w,s); split('ronzino','Ronzino',w,s)
+for pk,src,fam in(('newsreader','Newsreader','Newsreader'),('geist','Geist','Geist'),('host-grotesk','HostGrotesk','Host Grotesk')):
+    for w,s in((400,'Regular'),(700,'Bold')): google(pk,f'{w}{s}/{src}_{w}{s}',fam,w,s)
 google('newsreader','400Regular_Italic/Newsreader_400Regular_Italic','Newsreader',400,'Italic')
-google('geist','400Regular/Geist_400Regular','Geist',400,'Regular'); google('geist','500Medium/Geist_500Medium','Geist',500,'Medium')
-google('sorts-mill-goudy','400Regular/SortsMillGoudy_400Regular','Sorts Mill Goudy',400,'Regular')
-google('sorts-mill-goudy','400Regular_Italic/SortsMillGoudy_400Regular_Italic','Sorts Mill Goudy',400,'Italic')
-google('marcellus','400Regular/Marcellus_400Regular','Marcellus',400,'Regular')

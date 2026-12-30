@@ -1,5 +1,5 @@
 02 Signal
-Say it once, loudly, then speak plainly.
+Say it once across the whole page. The answer waits, small, in the lower right.
 
 WORD       Open 02-Signal.docx and type over the text. The fonts are embedded.
            Headings sit in frames beside the text: click one and type as normal.
@@ -11,6 +11,6 @@ APPLYING   Send the .docx, or export a PDF from it. Never send a scan or a pictu
 EDITING    Use the named styles. To add a job, copy a whole job and type over it.
            For a longer name, lower the size of the Title style.
 
-GRID       A4, 6 columns x 8 rows, gutter 12 pt, baseline 12 pt
-           Margins: top 36, right 36.1, bottom 49.9, left 48 pt
+GRID       A4, 4 columns x 8 rows, gutter 12 pt, baseline 12 pt
+           Margins: top 24, right 36.1, bottom 61.9, left 36 pt
 FONTS      Ronzino, Ronzino Bold. SIL Open Font License, included. Free for commercial use.

@@ -1,5 +1,5 @@
 10 Cadence
-Name, role, text: each voice enters one step later than the last.
+Name, role, heading, text: each voice enters one step later than the last.
 
 WORD       Open 10-Cadence.docx and type over the text. The fonts are embedded.
            Headings sit in frames beside the text: click one and type as normal.
@@ -11,6 +11,6 @@ APPLYING   Send the .docx, or export a PDF from it. Never send a scan or a pictu
 EDITING    Use the named styles. To add a job, copy a whole job and type over it.
            For a longer name, lower the size of the Title style.
 
-GRID       A4, 6 columns x 7 rows, gutter 14 pt, baseline 14 pt
-           Margins: top 56, right 56.2, bottom 113.9, left 56 pt
-FONTS      Sorts Mill Goudy, Sorts Mill Goudy Italic. SIL Open Font License, included. Free for commercial use.
+GRID       A4, 6 columns x 10 rows, gutter 13 pt, baseline 13 pt
+           Margins: top 39, right 39.2, bottom 35.9, left 39 pt
+FONTS      Newsreader, Newsreader Bold, Newsreader Italic. SIL Open Font License, included. Free for commercial use.

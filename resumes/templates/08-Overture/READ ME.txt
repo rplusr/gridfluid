@@ -1,5 +1,5 @@
 08 Overture
-Open wide, then settle. The name takes the room; the detail keeps to three equal columns.
+Open wide in black and grey, then settle into the middle of the page.
 
 WORD       Open 08-Overture.docx and type over the text. The fonts are embedded.
            Headings sit in frames beside the text: click one and type as normal.
@@ -11,6 +11,6 @@ APPLYING   Send the .docx, or export a PDF from it. Never send a scan or a pictu
 EDITING    Use the named styles. To add a job, copy a whole job and type over it.
            For a longer name, lower the size of the Title style.
 
-GRID       A4, 3 columns x 7 rows, gutter 13 pt, baseline 13 pt
-           Margins: top 52, right 39.05, bottom 74.9, left 39 pt
-FONTS      BDO Grotesk Medium. SIL Open Font License, included. Free for commercial use.
+GRID       A4, 4 columns x 9 rows, gutter 12 pt, baseline 12 pt
+           Margins: top 48, right 24.1, bottom 49.9, left 24 pt
+FONTS      BDO Grotesk, BDO Grotesk Bold. SIL Open Font License, included. Free for commercial use.

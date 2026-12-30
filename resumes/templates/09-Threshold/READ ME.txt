@@ -1,5 +1,5 @@
 09 Threshold
-Every section is a doorway. One bar marks it; nothing else needs to.
+Every section is a doorway. A single hairline marks where you step through.
 
 WORD       Open 09-Threshold.docx and type over the text. The fonts are embedded.
            Headings sit in frames beside the text: click one and type as normal.
@@ -11,6 +11,6 @@ APPLYING   Send the .docx, or export a PDF from it. Never send a scan or a pictu
 EDITING    Use the named styles. To add a job, copy a whole job and type over it.
            For a longer name, lower the size of the Title style.
 
-GRID       A4, 6 columns x 7 rows, gutter 14 pt, baseline 14 pt
-           Margins: top 42, right 42.1, bottom 127.9, left 56 pt
+GRID       A4, 6 columns x 7 rows, gutter 12 pt, baseline 12 pt
+           Margins: top 48, right 48.1, bottom 49.9, left 48 pt
 FONTS      Ronzino, Ronzino Bold. SIL Open Font License, included. Free for commercial use.

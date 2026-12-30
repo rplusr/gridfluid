@@ -11,6 +11,6 @@ APPLYING   Send the .docx, or export a PDF from it. Never send a scan or a pictu
 EDITING    Use the named styles. To add a job, copy a whole job and type over it.
            For a longer name, lower the size of the Title style.
 
-GRID       A4, 6 columns x 7 rows, gutter 14 pt, baseline 14 pt
-           Margins: top 70, right 70.1, bottom 99.9, left 70 pt
-FONTS      Marcellus, Newsreader, Newsreader Italic. SIL Open Font License, included. Free for commercial use.
+GRID       A4, 6 columns x 7 rows, gutter 13 pt, baseline 13 pt
+           Margins: top 65, right 78.2, bottom 61.9, left 78 pt
+FONTS      Newsreader, Newsreader Bold, Newsreader Italic. SIL Open Font License, included. Free for commercial use.

@@ -11,6 +11,6 @@ APPLYING   Send the .docx, or export a PDF from it. Never send a scan or a pictu
 EDITING    Use the named styles. To add a job, copy a whole job and type over it.
            For a longer name, lower the size of the Title style.
 
-GRID       A4, 12 columns x 9 rows, gutter 12 pt, baseline 12 pt
-           Margins: top 48, right 48.1, bottom 49.9, left 48 pt
-FONTS      Geist, Geist Medium. SIL Open Font License, included. Free for commercial use.
+GRID       A4, 12 columns x 12 rows, gutter 11 pt, baseline 11 pt
+           Margins: top 33, right 22.1, bottom 27.9, left 22 pt
+FONTS      Geist, Geist Bold. SIL Open Font License, included. Free for commercial use.
