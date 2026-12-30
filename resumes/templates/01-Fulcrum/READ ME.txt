@@ -1,7 +1,8 @@
 01 Fulcrum
-Balance is not symmetry. A narrow field of dates is held against a wide field of work, and the page turns on the line between them.
+Balance is not symmetry. A narrow side holds the names of things; a wide side holds the things.
 
 WORD       Open 01-Fulcrum.docx and type over the text. The fonts are embedded.
+           Headings sit in frames beside the text: click one and type as normal.
            If another app substitutes them, install the files in "Document fonts".
 INDESIGN   Open 01-Fulcrum.idml, then File > Save As to get an .indd.
            InDesign loads "Document fonts" by itself if it stays beside the file.
@@ -10,6 +11,6 @@ APPLYING   Send the .docx, or export a PDF from it. Never send a scan or a pictu
 EDITING    Use the named styles. To add a job, copy a whole job and type over it.
            For a longer name, lower the size of the Title style.
 
-GRID       A4, 12 columns x 8 rows, gutter 13 pt, baseline 13 pt
-           Margins: top 65, right 52.3, bottom 61.9, left 52 pt
-FONTS      Host Grotesk. SIL Open Font License, included. Free for commercial use.
+GRID       A4, 6 columns x 7 rows, gutter 13 pt, baseline 13 pt
+           Margins: top 39, right 39.2, bottom 87.9, left 39 pt
+FONTS      BDO Grotesk Medium. SIL Open Font License, included. Free for commercial use.

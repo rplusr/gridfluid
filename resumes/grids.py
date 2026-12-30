@@ -11,18 +11,18 @@ W, H = 11906, 16838
 
 # id, name, lead pt, top, left, right (baselines), columns, rows, lines/field, text column, philosophy
 SPEC = [
- ("01","Fulcrum", 13, 5, 4, 4, 12, 8, 6, 5, "Balance is not symmetry. A narrow field of dates is held against a wide field of work, and the page turns on the line between them."),
- ("02","Signal",  12, 4, 4, 4,  6, 6, 9, 1, "Say it once, loudly, then speak plainly. One oversized name carries the page; everything after it is the same quiet size."),
- ("03","Interval",12, 6, 6, 6,  8, 8, 6, 3, "The space between notes makes the rhythm. Gaps grow by whole counts, never by feel, so sections are heard before they are read."),
- ("04","Plinth",  13, 14,5, 5, 10, 5, 8, 1, "Weight belongs at the base. The top of the page stays empty so a career stands on something."),
- ("05","Verso",   14, 5, 14,4,  6, 6, 7, 1, "A page remembers the spine. One deep inner margin gives the text a wall to lean on and the reader room for notes."),
- ("06","Ledger",  12, 5, 5, 5, 12, 10,5, 4, "Facts deserve ruling. Hairlines sit on the baseline grid and turn a working life into an account that adds up."),
- ("07","Monolith",13, 4, 8, 8,  4, 6, 8, 1, "One column, one size, one weight. Hierarchy comes only from position and the empty line."),
- ("08","Overture",12, 5, 4, 4,  8, 6, 9, 5, "Open wide, then narrow. The name spans the full measure and the detail enters late, from the middle of the page."),
- ("09","Threshold",14,6, 5, 5,  6, 6, 7, 3, "Every section is a doorway. A heavy bar marks the crossing, and nothing else on the page is allowed to be heavy."),
- ("10","Cadence", 13, 5, 6, 4,  9, 8, 6, 5, "Three voices, three positions. Heading, role and detail each keep their own edge and step inward in equal measure."),
- ("11","Meridian",12, 7, 9, 9,  6, 7, 7, 1, "A centre is a decision, not a default. The masthead holds the axis; the text below returns to the left, where reading starts."),
- ("12","Quiet",   14, 8, 9, 7,  5, 5, 8, 1, "Leave out until it breaks, then put one thing back. Wide margins and light type let the record speak at low volume."),
+ ("01","Fulcrum",  13, 3, 3, 3,  6, 7, 7, 3, "Balance is not symmetry. A narrow side holds the names of things; a wide side holds the things."),
+ ("02","Signal",   12, 3, 4, 3,  6, 8, 7, 4, "Say it once, loudly, then speak plainly."),
+ ("03","Interval", 13, 3, 3, 4,  6, 7, 7, 3, "Two sizes and nothing between them. The jump does the work of every other ornament."),
+ ("04","Plinth",   13, 4, 3, 3,  6, 7, 6, 3, "Weight belongs at the base. The name is the ground the page stands on."),
+ ("05","Verso",    15, 4, 4, 4,  4, 7, 6, 2, "A page remembers its spine. One deep margin gives the text a wall to lean on."),
+ ("06","Ledger",   12, 4, 4, 4, 12, 9, 6, 8, "Facts deserve ruling. When, where and what each keep a column."),
+ ("07","Monolith", 18, 2, 3, 2,  4, 6, 6, 2, "One weight, one edge. The name and the text stand on the same line."),
+ ("08","Overture", 13, 4, 3, 3,  3, 7, 7, 1, "Open wide, then settle. The name takes the room; the detail keeps to three equal columns."),
+ ("09","Threshold",14, 3, 4, 3,  6, 7, 6, 4, "Every section is a doorway. One bar marks it; nothing else needs to."),
+ ("10","Cadence",  14, 4, 4, 4,  6, 7, 6, 3, "Name, role, text: each voice enters one step later than the last."),
+ ("11","Meridian", 14, 5, 5, 5,  6, 7, 6, 2, "A centre is a decision. Everything keeps to one axis."),
+ ("12","Quiet",    14, 4, 5, 6,  5, 7, 6, 3, "One size, held low on the page. The empty half is the loudest part."),
 ]
 
 def build(s):
