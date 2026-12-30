@@ -7,7 +7,7 @@ def ck(ok,*m):
     if not ok: bad+=1; print('  FAIL',*m)
 norm=lambda t:re.sub(r'\s+',' ',t).strip()
 for f in layouts.ALL:
-    d=f(); resolve(d); g=d.g; nm=f"{g['id']}-{g['name']}"; p=f'{OUT}/{nm}/{nm}'; b=g['baseline']/20
+    d=f(); resolve(d); g=d.g; P0=d.p; nm=f"{g['id']}-{g['name']}"; p=f'{OUT}/{nm}/{nm}'; b=g['baseline']/20
     pdf=pymupdf.open(p+'.pdf'); ck(len(pdf)==1,nm,'pages',len(pdf))
     ck(len({s['size'] for s in d.styles.values()})<=3,nm,'too many sizes'); ck(len({FONTS[s['font']]['family'] for s in d.styles.values()})==1,nm,'too many families')
     # measure: characters a full line of running text can hold
@@ -23,6 +23,7 @@ for f in layouts.ALL:
     ck(len({s['size'] for n,s in d.styles.items() if n not in('Title','Subtitle') and not(n=='Contact' and nm[:2]=='14')})==1,nm,'more than one text size')
     ck(max(s['size'] for s in d.styles.values())<=84,nm,'type above 84 pt'); ck(max(r['rule'] for r in d.rows)<=.5,nm,'thick rule')
     ck(all(d.styles[k]['font'].endswith('Bold') for k in('Heading 1','Heading 2')) and not d.styles['Description']['font'].endswith('Bold'),nm,'weights')
+    ck(len({s['align'] for s in d.styles.values()})==1,nm,'mixes alignments')
     ck(d.used<=g['lines'],nm,'runs past the grid')
     # measured in the PDF: text baselines share one phase, left edges sit on columns, predicted line count is right
     ph={}; last=0; ts=d.styles['Normal']['size']; xs=[x/20 for x in g['colX']]; off=[]; size=d.styles['Normal']['align']
@@ -32,9 +33,10 @@ for f in layouts.ALL:
             if not sp: continue
             x,y=sp[0]['origin']
             if abs(sp[0]['size']-ts)<.2: k=round((y-g['top']/20)%b,1); ph[k]=ph.get(k,0)+1; last=max(last,y)
-            if size=='left' and nm[:2]!='13' and sp[0]['size']<14 and min(abs(x-c) for c in xs)>.6: off.append((round(x,1),sp[0]['text'][:20]))
+            if size=='left' and sp[0]['size']<14 and min(abs(x-c) for c in xs)>.6: off.append((round(x,1),sp[0]['text'][:20]))
     ck(max(ph)-min(ph)<=.3,nm,'baseline phases',ph); ck(not off,nm,'off column',off)
     ck(abs((last-g['top']/20)/b-d.used)<1.1,nm,'height differs from plan',(last-g['top']/20)/b,d.used)
+    for t in P0['contact']: ck(any(norm(''.join(s['text'] for s in l['spans']))==t or t in ''.join(s['text'] for s in l['spans']) for bl in pdf[0].get_text('dict')['blocks'] for l in bl.get('lines',[])),nm,'contact line breaks',t)
     # ATS: structure, then every fact in order
     x=zipfile.ZipFile(p+'.docx').read('word/document.xml').decode()
     for t in('<w:tbl>','txbxContent','<w:drawing','<w:pict','headerReference','footerReference','w:num='): ck(t not in x,nm,'has',t)

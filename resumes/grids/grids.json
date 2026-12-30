@@ -47,14 +47,16 @@
   "bottom": 1238,
   "left": 720,
   "right": 722,
-  "gutter": 240,
-  "cols": 4,
-  "colWidth": 2436,
+  "gutter": 480,
+  "cols": 6,
+  "colWidth": 1344,
   "colX": [
    720,
-   3396,
-   6072,
-   8748
+   2544,
+   4368,
+   6192,
+   8016,
+   9840
   ],
   "rows": 8,
   "fieldLines": 7,
@@ -69,9 +71,9 @@
    12000,
    13920
   ],
-  "textCol": 3,
-  "textX": 6072,
-  "philosophy": "Say it once across the whole page. The answer waits, small, in the lower right."
+  "textCol": 2,
+  "textX": 2544,
+  "philosophy": "Say it once across the whole page. The answer waits, small, off to one side of the silence."
  },
  {
   "id": "03",
@@ -119,16 +121,16 @@
   "bottom": 1238,
   "left": 720,
   "right": 722,
-  "gutter": 240,
+  "gutter": 480,
   "cols": 6,
-  "colWidth": 1544,
+  "colWidth": 1344,
   "colX": [
    720,
-   2504,
-   4288,
-   6072,
-   7856,
-   9640
+   2544,
+   4368,
+   6192,
+   8016,
+   9840
   ],
   "rows": 9,
   "fieldLines": 6,
@@ -145,7 +147,7 @@
    14160
   ],
   "textCol": 3,
-  "textX": 4288,
+  "textX": 4368,
   "philosophy": "Weight belongs at the base. The name is the ground the page stands on."
  },
  {
@@ -156,15 +158,15 @@
   "bottom": 1498,
   "left": 1300,
   "right": 1301,
-  "gutter": 260,
+  "gutter": 520,
   "cols": 5,
-  "colWidth": 1653,
+  "colWidth": 1445,
   "colX": [
    1300,
-   3213,
-   5126,
-   7039,
-   8952
+   3265,
+   5230,
+   7195,
+   9160
   ],
   "rows": 8,
   "fieldLines": 6,
@@ -180,7 +182,7 @@
    13780
   ],
   "textCol": 3,
-  "textX": 5126,
+  "textX": 5230,
   "philosophy": "A page remembers its spine. One deep margin gives the text a wall to lean on."
  },
  {
@@ -237,14 +239,14 @@
   "bottom": 558,
   "left": 660,
   "right": 662,
-  "gutter": 220,
+  "gutter": 660,
   "cols": 4,
-  "colWidth": 2481,
+  "colWidth": 2151,
   "colX": [
    660,
-   3361,
-   6062,
-   8763
+   3471,
+   6282,
+   9093
   ],
   "rows": 8,
   "fieldLines": 8,
@@ -260,7 +262,7 @@
    14520
   ],
   "textCol": 3,
-  "textX": 6062,
+  "textX": 6282,
   "philosophy": "One stacked block against one unbroken column."
  },
  {
@@ -306,16 +308,16 @@
   "bottom": 998,
   "left": 960,
   "right": 962,
-  "gutter": 240,
+  "gutter": 480,
   "cols": 6,
-  "colWidth": 1464,
+  "colWidth": 1264,
   "colX": [
    960,
-   2664,
-   4368,
-   6072,
-   7776,
-   9480
+   2704,
+   4448,
+   6192,
+   7936,
+   9680
   ],
   "rows": 7,
   "fieldLines": 8,
@@ -340,17 +342,17 @@
   "top": 780,
   "bottom": 718,
   "left": 780,
-  "right": 784,
-  "gutter": 260,
+  "right": 780,
+  "gutter": 520,
   "cols": 6,
-  "colWidth": 1507,
+  "colWidth": 1291,
   "colX": [
    780,
-   2547,
-   4314,
-   6081,
-   7848,
-   9615
+   2591,
+   4402,
+   6213,
+   8024,
+   9835
   ],
   "rows": 10,
   "fieldLines": 5,
@@ -368,7 +370,7 @@
    14820
   ],
   "textCol": 4,
-  "textX": 6081,
+  "textX": 6213,
   "philosophy": "Name, role, heading, text: each voice enters one step later than the last."
  },
  {
@@ -414,16 +416,16 @@
   "bottom": 1238,
   "left": 480,
   "right": 722,
-  "gutter": 240,
+  "gutter": 480,
   "cols": 6,
-  "colWidth": 1584,
+  "colWidth": 1384,
   "colX": [
    480,
-   2304,
-   4128,
-   5952,
-   7776,
-   9600
+   2344,
+   4208,
+   6072,
+   7936,
+   9800
   ],
   "rows": 9,
   "fieldLines": 6,
@@ -440,7 +442,7 @@
    14160
   ],
   "textCol": 4,
-  "textX": 5952,
+  "textX": 6072,
   "philosophy": "One size, held low on the page. The empty half is the loudest part."
  },
  {
@@ -451,20 +453,20 @@
   "bottom": 558,
   "left": 660,
   "right": 666,
-  "gutter": 220,
+  "gutter": 440,
   "cols": 10,
-  "colWidth": 860,
+  "colWidth": 662,
   "colX": [
    660,
-   1740,
-   2820,
-   3900,
-   4980,
-   6060,
-   7140,
-   8220,
-   9300,
-   10380
+   1762,
+   2864,
+   3966,
+   5068,
+   6170,
+   7272,
+   8374,
+   9476,
+   10578
   ],
   "rows": 9,
   "fieldLines": 7,
@@ -481,8 +483,8 @@
    14740
   ],
   "textCol": 4,
-  "textX": 3900,
-  "philosophy": "Push the name to both edges and hang the work from the middle. Tension holds the page together."
+  "textX": 3966,
+  "philosophy": "Two halves of a name, three columns, three different heights. Every edge is a left edge."
  },
  {
   "id": "14",
@@ -492,14 +494,14 @@
   "bottom": 1238,
   "left": 720,
   "right": 722,
-  "gutter": 240,
+  "gutter": 480,
   "cols": 4,
-  "colWidth": 2436,
+  "colWidth": 2256,
   "colX": [
    720,
-   3396,
-   6072,
-   8748
+   3456,
+   6192,
+   8928
   ],
   "rows": 9,
   "fieldLines": 6,
@@ -516,7 +518,7 @@
    14160
   ],
   "textCol": 3,
-  "textX": 6072,
+  "textX": 6192,
   "philosophy": "Two corners speak: who I am at the top, how to reach me at the foot. The work fills the other side."
  }
 ]

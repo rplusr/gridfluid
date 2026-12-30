@@ -78,7 +78,7 @@ def docx(d,path):
     def para(p,left,right,after,frame=''):
         s=d.styles[p['style']]
         left-=pull(p,s)
-        tab=f'<w:tabs><w:tab w:val="right" w:pos="{wd}"/></w:tabs>' if '\t' in p['text'] else ''      # one right tab: name split across the page
+        tab=f'<w:tabs><w:tab w:val="left" w:pos="{d.x(d.split)-pull(dict(text=p["text"].split(chr(9))[1]),s)}"/></w:tabs>' if '\t' in p['text'] else ''      # one tab: surname starts on its own column
         tx='</w:t><w:tab/><w:t xml:space="preserve">'.join(E(x) for x in p['text'].split('\t'))
         return f'<w:p><w:pPr><w:pStyle w:val="{IDS[p["style"]]}"/>{frame}{tab}{spacing(s,after,b)}<w:ind w:left="{left}" w:right="{right}"/></w:pPr><w:r><w:t xml:space="preserve">{tx}</w:t></w:r></w:p>'
     ps=''; wd=W-d.g['left']-d.g['right']
@@ -146,21 +146,21 @@ def idml(d,path):
     items=''; stories=[]; X0=g['left']/20-pw/2; Y0=g['top']/20-ph/2
     def frame(x,w,y,h,paras,first_y=None):
         nonlocal items
-        k=len(stories)+1; x-=(hang:=pull(paras[0],d.styles[paras[0]['style']])); big=[d.styles[q['style']] for q in paras]; w+=hang+(800 if all(q['size']>=14 and q['align']=='left' for q in big) and all(q['n']==1 for q in paras) and 'right' not in paras[0] else 0); x0,x1,y0,y1=X0+x/20,X0+(x+w)/20,y,y+h
+        k=len(stories)+1; x-=(hang:=pull(paras[0],d.styles[paras[0]['style']])); big=[d.styles[q['style']] for q in paras]; w+=hang+(800 if all(q['size']>=14 and q['align']=='left' for q in big) and all(q['n']==1 for q in paras) else 0); x0,x1,y0,y1=X0+x/20,X0+(x+w)/20,y,y+h
         items+=f'<TextFrame Self="tf{k}" Name="{paras[0]["style"]}" ParentStory="st{k}" PreviousTextFrame="n" NextTextFrame="n" ContentType="TextType" ItemLayer="ltext" AppliedObjectStyle="ObjectStyle/$ID/[None]" FillColor="Swatch/None" StrokeColor="Swatch/None" StrokeWeight="0" ItemTransform="1 0 0 1 0 0">{shape([(x0,y0),(x0,y1),(x1,y1),(x1,y0)],"false")}<TextFramePreference TextColumnCount="1" FirstBaselineOffset="LeadingOffset" VerticalJustification="TopAlign"/></TextFrame>'
         t=''
         for i,p in enumerate(paras):
             sa=f' SpaceAfter="{p["after"]*b:g}"' if p['after'] else ''
-            t+=f'<ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/{p["style"]}"{sa}{' Justification="RightAlign"' if 'right' in p else ''}><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content>{E(p["text"])}</Content>{"<Br/>" if i<len(paras)-1 else ""}</CharacterStyleRange></ParagraphStyleRange>'
+            t+=f'<ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/{p["style"]}"{sa}><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content>{E(p["text"])}</Content>{"<Br/>" if i<len(paras)-1 else ""}</CharacterStyleRange></ParagraphStyleRange>'
         stories.append(t)
     for i,r in enumerate(d.rows):
         if r['rule']:
             yy=Y0+r['y']*b-b/2-r['rule']/2; xa=X0+d.x(r['rule_from'])/20; xb=(W-g['right'])/20-pw/2
             items+=f'<GraphicLine Self="gl{i}" Name="Rule" ItemLayer="ltext" StrokeWeight="{r["rule"]:g}" StrokeColor="Color/Black" StrokeType="StrokeStyle/$ID/Solid" FillColor="Swatch/None" AppliedObjectStyle="ObjectStyle/$ID/[None]" ItemTransform="1 0 0 1 0 0">{shape([(xa,yy),(xb,yy)],"true")}</GraphicLine>'
         for bl,hh in sorted(zip([r['main'],*r['sides']],r['h']),key=lambda q:q[0][0]):
-            if '\t' in bl[2][0]['text']:      # name split across the page: one frame at each margin
-                q=bl[2][0]; u,v=q['text'].split('\t'); m=(bl[0]+bl[1])//2
-                frame(d.x(bl[0]),d.w(bl[0],m),Y0+r['y']*b,(hh+3)*b,[{**q,'text':u}]); frame(d.x(m+1),d.w(m+1,bl[1]),Y0+r['y']*b,(hh+3)*b,[{**q,'text':v,'right':1}]); continue
+            if '\t' in bl[2][0]['text']:      # name split across the page: one frame each
+                q=bl[2][0]; u,v=q['text'].split('\t')
+                frame(d.x(bl[0]),d.w(bl[0],d.split-1),Y0+r['y']*b,(hh+3)*b,[{**q,'text':u}]); frame(d.x(d.split),d.w(d.split,bl[1]),Y0+r['y']*b,(hh+3)*b,[{**q,'text':v}]); continue
             frame(d.x(bl[0]),d.w(bl[0],bl[1]),Y0+(r['y']+(bl[3] if len(bl)>3 else 0))*b,(hh-(bl[3] if len(bl)>3 else 0)+(3 if d.styles[bl[2][0]['style']]['size']>=14 else 1))*b,bl[2])
     if d.foot:
         n=sum(d.styles[q['style']]['lines'] for q in d.foot); k=round((ph-3*b-g['top']/20)/b)      # grid line nearest the foot margin

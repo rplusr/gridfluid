@@ -2,7 +2,7 @@
 invented; phone numbers use ranges reserved for fiction; emails and sites use example.com."""
 def P(name,title,place,phone,summary,jobs,edu,skills,*extras):
     slug=name.lower().replace(' ','.')
-    return dict(name=name,title=title,contact=[place,phone,slug+'@example.com','example.com/'+slug.split('.')[-1]],
+    return dict(name=name,title=title,contact=[place,phone,('vale' if name=='Desmond Vale' else slug)+'@example.com','example.com/'+slug.split('.')[-1]],
                 summary=summary,jobs=jobs,education=edu,skills=skills,extras=extras)
 # job: (role, employer, place, dates, [sentences])   education: (award, school, dates)   extras: (heading, [(line, year)])
 PEOPLE=[
@@ -104,7 +104,7 @@ P('Rafael Dunmore','Choreographer','Bristol, UK','0117 496 0172',
  [('Artistic Director','Ashcombe Dance','Bristol','Sep 2019–Present',['Make two new works a year for a company of eight.','Toured to 34 venues in seven countries.','Started a free class that now meets in five towns.']),
   ('Freelance Choreographer','Self-employed','London','Sep 2014–Aug 2019',['Directed movement for eleven plays and three films.','Made site works for a library, a dock and a car park.','Coached actors in stage combat and period dance.']),
   ('Dancer','Severn Vale Company','Cardiff','Sep 2010–Aug 2014',['Performed in 220 shows and led school workshops.','Rehearsed new dancers into the repertoire.']),
-  ('Apprentice Dancer','Merrow Dance','Leeds','Sep 2009–Aug 2010', ['Danced in two touring shows and taught weekly youth classes.'])],
+  ('Apprentice Dancer','Merrow Dance','Leeds','Sep 2009–Aug 2010', ['Danced in two touring shows and taught youth classes.'])],
  [('BA Contemporary Dance','Trinity Laban','2007–2010')],
  ['Choreography','Movement direction','Teaching','Touring','Fundraising','Community projects'],
  ('Works',[('Slow Traffic, for eight dancers','2025'),('Borrowed Chairs, for four dancers and a choir','2023'),('Tidal, for a dry dock','2018')]),
@@ -136,7 +136,7 @@ P('Beatriz Fontaine','Jewellery Designer','Hobart, TAS','0491 570 110',
   ('Gallery Assistant','Dune Rooms','Melbourne','Feb 2013–Feb 2014', ['Installed jewellery shows and wrote the notes that visitors took home.'])],
  [('BFA Gold and Silversmithing','RMIT University','2011–2013'),('Diploma of Visual Art','TasTAFE','2009–2010')],
  ['Silversmithing','Stone setting','Casting','Engraving','Drawing','Rhino','Small series production'],
- ('Exhibitions',[('Small Weights, Orrery Rooms','2025'),('Pin, Clasp, Hook, Dune Rooms','2022')]),
+ ('Exhibitions',[('Small Weights, Orrery Rooms','2025'),('Pin and Clasp, Dune Rooms','2022')]),
  ('Languages',[('English and Portuguese','')]),
  ('Awards', [('Silver Prize, Southern Makers', '2024')])),
 P('Nadia Kerr','Exhibition Designer','Glasgow, UK','0141 496 0133',
@@ -145,10 +145,10 @@ P('Nadia Kerr','Exhibition Designer','Glasgow, UK','0141 496 0133',
   ('Exhibition Designer','Studio Farrow','London','Aug 2016–Dec 2020',['Designed touring shows for museums in nine countries.','Drew showcases, plinths and graphics for 1,300 objects.','Tested every layout with visitors who use wheelchairs.']),
   ('Junior Designer','Marlow & Finch','London','Sep 2013–Jul 2016',['Drew plans and details for shops, stands and pavilions.','Visited sites, measured rooms and checked builds.']),
   ('Gallery Technician','Canal Rooms','Glasgow','Sep 2010–Aug 2012', ['Hung pictures, built plinths and lit twelve shows a year.'])],
- [('MA Narrative Environments','Central Saint Martins','2012–2013'),('BA Interior Design','Glasgow School of Art','2008–2012')],
+ [('MA Spatial Design','Central Saint Martins','2012–2013'),('BA Interior Design','Glasgow School of Art','2008–2012')],
  ['Exhibition design','Spatial planning','Showcase detailing','Graphic systems','Lighting','Model making','Accessibility','Tendering','Vectorworks','SketchUp','InDesign'],
- ('Awards',[('Best Small Exhibition, Museum Makers Prize','2024')]),
- ('Talks', [('Rooms That Read, Museum Makers Week', '2023')])),
+ ('Awards',[('Small Show Prize','2024')]),
+ ('Talks', [('Rooms That Read', '2023')])),
 ]
 assert len(PEOPLE)==14
 if __name__=='__main__': print(len(PEOPLE),'people ok')

@@ -1,5 +1,5 @@
 13 Span
-Push the name to both edges and hang the work from the middle. Tension holds the page together.
+Two halves of a name, three columns, three different heights. Every edge is a left edge.
 
 WORD       Open 13-Span.docx and type over the text. The fonts are embedded.
            Headings sit in frames beside the text: click one and type as normal.
@@ -11,6 +11,6 @@ APPLYING   Send the .docx, or export a PDF from it. Never send a scan or a pictu
 EDITING    Use the named styles. To add a job, copy a whole job and type over it.
            For a longer name, lower the size of the Title style.
 
-GRID       A4, 10 columns x 9 rows, gutter 11 pt, baseline 11 pt
+GRID       A4, 10 columns x 9 rows, gutter 22 pt, baseline 11 pt
            Margins: top 33, right 33.3, bottom 27.9, left 33 pt
 FONTS      Host Grotesk, Host Grotesk Bold. SIL Open Font License, included. Free for commercial use.

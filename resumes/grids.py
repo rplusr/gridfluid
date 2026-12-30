@@ -2,7 +2,7 @@
 
 All lengths are integer twips (1/20 pt), Word's native unit, so .docx and
 .idml land on identical coordinates. Vertical measures are whole baselines;
-gutters are one baseline; field rows are separated by one empty line.
+gutters are whole baselines; field rows are separated by one empty line.
 A4 = 11906 x 16838 twips. The bottom margin takes the vertical remainder and
 the right margin takes the (< 1 twip per column) horizontal remainder.
 """
@@ -12,7 +12,7 @@ W, H = 11906, 16838
 # id, name, lead pt, top, left, right (baselines), columns, rows, lines/field, text column, philosophy
 SPEC = [
  ("01","Fulcrum",  11, 2, 2, 2,  6,12, 5, 4, "Balance is not symmetry. Two weights of one size face each other, and the page turns on the space between."),
- ("02","Signal",   12, 2, 3, 3,  4, 8, 7, 3, "Say it once across the whole page. The answer waits, small, in the lower right."),
+ ("02","Signal",   12, 2, 3, 3,  6, 8, 7, 2, "Say it once across the whole page. The answer waits, small, off to one side of the silence."),
  ("03","Interval", 12, 3, 2, 2,  8, 8, 7, 1, "Eight narrow beats, half of them silent. Everything hangs from the left."),
  ("04","Plinth",   12, 3, 3, 3,  6, 9, 6, 3, "Weight belongs at the base. The name is the ground the page stands on."),
  ("05","Verso",    13, 4, 5, 5,  5, 8, 6, 3, "A page remembers its spine. One deep margin gives the text a wall to lean on."),
@@ -23,13 +23,16 @@ SPEC = [
  ("10","Cadence",  13, 3, 3, 3,  6,10, 5, 4, "Name, role, heading, text: each voice enters one step later than the last."),
  ("11","Meridian", 13, 5, 6, 6,  6, 7, 7, 2, "A centre is a decision. Everything keeps to one axis."),
  ("12","Quiet",    12, 3, 2, 3,  6, 9, 6, 4, "One size, held low on the page. The empty half is the loudest part."),
- ("13","Span",     11, 3, 3, 3, 10, 9, 7, 4, "Push the name to both edges and hang the work from the middle. Tension holds the page together."),
+ ("13","Span",     11, 3, 3, 3, 10, 9, 7, 4, "Two halves of a name, three columns, three different heights. Every edge is a left edge."),
  ("14","Corner",   12, 3, 3, 3,  4, 9, 6, 3, "Two corners speak: who I am at the top, how to reach me at the foot. The work fills the other side."),
 ]
 
+# gutters in baselines: one by default, wider where blocks of text sit side by side
+GUTTER = {'02':2,'04':2,'05':2,'07':3,'09':2,'10':2,'12':2,'13':2,'14':2}
+
 def build(s):
     i,name,lead,top,l,r,cols,rows,k,tc,phil = s
-    b = lead*20; g = b
+    b = lead*20; g = b*GUTTER.get(i,1)
     L, R0 = l*b, r*b
     cw = (W-L-R0-(cols-1)*g)//cols
     lines = rows*(k+1)-1
