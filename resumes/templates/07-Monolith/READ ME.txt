@@ -1,0 +1,15 @@
+07 Monolith
+One column, one size, one weight. Hierarchy comes only from position and the empty line.
+
+WORD       Open 07-Monolith.docx and type over the text. The fonts are embedded.
+           If another app substitutes them, install the files in "Document fonts".
+INDESIGN   Open 07-Monolith.idml, then File > Save As to get an .indd.
+           InDesign loads "Document fonts" by itself if it stays beside the file.
+APPLYING   Send the .docx, or export a PDF from it. Never send a scan or a picture.
+           Keep the section names (Experience, Education, Skills): software looks for them.
+EDITING    Use the named styles. To add a job, copy a whole job and type over it.
+           For a longer name, lower the size of the Title style.
+
+GRID       A4, 4 columns x 6 rows, gutter 13 pt, baseline 13 pt
+           Margins: top 52, right 104.1, bottom 100.9, left 104 pt
+FONTS      Faculty Glyphic. SIL Open Font License, included. Free for commercial use.

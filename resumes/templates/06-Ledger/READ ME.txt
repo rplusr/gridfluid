@@ -1,0 +1,15 @@
+06 Ledger
+Facts deserve ruling. Hairlines sit on the baseline grid and turn a working life into an account that adds up.
+
+WORD       Open 06-Ledger.docx and type over the text. The fonts are embedded.
+           If another app substitutes them, install the files in "Document fonts".
+INDESIGN   Open 06-Ledger.idml, then File > Save As to get an .indd.
+           InDesign loads "Document fonts" by itself if it stays beside the file.
+APPLYING   Send the .docx, or export a PDF from it. Never send a scan or a picture.
+           Keep the section names (Experience, Education, Skills): software looks for them.
+EDITING    Use the named styles. To add a job, copy a whole job and type over it.
+           For a longer name, lower the size of the Title style.
+
+GRID       A4, 12 columns x 10 rows, gutter 12 pt, baseline 12 pt
+           Margins: top 60, right 60.1, bottom 73.9, left 60 pt
+FONTS      Geist. SIL Open Font License, included. Free for commercial use.
