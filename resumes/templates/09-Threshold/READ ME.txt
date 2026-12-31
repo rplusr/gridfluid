@@ -13,4 +13,4 @@ EDITING    Use the named styles. To add a job, copy a whole job and type over it
 
 GRID       A4, 6 columns x 7 rows, gutter 24 pt, baseline 12 pt
            Margins: top 48, right 48.1, bottom 49.9, left 48 pt
-FONTS      Ronzino, Ronzino Bold. SIL Open Font License, included. Free for commercial use.
+FONTS      Work Sans, Work Sans Bold, Work Sans ExtraLight. SIL Open Font License, included. Free for commercial use.

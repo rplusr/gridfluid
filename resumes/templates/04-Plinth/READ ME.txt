@@ -13,4 +13,4 @@ EDITING    Use the named styles. To add a job, copy a whole job and type over it
 
 GRID       A4, 6 columns x 9 rows, gutter 24 pt, baseline 12 pt
            Margins: top 36, right 36.1, bottom 61.9, left 36 pt
-FONTS      BDO Grotesk, BDO Grotesk Bold. SIL Open Font License, included. Free for commercial use.
+FONTS      Bricolage Grotesque, Bricolage Grotesque Bold, Bricolage Grotesque ExtraBold. SIL Open Font License, included. Free for commercial use.

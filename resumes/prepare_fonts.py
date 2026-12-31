@@ -44,3 +44,11 @@ for w,s in((400,'Regular'),(700,'Bold')): split('bdo-grotesk','BDO Grotesk',w,s)
 for pk,src,fam in(('newsreader','Newsreader','Newsreader'),('geist','Geist','Geist'),('host-grotesk','HostGrotesk','Host Grotesk')):
     for w,s in((400,'Regular'),(700,'Bold')): google(pk,f'{w}{s}/{src}_{w}{s}',fam,w,s)
 google('newsreader','400Regular_Italic/Newsreader_400Regular_Italic','Newsreader',400,'Italic')
+# display weights and the more characterful families, for names
+for pk,src,fam,styles in(('geist','Geist','Geist',((900,'Black'),(300,'Light'))),('host-grotesk','HostGrotesk','Host Grotesk',((300,'Light'),)),
+        ('manrope','Manrope','Manrope',((300,'Light'),(400,'Regular'),(700,'Bold'),(800,'ExtraBold'))),('work-sans','WorkSans','Work Sans',((200,'ExtraLight'),(400,'Regular'),(700,'Bold'))),('hepta-slab','HeptaSlab','Hepta Slab',((200,'ExtraLight'),(400,'Regular'),(700,'Bold'))),
+        ('bricolage-grotesque','BricolageGrotesque','Bricolage Grotesque',((800,'ExtraBold'),(400,'Regular'),(700,'Bold')))):
+    for w,s in styles: google(pk,f'{w}{s}/{src}_{w}{s}',fam,w,s)
+# Geist Serif: from the official "geist" npm package (unpacked in gs/), unpacked from woff2 and named for Word
+f=TTFont(f'{N}/gs/package/dist/fonts/geist-serif/GeistSerif-Regular.woff2'); f.flavor=None; to_ttf(f)
+d=f'{HERE}/fonts/geist-serif'; os.makedirs(d,exist_ok=True); f.save(f"{d}/{names(f,'Geist Serif','Regular',400)}.ttf"); shutil.copy(f'{N}/gs/package/LICENSE.txt',d+'/OFL.txt')

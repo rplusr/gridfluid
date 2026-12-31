@@ -10,7 +10,7 @@ norm=lambda t:re.sub(r'\s+',' ',t).strip()
 for f in layouts.ALL:
     d=f(); resolve(d); g=d.g; P0=d.p; nm=f"{g['id']}-{g['name']}"; p=f'{OUT}/{nm}/{nm}'; b=g['baseline']/20
     pdf=pymupdf.open(p+'.pdf'); ck(len(pdf)==1,nm,'pages',len(pdf))
-    ck(len({s['size'] for s in d.styles.values()})<=3,nm,'too many sizes'); ck(len({FONTS[s['font']]['family'] for s in d.styles.values()})==1,nm,'too many families')
+    ck(len({s['size'] for s in d.styles.values()})<=3,nm,'too many sizes'); ck(len({FONTS[s['font']]['family'] for s in d.styles.values()})<=2,nm,'too many families')
     # measure: characters a full line of running text can hold
     from build import adv
     ms=[]
@@ -61,7 +61,7 @@ for f in layouts.ALL:
     # large type stands on the grid: baseline on a text baseline, capitals level with a text cap height, stem on a column
     bb,tp,cp=g['baseline']/20,g['top']/20,build.cap(d.styles['Description']); off=lambda v:abs((v/bb+.5)%1-.5)*bb
     for ln in [l for bl in pdf[0].get_text('dict')['blocks'] for l in bl.get('lines',[]) if l['spans'][0]['size']>20]:
-        q=ln['spans'][0]; st=min(d.styles.values(),key=lambda x:abs(x['size']-q['size'])+('Italic' in q['font'])*('Italic' not in x['font'])+('Italic' not in q['font'])*('Italic' in x['font'])); by=q['origin'][1]; tx=''.join(z['text'] for z in ln['spans']).strip()
+        q=ln['spans'][0]; st=min(d.styles.values(),key=lambda x:abs(x['size']-q['size'])+(FONTS[x['font']]['ps']!=q['font'].split('+')[-1])); by=q['origin'][1]; tx=''.join(z['text'] for z in ln['spans']).strip()
         ck(off(by-tp-.8*bb)<.3,nm,'name off baseline',tx); ck(off(by-build.cap(st)-tp-.8*bb+cp)<.3,nm,'name cap height off grid',tx)
         ck(tp-1<by<tp+g['lines']*bb,nm,'name outside grid',tx)
         x=q['origin'][0]+build.lsb(tx[0].upper() if st['caps'] else tx[0],st); ck(min(abs(x-v/20) for v in g['colX'])<1,nm,'name off column',tx,round(x,2))

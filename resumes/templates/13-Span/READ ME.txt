@@ -13,4 +13,4 @@ EDITING    Use the named styles. To add a job, copy a whole job and type over it
 
 GRID       A4, 10 columns x 9 rows, gutter 22 pt, baseline 11 pt
            Margins: top 33, right 33.3, bottom 27.9, left 33 pt
-FONTS      Host Grotesk, Host Grotesk Bold. SIL Open Font License, included. Free for commercial use.
+FONTS      Hepta Slab, Hepta Slab Bold, Hepta Slab ExtraLight. SIL Open Font License, included. Free for commercial use.
