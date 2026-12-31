@@ -114,7 +114,8 @@ def docx(d,path):
         for a,z,pp,*o in r['sides']:
             fr=f'<w:framePr w:w="{d.w(a,z)}" w:wrap="around" w:vAnchor="text" w:hAnchor="margin" w:x="{d.x(a) or 1}" w:y="{(o[0] if o else 0)*b or 1}"/>'
             if big(pp[0]) and not m0.get('cap'): fr=f'<w:framePr w:w="{slack(d,a,z)}" w:wrap="around" w:vAnchor="page" w:hAnchor="margin" w:x="{d.x(a) or 1}" w:y="{T0+round(shift(d.styles[pp[0]["style"]])*b)}"/>'
-            ps+=''.join(para(p,0,0,p['after']-(shift(d.styles[p['style']]) if big(p) and i+1<len(pp) and not big(pp[i+1]) else 0),fr) for i,p in enumerate(pp))
+            wide=slack(d,a,z)-d.w(a,z) if 'w:vAnchor="page"' in fr else 0   # small text under a big name keeps to its own column
+            ps+=''.join(para(p,0,0 if big(p) else wide,p['after']-(shift(d.styles[p['style']]) if big(p) and i+1<len(pp) and not big(pp[i+1]) else 0),fr) for i,p in enumerate(pp))
             if d.foot and r is d.rows[0]: ps+=foot; foot=''
         a,z,pp=r['main']
         for i,p in enumerate(pp): ps+=para(p,d.x(a),wd-d.x(a)-(slack(d,a,z) if getattr(d,'bleed',0) and d.styles[p['style']]['size']>20 else d.w(a,z)),p['after']+(r['tail'] if i==len(pp)-1 and r is not d.rows[-1] else 0)+settle.get(id(p),0))
