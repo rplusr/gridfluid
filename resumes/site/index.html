@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Foolscap</title>
-<meta name="claude:search" content="A gallery of nine plain black and white CV and resume templates in a three-column grid. Roll over a page and it tilts towards the pointer, open it to read it large, or download it as a zip with Word, InDesign and PDF files and its fonts. Black background, white Swiss-style type.">
+<meta name="claude:search" content="A gallery of nine plain black and white CV and resume templates in a three-column grid. Roll over a page and it tilts towards the pointer, open it to read it large, or buy all nine for $10 as Word, InDesign and PDF files with their fonts. Black background, white Swiss-style type.">
 <link rel="icon" href="data:,">
 <style>
 @font-face{font-family:BDO;src:url(BDOGrotesk-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -18,11 +18,11 @@ h1{font-size:23.89cqw;white-space:nowrap} /* the word spans margin to margin */
 h1 span{display:block;margin-left:-0.076em}
 .row,main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gut)}
 .row{padding:clamp(28px,4vw,72px) 0 clamp(48px,6vw,110px)}
+.row .get{margin-top:18px}
 .row p,article p{max-width:34ch;text-wrap:pretty}
 main{row-gap:clamp(64px,8vw,150px)}
 article{display:flex;flex-direction:column;align-items:flex-start}
 h2{font-size:clamp(28px,5vw,96px);margin:clamp(28px,3vw,56px) 0 .3em -.045em}
-article p{margin-bottom:18px;flex:1}
 /* rollover */
 .stage{display:block;width:100%;aspect-ratio:1654/2339;padding:0;border:0;background:none;perspective:1100px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .stage:focus-visible{outline:2px solid #fff;outline-offset:8px}
@@ -55,16 +55,16 @@ dialog button{min-height:44px;padding:0 4px;border:0;background:none;color:#fff;
 <h1><span>Foolscap</span></h1>
 <div class="row">
 <p>Nine CV templates for designers, artists and performers. One page of A4, black ink. Named after the paper size that A4 replaced.</p>
-<p>Each zip holds a Word file, an InDesign file (.idml), a PDF and the fonts.</p>
-<p>For online applications, send the Word file. Some systems jumble the PDFs.</p>
+<p>Each one comes as a Word file, an InDesign file (.idml) and a PDF, with its fonts. For online applications, send the Word file.</p>
+<div><p>All nine in one zip. $10, paid once.</p><a class="get buy" href="#">Buy the pack</a></div>
 </div>
 </header>
 <main></main>
 <footer>
-<a class="all" href="files/foolscap.zip" download>Download all</a>
+<a class="all buy" href="#">Buy, $10</a>
 <p>The people and their employers are invented. The fonts are open source.</p>
 </footer>
-<dialog aria-label="Large view"><nav><button type="button" id="close">Close</button><a class="get" download>Download</a></nav><div class="big"></div></dialog>
+<dialog aria-label="Large view"><nav><button type="button" id="close">Close</button><a class="get buy" href="#">Buy all nine, $10</a></nav><div class="big"></div></dialog>
 <div id="msg" role="status"></div>
 <script>
 {
@@ -80,7 +80,7 @@ const T=[ // name, typefaces, text size and leading, columns
  ["Nadia","BDO Grotesk","8/12 pt, four columns"]];
 const $=s=>document.querySelector(s), id=n=>n.toLowerCase();
 const pics=(n,lazy)=>`<img src="pages/${id(n)}.webp" alt="${n} CV template"${lazy}><img src="pages/${id(n)}-name.webp" alt=""${lazy}>`;
-$('main').innerHTML=T.map(([n,f,t],i)=>`<article><button class="stage" type="button" data-n="${n}" aria-label="View ${n} large"><span class="sheet">${pics(n,i>2?' loading="lazy"':'')}<span class="shade"></span></span></button><h2>${n}</h2><p>${f}<br>${t}</p><a class="get" href="files/${id(n)}.zip" download aria-label="Download ${n}">Download</a></article>`).join('');
+$('main').innerHTML=T.map(([n,f,t],i)=>`<article><button class="stage" type="button" data-n="${n}" aria-label="View ${n} large"><span class="sheet">${pics(n,i>2?' loading="lazy"':'')}<span class="shade"></span></span></button><h2>${n}</h2><p>${f}<br>${t}</p></article>`).join('');
 
 // Rollover: the sheet lifts and leans towards the pointer, its name floats above it, and light follows the pointer.
 const still=matchMedia('(prefers-reduced-motion: reduce)');
@@ -103,21 +103,16 @@ for(const s of document.querySelectorAll('.stage')){
   s.addEventListener('pointerenter',aim);s.addEventListener('pointermove',aim);
   for(const e of['pointerleave','pointercancel','blur'])s.addEventListener(e,rest);
   s.addEventListener('focus',()=>{if(s.matches(':focus-visible')&&!still.matches){to.l=1;s.parentNode.classList.add('on');go()}});
-  s.addEventListener('click',()=>{const n=s.dataset.n;$('.big').innerHTML=pics(n,'');const a=$('dialog .get');a.href=`files/${id(n)}.zip`;a.setAttribute('aria-label','Download '+n);$('dialog').showModal();$('dialog').scrollTop=0});
+  s.addEventListener('click',()=>{const n=s.dataset.n;$('.big').innerHTML=pics(n,'');$('dialog').showModal();$('dialog').scrollTop=0});
 }
 $('#close').addEventListener('click',()=>$('dialog').close());
 
-// Inside Claude's viewer plain download links are blocked, so hand the file over instead. Elsewhere the links just work.
-if(window.claude?.use){
-  let timer;const say=t=>{const m=$('#msg');($('dialog').open?$('dialog'):document.body).append(m);m.textContent=t;clearTimeout(timer);timer=setTimeout(()=>m.textContent='',5000)};
-  const dl=window.claude.use('downloads');
-  document.addEventListener('click',async e=>{
-    const a=e.target.closest('a[download]');if(!a)return;e.preventDefault();say('Getting the file');
-    try{const d=await dl;if(!d)return say('Downloads are not available in this view.');
-      const r=await fetch(a.getAttribute('href'));if(!r.ok)throw 0;
-      await d.save({filename:a.getAttribute('href').split('/').pop(),data:await r.blob()});say('')}
-    catch{say('The file was not saved. Try again.')}
-  });
+// Paste the checkout link from your shop between the quotes. Every buy button uses it.
+const CHECKOUT='';
+let timer;
+for(const a of document.querySelectorAll('.buy')){
+  if(CHECKOUT)a.href=CHECKOUT;
+  else a.addEventListener('click',e=>{e.preventDefault();const m=$('#msg');($('dialog').open?$('dialog'):document.body).append(m);m.textContent='Checkout is not open yet.';clearTimeout(timer);timer=setTimeout(()=>m.textContent='',4000)});
 }
 }
 </script>
