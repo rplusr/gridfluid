@@ -6,17 +6,17 @@
   "top": 440,
   "bottom": 778,
   "left": 440,
-  "right": 442,
-  "gutter": 220,
+  "right": 440,
+  "gutter": 440,
   "cols": 6,
-  "colWidth": 1654,
+  "colWidth": 1471,
   "colX": [
    440,
-   2314,
-   4188,
-   6062,
-   7936,
-   9810
+   2351,
+   4262,
+   6173,
+   8084,
+   9995
   ],
   "rows": 12,
   "fieldLines": 5,
@@ -36,7 +36,7 @@
    14960
   ],
   "textCol": 4,
-  "textX": 6062,
+  "textX": 6173,
   "philosophy": "Balance is not symmetry. Two weights of one size face each other, and the page turns on the space between."
  },
  {

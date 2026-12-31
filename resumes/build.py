@@ -51,7 +51,7 @@ def resolve(d):
         if s.get('cap'):
             s['size']=1000; k=cap(s)/1000; s['size']=round(2*(s['cap']*b/20+cap(d.styles['Description']))/k)/2
     for r in d.rows:
-        if r['rule']: y+=2          # a rule owns two lines: 1.5 above it, half a line of air below
+        if r['rule']: y+=2+d.air    # a rule owns two lines, half a line below it; with d.air three, a whole line below
         r['y']=y
         for bl in [r['main'],*r['sides']]:
             bl_h=0 if len(bl)<4 else bl[3]
@@ -91,7 +91,7 @@ def docx(d,path):
         st+=f'<w:style w:type="paragraph"{" w:default=%s1%s"%(chr(34),chr(34)) if n=="Normal" else ""}{"" if n in BUILTIN else " w:customStyle=%s1%s"%(chr(34),chr(34))} w:styleId="{IDS[n]}"><w:name w:val="{n.lower() if n.startswith("Heading") else n}"/>'
         if n!='Normal': st+='<w:basedOn w:val="Normal"/>'
         st+=f'<w:qFormat/><w:pPr>{pp}</w:pPr><w:rPr>{rpr(s)}</w:rPr></w:style>'
-    if rt: st+=f'<w:style w:type="paragraph" w:customStyle="1" w:styleId="Rule"><w:name w:val="Rule"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="{round(rt*8)}" w:space="0" w:color="000000"/></w:pBdr><w:spacing w:before="0" w:after="{b//2}" w:line="{2*b-b//2-round(rt*20)}" w:lineRule="exact"/></w:pPr></w:style>'
+    if rt: st+=f'<w:style w:type="paragraph" w:customStyle="1" w:styleId="Rule"><w:name w:val="Rule"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="{round(rt*8)}" w:space="0" w:color="000000"/></w:pBdr><w:spacing w:before="0" w:after="{b//2+d.air*(b-b//2)}" w:line="{2*b-b//2+d.air*(b//2)-round(rt*20)}" w:lineRule="exact"/></w:pPr></w:style>'
     st+='<w:style w:type="character" w:default="1" w:styleId="DefaultParagraphFont"><w:name w:val="Default Paragraph Font"/><w:uiPriority w:val="1"/><w:semiHidden/></w:style>'
     def para(p,left,right,after,frame=''):
         s=d.styles[p['style']]
@@ -179,7 +179,7 @@ def idml(d,path):
         stories.append(t)
     for i,r in enumerate(d.rows):
         if r['rule']:
-            yy=Y0+r['y']*b-b/2-r['rule']/2; xa=X0+d.x(r['rule_from'])/20; xb=(W-g['right'])/20-pw/2
+            yy=Y0+r['y']*b-(1 if d.air else .5)*b-r['rule']/2; xa=X0+d.x(r['rule_from'])/20; xb=(W-g['right'])/20-pw/2
             items+=f'<GraphicLine Self="gl{i}" Name="Rule" ItemLayer="ltext" StrokeWeight="{r["rule"]:g}" StrokeColor="Color/Black" StrokeType="StrokeStyle/$ID/Solid" FillColor="Swatch/None" AppliedObjectStyle="ObjectStyle/$ID/[None]" ItemTransform="1 0 0 1 0 0">{shape([(xa,yy),(xb,yy)],"true")}</GraphicLine>'
         for bl,hh in sorted(zip([r['main'],*r['sides']],r['h']),key=lambda q:q[0][0]):
             if '\t' in bl[2][0]['text']:      # name split across the page: one frame each

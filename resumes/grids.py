@@ -28,7 +28,7 @@ SPEC = [
 ]
 
 # gutters in baselines: one by default, wider where blocks of text sit side by side
-GUTTER = {'02':2,'04':2,'05':1,'07':3,'09':2,'10':2,'12':2,'13':2,'14':3}
+GUTTER = {'01':2,'02':2,'04':2,'05':1,'07':3,'09':2,'10':2,'12':2,'13':2,'14':3}
 
 def build(s):
     i,name,lead,top,l,r,cols,rows,k,tc,phil = s
