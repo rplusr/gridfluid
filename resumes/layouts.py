@@ -21,7 +21,7 @@ P=lambda style,text,after=0:dict(style=style,text=text,after=after)
 F=lambda font,**k:dict(font=font,**k)
 H=lambda t,after=0:P('Heading 1',t,after)
 def contact(d): return [P('Contact',t) for t in d.p['contact']]
-def job(j,date=True,desc=True,n=3):
+def job(j,date=True,desc=True,n=6):
     return [P('Heading 2',j[0]),P('Employer',f'{j[1]}, {j[2]}')]+([P('Date',j[3])] if date else [])+([P('Description',' '.join(j[4][:n]))] if desc else [])
 def edu(e,date=True): return [P('Education',e[0]),P('Employer',e[1])]+([P('Date',e[2])] if date else [])
 def skills(d): return [P('Description',', '.join(d.p['skills']))]
@@ -34,7 +34,7 @@ def stack(groups,gap=1):
         if i<len(groups)-1: g[-1]['after']+=gap
         out+=g
     return out
-def under(d,which,after=0,n=3,lst=False):
+def under(d,which,after=0,n=6,lst=False):
     """sections with the heading above its text"""
     p=d.p; o=[]
     if 'x' in which: j=[job(q,n=n) for q in p['jobs']]; o+=[[H('Experience',1)]+j[0]]+j[1:]
@@ -42,7 +42,7 @@ def under(d,which,after=0,n=3,lst=False):
     if 's' in which: o+=[[H('Skills',after)]+(skill_list(d) if lst else skills(d))]
     if '+' in which: o+=[[H(x[0],after)]+lines(x) for x in p['extras']]
     return stack(o)
-def beside(d,head,main,date=None,role=None,rule=0,gap=2,between=1,rule_all=False,n=3,exp=True):
+def beside(d,head,main,date=None,role=None,rule=0,gap=2,between=1,rule_all=False,n=6,exp=True):
     """sections with the heading beside its text; dates and roles may keep columns of their own"""
     p=d.p; secs=[]
     def sides(i,name,dt,rl): return ([(*head,[H(name)])] if i==0 and head else [])+([(*date,[P('Date',dt)])] if date and dt else [])+([(*role,rl)] if rl else [])
@@ -94,7 +94,7 @@ def verso():              # book page: large roman, small italic, deep margin
 def ledger():             # a ruled table
     N=dict(cap=1,lines=3,track=-30); d=new(5,'Geist',name=dict(font='Geist Bold',**N),Subtitle=N); p=d.p
     d.row((7,12,[P('Subtitle',p['title'])]),[(1,6,[P('Title',p['name'])])],gap=2)
-    d.row((7,12,[P('Summary',p['summary'])]),[(1,6,contact(d))],gap=9)
+    d.row((7,12,[P('Summary',p['summary'])]),[(1,6,contact(d))],gap=5)
     def sec(t): d.row((1,12,[H(t)]),rule=.5,gap=1)
     def line(i,dt,mid,text): d.row((7,12,text),[(1,2,[P('Date',dt)]),(3,6,mid)],rule=.5*(i>0),gap=0)
     sec('Experience')
@@ -110,7 +110,7 @@ def monolith():           # a stacked name against one column
     d.row((1,2,stack([[P('Summary',p['summary'])],contact(d),under(d,'xes+',after=1)],2)),[(3,4,[P('Title',p['name']),P('Subtitle',p['title'])])]); return d
 def overture():           # wide black and grey opening, text in the middle, dates at the edge
     N=dict(cap=3,lines=5,track=-35); G=dict(color=GREY); d=new(7,'BDO Grotesk',name=dict(font='BDO Grotesk Bold',**N),Subtitle={**N,**G},Date=G); p=d.p
-    d.row((1,4,[P('Title',p['name']),P('Subtitle',p['title'])]),gap=9)
+    d.row((1,4,[P('Title',p['name']),P('Subtitle',p['title'])]),gap=7)
     d.row((2,3,[P('Summary',p['summary'])]),[(1,1,contact(d))],gap=3)
     beside(d,(1,1),(2,3),date=(4,4),gap=1); return d
 def threshold():          # hairline doorways, dates on the right
@@ -130,7 +130,7 @@ def cadence():            # steps, roman into italic
     d.row((4,6,stack([contact(d),[P('Summary',p['summary'])]])),gap=2)
     beside(d,(3,3),(4,6),gap=1); return d
 def meridian():           # one centred axis, spaced capitals
-    B=dict(font='Newsreader Bold'); d=Doc(10,F('Newsreader',size=9.5,align='center'),dict(cap=1,lines=3,track=56,caps=True),
+    B=dict(font='Newsreader Bold'); d=Doc(10,F('Newsreader',size=9,align='center'),dict(cap=1,lines=3,track=45,caps=True),
         Heading_1=B,Heading_2=B,Education=B,Date=dict(font='Newsreader Italic'),Subtitle=dict(font='Newsreader Italic')); p=d.p
     d.row((1,10,[P('Title',p['name'])]),gap=0)
     d.row((3,8,stack([[P('Subtitle',p['title'])]+contact(d),[P('Summary',p['summary'])]])),gap=2)
@@ -138,7 +138,7 @@ def meridian():           # one centred axis, spaced capitals
     return d
 def quiet():              # no large type at all
     d=new(11,'Ronzino',size=9); p=d.p
-    d.row((5,6,contact(d)),[(1,3,[P('Title',p['name']),P('Subtitle',p['title'])])],gap=15)
+    d.row((5,6,contact(d)),[(1,3,[P('Title',p['name']),P('Subtitle',p['title'])])],gap=9)
     d.row((2,4,[P('Summary',p['summary'])]),gap=2)
     beside(d,(1,1),(2,4),gap=1); return d
 def span():               # a name in two halves, three columns starting at three heights, every edge flush left
