@@ -41,7 +41,7 @@ def pull(p,s):
     return round(lsb(p['text'][0],s)*20) if s['size']>=14 and s['align']=='left' else 0
 def slack(d,a,z):
     """a name's frame may run into the empty gutter beside it, for apps that ignore tight letter spacing"""
-    return d.w(a,z)+(d.x(z+1)-d.x(z)-d.g['colWidth']-20 if z<d.g['cols'] else 0)
+    return d.w(a,z)+(d.x(z+1)-d.x(z)-d.g['colWidth']-20 if z<d.g['cols'] else getattr(d,'bleed',0))   # bleed: twips of right margin a full-width name's frame may use; the name itself stops at the margin
 def resolve(d):
     """fit names, then give every block its place: y in baselines from the top margin"""
     t=d.styles['Title']; name=d.p['name']
@@ -59,7 +59,7 @@ def resolve(d):
         for bl in [r['main'],*r['sides']]:
             bl_h=0 if len(bl)<4 else bl[3]
             for p in bl[2]:
-                s=d.styles[p['style']]; L=lines_of(p['text'],s,d.w(bl[0],bl[1])); p['n']=len(L); p['pull2']=pull(dict(text=L[1]),s) if len(L)>1 else None; bl_h+=p['n']*s['lines']+p['after']
+                s=d.styles[p['style']]; L=lines_of(p['text'],s,slack(d,*bl[:2]) if getattr(d,'bleed',0) and s['size']>20 else d.w(bl[0],bl[1])); p['n']=len(L); p['pull2']=pull(dict(text=L[1]),s) if len(L)>1 else None; bl_h+=p['n']*s['lines']+p['after']
             r.setdefault('h',[]).append(bl_h)
         full=max(h for h,bl in zip(r['h'],[r['main'],*r['sides']]) if len(bl)<5); r['tail']=full-r['h'][0]+r['gap']; y+=full+r['gap']; r['end']=r['y']+full
     d.used=max([d.rows[-1]['end']]+[r['y']+h for r in d.rows for h in r['h']])
@@ -117,7 +117,7 @@ def docx(d,path):
             ps+=''.join(para(p,0,0,p['after']-(shift(d.styles[p['style']]) if big(p) and i+1<len(pp) and not big(pp[i+1]) else 0),fr) for i,p in enumerate(pp))
             if d.foot and r is d.rows[0]: ps+=foot; foot=''
         a,z,pp=r['main']
-        for i,p in enumerate(pp): ps+=para(p,d.x(a),wd-d.x(a)-d.w(a,z),p['after']+(r['tail'] if i==len(pp)-1 and r is not d.rows[-1] else 0)+settle.get(id(p),0))
+        for i,p in enumerate(pp): ps+=para(p,d.x(a),wd-d.x(a)-(slack(d,a,z) if getattr(d,'bleed',0) and d.styles[p['style']]['size']>20 else d.w(a,z)),p['after']+(r['tail'] if i==len(pp)-1 and r is not d.rows[-1] else 0)+settle.get(id(p),0))
     g=d.g
     sect=f'<w:sectPr><w:pgSz w:w="{W}" w:h="{H}"/><w:pgMar w:top="{top}" w:right="{g["right"]}" w:bottom="{g["bottom"]}" w:left="{g["left"]}" w:header="0" w:footer="0" w:gutter="0"/><w:cols w:space="0"/></w:sectPr>'
     files={}

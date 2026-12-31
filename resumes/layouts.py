@@ -77,17 +77,17 @@ def fulcrum():            # name against title, and jobs in facing pairs on the 
     for x in p['extras']: pair(x[0],*[split(t,y) for t,y in x[1]])
     d.row((3,5,skills(d)),[(1,2,[H('Skills')])],rule=.5); return d
 def signal():             # one line across the page: facts under the first name, work under the second
-    d=new(1,'Ronzino',size=8,name=dict(font='Ronzino Bold',cap=4,pt=78,lines=7,track=-40)); p=d.p
+    d=new(1,'Ronzino',size=8,name=dict(font='Ronzino Bold',cap=4,pt=83,lines=7,track=-41)); p=d.p; d.bleed=900
     d.row((1,7,[P('Title',p['name'])]),gap=3)
-    d.row((4,6,[P('Summary',p['summary'])]),[(1,3,[P('Heading 2',p['title'])]+contact(d))],gap=2)
-    d.row((4,6,[H('Experience')]),gap=1)
-    for j in p['jobs']: d.row((4,6,job(j,False)),[(1,3,[P('Date',j[3])])],gap=2+(j is p['jobs'][-1]))
-    d.row((4,6,[H('Education')]),gap=1)
-    for e in p['education']: d.row((4,6,edu(e,False)),[(1,3,[P('Date',e[2])])],gap=2)
-    for t,m in [('Skills',skills(d))]+[(x[0],lines(x)) for x in p['extras']]: d.row((4,6,m),[(1,3,[H(t)])],gap=2)
+    d.row((4,7,[P('Summary',p['summary'])]),[(1,3,[P('Heading 2',p['title'])]+contact(d))],gap=2)
+    d.row((4,7,[H('Experience')]),gap=1)
+    for j in p['jobs']: d.row((4,7,job(j,False)),[(1,3,[P('Date',j[3])])],gap=2+(j is p['jobs'][-1]))
+    d.row((4,7,[H('Education')]),gap=1)
+    for e in p['education']: d.row((4,7,edu(e,False)),[(1,3,[P('Date',e[2])])],gap=2)
+    for t,m in [('Skills',skills(d))]+[(x[0],lines(x)) for x in p['extras']]: d.row((4,7,m),[(1,3,[H(t)])],gap=2)
     return d
 def ledger():             # a ruled table under a serif masthead
-    N=dict(cap=2,pt=39.5,lines=4,track=-20); d=new(2,'Geist',name=dict(font='Geist Serif',**N),Subtitle=dict(font='Geist Light',**N),Heading_1=dict(font='Geist Bold')); p=d.p; d.air=1
+    N=dict(cap=2,pt=39.5,lines=4,track=-20); d=new(2,'Geist',name=dict(font='Geist Serif',**N),Subtitle=dict(font='Geist Serif',**N),Heading_1=dict(font='Geist Bold')); p=d.p; d.air=1
     d.row((7,11,[P('Subtitle',p['title'])]),[(1,6,[P('Title',p['name'])])],gap=2)
     d.row((7,11,[P('Summary',p['summary'])]),[(1,6,contact(d))],gap=9)
     def sec(t): d.row((1,12,[H(t)]),rule=.5,gap=1)

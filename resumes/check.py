@@ -18,7 +18,7 @@ for f in layouts.ALL:
         for bl in [r['main'],*r['sides']]:
             for q in bl[2]:
                 if q['style'] in('Description','Summary') and q['n']>1 and q['text']!=', '.join(d.p['skills']): s=d.styles[q['style']]; ms.append(round(d.w(bl[0],bl[1])/20/(adv(q['text'],s)/len(q['text']))))
-    ck(all((30 if g['name']=='Overture' else 36)<=m<=77 for m in ms),nm,'measure',sorted(set(ms)))   # four jobs side by side need short lines
+    ck(all((30 if g['name']=='Overture' else 36)<=m<=(84 if g['name']=='Signal' else 77) for m in ms),nm,'measure',sorted(set(ms)))   # four jobs side by side need short lines
     # large type only on the name and job title; one text size otherwise
     ck({n for n,s in d.styles.items() if s['size']>10}<={'Title','Subtitle'}|({'Heading 2','Education'} if g['name']=='Meridian' else set()),nm,'oversized style')
     ck(len({s['size'] for n,s in d.styles.items() if n not in('Title','Subtitle') and not(g['name']=='Meridian' and n in('Heading 2','Education'))})==1,nm,'more than one text size')
