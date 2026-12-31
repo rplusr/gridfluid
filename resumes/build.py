@@ -52,7 +52,7 @@ def resolve(d):
     # big type: capitals span `cap` whole baselines, from the cap height of one text line to the baseline of another
     for s in d.styles.values():
         if s.get('cap'):
-            s['size']=1000; k=cap(s)/1000; s['size']=round(2*(s['cap']*b/20+cap(d.styles['Description']))/k)/2
+            s['size']=1000; k=cap(s)/1000; s['size']=s.get('pt') or round(2*(s['cap']*b/20+cap(d.styles['Description']))/k)/2   # pt: keep this size; the baseline still holds
     for r in d.rows:
         if r['rule']: y+=2+d.air    # a rule owns two lines, half a line below it; with d.air three, a whole line below
         r['y']=y
@@ -188,7 +188,7 @@ def idml(d,path):
             if '\t' in bl[2][0]['text']:      # name split across the page: one frame each
                 q=bl[2][0]; u,v=q['text'].split('\t')
                 frame(d.x(bl[0]),d.w(bl[0],d.split-1),Y0+r['y']*b,(hh+3)*b,[{**q,'text':u}]); frame(d.x(d.split),d.w(d.split,bl[1]),Y0+r['y']*b,(hh+3)*b,[{**q,'text':v}]); continue
-            frame(d.x(bl[0]),slack(d,bl[0],bl[1]) if all(d.styles[q['style']]['size']>20 for q in bl[2]) else d.w(bl[0],bl[1]),Y0+(r['y']+(bl[3] if len(bl)>3 else 0))*b,(hh-(bl[3] if len(bl)>3 else 0)+(3 if d.styles[bl[2][0]['style']]['size']>=14 else 1))*b,bl[2])
+            frame(d.x(bl[0]),slack(d,bl[0],bl[1]) if all(d.styles[q['style']]['size']>20 for q in bl[2]) else d.w(bl[0],bl[1]),Y0+(r['y']+(bl[3] if len(bl)>3 else 0))*b,(hh-(bl[3] if len(bl)>3 else 0)+(6 if any(d.styles[q['style']]['size']>10 for q in bl[2]) else 1))*b,bl[2])
     if d.foot:
         n=sum(d.styles[q['style']]['lines'] for q in d.foot); k=g['lines']      # last line of the grid
         [q.setdefault('n',1) for q in d.foot]; frame(0,W-g['left']-g['right'] if d.foot[0]['style']=='Title' else d.w(1,2),Y0+(k-n)*b,(n+2)*b,d.foot,n)

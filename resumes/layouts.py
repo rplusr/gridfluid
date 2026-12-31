@@ -63,11 +63,11 @@ def beside(d,head,main,date=None,role=None,rule=0,gap=2,between=2,rule_all=False
 # One family per template. In the text, bold marks headings and job titles; regular carries everything else.
 # Only the name and job title may be large. Their size and place give each page its shape, and one page has no
 # large type at all. Rules are half-point hairlines.
-def new(i,fam,size=8.5,**over):
+def new(i,fam,size=7.5,**over):
     B=dict(font=fam+' Bold'); over={**dict(Heading_2=B,Education=B),**over}
     return Doc(i,F(fam,size=size),over.pop('name',B),**over)
 def fulcrum():            # name against title, and jobs in facing pairs on the title's axis
-    N=dict(cap=2,lines=4,track=-30); B=dict(font='BDO Grotesk Bold'); d=new(0,'BDO Grotesk',name={**B,**N},Subtitle=N,Heading_1=B); p=d.p; d.air=1
+    N=dict(cap=2,pt=38.5,lines=4,track=-30); B=dict(font='BDO Grotesk Bold'); d=new(0,'BDO Grotesk',name={**B,**N},Subtitle=N,Heading_1=B); p=d.p; d.air=1
     d.row((3,6,[P('Subtitle',p['title'])]),[(1,2,[P('Title',p['name'])])],gap=3)
     d.row((3,5,[P('Summary',p['summary'])]),[(1,2,contact(d))],gap=8)
     j=[job(q) for q in p['jobs']]
@@ -77,43 +77,21 @@ def fulcrum():            # name against title, and jobs in facing pairs on the 
     for x in p['extras']: pair(x[0],*[split(t,y) for t,y in x[1]])
     d.row((3,5,skills(d)),[(1,2,[H('Skills')])],rule=.5); return d
 def signal():             # one line across the page: facts under the first name, work under the second
-    d=new(1,'Ronzino',size=9,name=dict(font='Ronzino Bold',cap=4,lines=7,track=-40)); p=d.p
+    d=new(1,'Ronzino',size=8,name=dict(font='Ronzino Bold',cap=4,pt=78,lines=7,track=-40)); p=d.p
     d.row((1,7,[P('Title',p['name'])]),gap=3)
-    d.row((4,7,[P('Summary',p['summary'])]),[(1,3,[P('Heading 2',p['title'])]+contact(d))],gap=2)
-    d.row((4,7,[H('Experience')]),gap=1)
-    for j in p['jobs']: d.row((4,7,job(j,False)),[(1,3,[P('Date',j[3])])],gap=2+(j is p['jobs'][-1]))
-    d.row((4,7,[H('Education')]),gap=1)
-    for e in p['education']: d.row((4,7,edu(e,False)),[(1,3,[P('Date',e[2])])],gap=2)
-    for t,m in [('Skills',skills(d))]+[(x[0],lines(x)) for x in p['extras']]: d.row((4,7,m),[(1,3,[H(t)])],gap=2)
+    d.row((4,6,[P('Summary',p['summary'])]),[(1,3,[P('Heading 2',p['title'])]+contact(d))],gap=2)
+    d.row((4,6,[H('Experience')]),gap=1)
+    for j in p['jobs']: d.row((4,6,job(j,False)),[(1,3,[P('Date',j[3])])],gap=2+(j is p['jobs'][-1]))
+    d.row((4,6,[H('Education')]),gap=1)
+    for e in p['education']: d.row((4,6,edu(e,False)),[(1,3,[P('Date',e[2])])],gap=2)
+    for t,m in [('Skills',skills(d))]+[(x[0],lines(x)) for x in p['extras']]: d.row((4,6,m),[(1,3,[H(t)])],gap=2)
     return d
-def interval():           # light name over grey title: facts, work and silence across eight columns
-    N=dict(cap=2,lines=4,track=-30); G=dict(color=GREY); L=dict(font='Host Grotesk Light'); d=new(2,'Host Grotesk',size=8.5,name={**N,**L},Subtitle={**N,**G,**L},Heading_1=G,Date=G); p=d.p
-    d.row((1,8,[P('Title',p['name']),P('Subtitle',p['title'])]),gap=6)
-    d.row((3,6,[P('Summary',p['summary'])]),[(1,2,contact(d))],gap=4)
-    def sec(t,rows):
-        d.row((3,6,[H(t)]),gap=1)
-        for m,dt in rows: d.row((3,6,m),[(1,2,[P('Date',dt)])],gap=2)
-    sec('Experience',[(job(j,False),j[3]) for j in p['jobs']]); sec('Education',[(edu(e,False),e[2]) for e in p['education']])
-    for t,m in [('Skills',skills(d))]+[(x[0],lines(x)) for x in p['extras']]: d.row((3,6,m),[(1,2,[H(t)])])
-    return d
-def plinth():             # the name is the ground line
-    d=new(3,'Bricolage Grotesque',name=dict(font='Bricolage Grotesque ExtraBold',cap=4,lines=7,track=-45),Heading_1=dict(font='Bricolage Grotesque Bold')); p=d.p; c=contact(d)
-    d.foot=[P('Title',p['name'])]
-    d.row((5,6,c[2:]),[(1,2,[P('Heading 2',p['title'])]),(3,4,c[:2])],gap=2)
-    d.row((4,6,[P('Summary',p['summary'])]),gap=2)
-    beside(d,(3,3),(4,6),gap=2); return d
-def verso():              # book page: one deep margin, small italic section names
-    I=dict(font='Newsreader Italic'); d=new(4,'Newsreader',size=9.5,name=dict(font='Newsreader Italic',cap=1,lines=3,track=-10),Heading_1=I); p=d.p
-    d.row((1,6,[P('Title',p['name'])]),gap=1)
-    d.row((2,5,[P('Subtitle',p['title'])]+contact(d)),gap=2)
-    d.row((2,5,[P('Summary',p['summary'])]),gap=2)
-    beside(d,(1,1),(2,5),gap=2); return d
 def ledger():             # a ruled table under a serif masthead
-    N=dict(cap=2,lines=4,track=-20); d=new(5,'Geist',name=dict(font='Geist Serif',**N),Subtitle=dict(font='Geist Light',**N),Heading_1=dict(font='Geist Bold')); p=d.p; d.air=1
-    d.row((7,12,[P('Subtitle',p['title'])]),[(1,6,[P('Title',p['name'])])],gap=2)
-    d.row((7,12,[P('Summary',p['summary'])]),[(1,6,contact(d))],gap=9)
+    N=dict(cap=2,pt=39.5,lines=4,track=-20); d=new(2,'Geist',name=dict(font='Geist Serif',**N),Subtitle=dict(font='Geist Light',**N),Heading_1=dict(font='Geist Bold')); p=d.p; d.air=1
+    d.row((7,11,[P('Subtitle',p['title'])]),[(1,6,[P('Title',p['name'])])],gap=2)
+    d.row((7,11,[P('Summary',p['summary'])]),[(1,6,contact(d))],gap=9)
     def sec(t): d.row((1,12,[H(t)]),rule=.5,gap=1)
-    def line(i,dt,mid,text,gap=0): d.row((7,12,text),[(1,2,[P('Date',dt)]),(4,6,mid)],rule=.5*(gap<0),gap=max(gap,0))
+    def line(i,dt,mid,text,gap=0): d.row((7,11,text),[(1,2,[P('Date',dt)]),(4,6,mid)],rule=.5*(gap<0),gap=max(gap,0))
     sec('Experience')
     for i,j in enumerate(p['jobs']): line(i,j[3],job(j,False,False),[P('Description',' '.join(j[4]))],-1*(i>0))
     sec('Education')
@@ -121,54 +99,39 @@ def ledger():             # a ruled table under a serif masthead
     for x in p['extras']:
         sec(x[0])
         for i,(t,y) in enumerate(x[1]): a,b=t.split(', ',1); line(i,y,[P('Heading 2',a)],[P('Description',b)])
-    d.row((7,12,skills(d)),[(1,6,[H('Skills')])],rule=.5); return d
-def monolith():           # name and title as one block across the page, two even columns under it
-    N=dict(cap=3,lines=5,track=-45); d=new(6,'Geist',name=dict(font='Geist Black',**N),Subtitle=dict(font='Geist Light',**N),Heading_1=dict(font='Geist Bold')); p=d.p
-    d.row((1,3,[P('Title',p['name']),P('Subtitle',p['title'])]),gap=12)
-    d.row((3,4,[P('Summary',p['summary'])]),[(1,2,contact(d))],gap=3)
-    d.row((3,4,under(d,'es+')),[(1,2,under(d,'x'))]); return d
+    d.row((7,11,skills(d)),[(1,6,[H('Skills')])],rule=.5); return d
 def overture():           # wide black and grey opening, then four jobs side by side
-    N=dict(cap=3,lines=5,track=-35); G=dict(color=GREY); d=new(7,'Manrope',name=dict(font='Manrope ExtraBold',**N),Subtitle={**N,**G,'font':'Manrope Light'},Date=G,Heading_1=dict(font='Manrope Bold')); p=d.p
-    d.row((1,4,[P('Title',p['name']),P('Subtitle',p['title'])]),gap=4)
-    d.row((3,4,[P('Summary',p['summary'])]),[(1,2,contact(d))],gap=14)
+    N=dict(cap=3,pt=47,lines=4,track=-35); G=dict(color=GREY); d=new(3,'Manrope',name=dict(font='Manrope ExtraBold',**N),Subtitle={**N,**G,'font':'Manrope Light'},Date=G,Heading_1=dict(font='Manrope Bold')); p=d.p
+    d.row((1,4,[P('Title',p['name']),P('Subtitle',p['title'])]),gap=5)
+    d.row((3,3,[P('Summary',p['summary'])]),[(1,2,contact(d))],gap=20)
     j=[job(q) for q in p['jobs']]; x=p['extras']; two=lambda q:[H(q[0],1)]+stack([split(t,y) for t,y in q[1]],int(bool(q[1][0][1])))
     d.row((1,4,[H('Experience')]),gap=1)
     d.row((4,4,j[3]),[(i+1,i+1,j[i]) for i in range(3)],gap=4)
     d.row((4,4,stack([two(q) for q in x[1:]],2)),[(1,1,[H('Education',1)]+edu(p['education'][0])),(2,2,[H('Skills',1)]+skill_list(d)),(3,3,two(x[0]))]); return d
-def threshold():          # hairline doorways, dates on the right
-    d=new(8,'Work Sans',size=8.5,name=dict(font='Work Sans ExtraLight',cap=2,lines=5,track=20,caps=True),Heading_1=dict(font='Work Sans Bold')); p=d.p; d.air=1
-    d.row((1,6,[P('Title',p['name'])]),gap=1)
-    d.row((1,3,[P('Summary',p['summary'])]),[(4,6,[P('Heading 2',p['title'])]+contact(d))],gap=0)
-    def sec(t,rows):
-        d.row((1,6,[H(t)]),rule=.5,gap=1)
-        for i,(m,dt) in enumerate(rows): d.row((1,3,m),[(4,6,[P('Date',dt)])] if dt else [],gap=2*(i<len(rows)-1)*(len(m)>1))
-    sec('Experience',[(job(j,False),j[3]) for j in p['jobs']]); sec('Education',[(edu(e,False),e[2]) for e in p['education']])
-    sec('Skills',[(skills(d),'')])
-    for x in p['extras']: sec(x[0],[([P('Description',t)],y) for t,y in x[1]])
-    return d
 def cadence():            # steps, roman into italic
-    N=dict(cap=2,lines=4,track=-15); I=dict(font='Newsreader Italic'); d=new(9,'Newsreader',size=9,name=N,Subtitle={**N,**I},Heading_1=I); p=d.p
+    N=dict(cap=2,pt=48.5,lines=4,track=-15); I=dict(font='Newsreader Italic'); d=new(4,'Newsreader',size=8,name=N,Subtitle={**N,**I},Heading_1=I); p=d.p
     d.row((1,6,[P('Title',p['name'])]),gap=0); d.row((2,6,[P('Subtitle',p['title'])]),gap=2)
     d.row((4,6,stack([contact(d),[P('Summary',p['summary'])]])),gap=2)
     beside(d,(3,3),(4,6),gap=2); return d
-def meridian():           # one centred axis, spaced capitals
-    B=dict(font='Newsreader Bold'); d=Doc(10,F('Newsreader',size=9,align='center'),dict(cap=1,lines=3,track=45,caps=True),
-        Heading_1=dict(track=60,caps=True),Heading_2=B,Education=B,Date=dict(font='Newsreader Italic'),Subtitle=dict(font='Newsreader Italic')); p=d.p
-    d.row((1,10,[P('Title',p['name'])]),gap=0)
-    d.row((3,8,stack([[P('Subtitle',p['title'])]+contact(d),[P('Summary',p['summary'])]])),gap=2)
-    for i,k in enumerate('xes+'): d.row((3,8,under(d,k)),gap=3)
+def meridian():           # one centred axis; size, italics and spaced capitals do the work of bold
+    I=dict(font='Sorts Mill Goudy Lining Italic'); R=dict(size=11); d=Doc(5,F('Sorts Mill Goudy Lining',size=9,align='center'),dict(cap=2,pt=30,lines=4,track=40,caps=True),
+        Heading_1=dict(track=74,caps=True),Heading_2=R,Education=R,Date=I,Employer=I,Subtitle={**I,'size':16,'lines':2}); p=d.p
+    d.row((1,10,[P('Title',p['name'])]),gap=3)
+    d.row((4,7,stack([[P('Subtitle',p['title'])],contact(d),[P('Summary',p['summary'])]])),gap=2)
+    for k in 'xes+': d.row((4,7,under(d,k)),gap=3)
     return d
-def quiet():              # one size, three columns hung from one low line, nothing above it
-    d=new(11,'Ronzino',size=8.5); p=d.p; d.drop=22
-    a=stack([[P('Title',p['name']),P('Subtitle',p['title'])],contact(d),[P('Summary',p['summary'])],under(d,'e')],2)
+def quiet():              # bold name and role along the top, three columns hung from one low line
+    d=new(6,'Ronzino',name=dict(font='Ronzino Bold',cap=3,lines=5,track=-35)); p=d.p
+    d.row((5,6,[P('Subtitle',p['title'])]),[(1,4,[P('Title',p['name'])])],gap=24)
+    a=stack([contact(d),[P('Summary',p['summary'])],under(d,'e')],2)
     d.row((5,6,under(d,'s+',lst=True)),[(1,2,a),(3,4,under(d,'x'))]); return d
 def span():               # a name in two halves: the person under one, the work under the other
-    d=new(12,'Hepta Slab',name=dict(font='Hepta Slab ExtraLight',cap=2,lines=4,track=-30),Heading_1=dict(font='Hepta Slab Bold')); p=d.p
+    d=new(7,'Hepta Slab',name=dict(font='Hepta Slab ExtraLight',cap=2,pt=38,lines=4,track=0,caps=True),Heading_1=dict(font='Hepta Slab Bold')); p=d.p
     d.split=6; d.row((1,10,[P('Title',p['name'].replace(' ','\t'))]),gap=15)
     a=stack([[P('Heading 2',p['title'])]+contact(d),[P('Summary',p['summary'])],under(d,'es+')],3)
     d.row((6,10,under(d,'x')),[(1,4,a)]); return d
-def corner():             # work down one side; name in the top corner of the other, training at its foot
-    G=dict(color=GREY); B=dict(font='BDO Grotesk Bold'); d=new(13,'BDO Grotesk',size=9,name=dict(**B,cap=3,lines=5,track=-30),Heading_1=B,Date=G); p=d.p
+def corner():             # name top left, training at its foot, work down the right
+    G=dict(color=GREY); B=dict(font='BDO Grotesk Bold'); d=new(8,'BDO Grotesk',size=8,name=dict(**B,cap=3,pt=58.5,lines=5,track=-30),Heading_1=B,Date=G); p=d.p
     top=[P('Title',p['name'],2),P('Heading 2',p['title'])]+contact(d)+[P('Summary',p['summary'])]; top[-2]['after']=1
-    d.row((1,2,under(d,'x')),[(3,4,top,0,True),(3,3,under(d,'e+'),36,True),(4,4,under(d,'s',lst=True),36,True)]); return d
-ALL=[fulcrum,signal,interval,plinth,verso,ledger,monolith,overture,threshold,cadence,meridian,quiet,span,corner]
+    d.row((3,4,under(d,'x')),[(1,2,top,0,True),(1,1,under(d,'e+'),36,True),(2,2,under(d,'s',lst=True),36,True)]); return d
+ALL=[fulcrum,signal,ledger,overture,cadence,meridian,quiet,span,corner]

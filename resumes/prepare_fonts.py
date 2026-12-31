@@ -40,15 +40,25 @@ def split(pk,fam,wt,sty,sl='normal'):
 def google(pk,src,fam,wt,sty):
     d=f'{HERE}/fonts/{pk}'; os.makedirs(d,exist_ok=True)   # copied unchanged
     shutil.copy(f'{N}/{pk}/package/{src}.ttf',f"{d}/{(fam+'-'+sty).replace(' ','')}.ttf"); shutil.copy(f'{N}/{pk}/package/LICENSE_FONT',d+'/OFL.txt')
-for w,s in((400,'Regular'),(700,'Bold')): split('bdo-grotesk','BDO Grotesk',w,s); split('ronzino','Ronzino',w,s)
-for pk,src,fam in(('newsreader','Newsreader','Newsreader'),('geist','Geist','Geist'),('host-grotesk','HostGrotesk','Host Grotesk')):
-    for w,s in((400,'Regular'),(700,'Bold')): google(pk,f'{w}{s}/{src}_{w}{s}',fam,w,s)
-google('newsreader','400Regular_Italic/Newsreader_400Regular_Italic','Newsreader',400,'Italic')
-# display weights and the more characterful families, for names
-for pk,src,fam,styles in(('geist','Geist','Geist',((900,'Black'),(300,'Light'))),('host-grotesk','HostGrotesk','Host Grotesk',((300,'Light'),)),
-        ('manrope','Manrope','Manrope',((300,'Light'),(400,'Regular'),(700,'Bold'),(800,'ExtraBold'))),('work-sans','WorkSans','Work Sans',((200,'ExtraLight'),(400,'Regular'),(700,'Bold'))),('hepta-slab','HeptaSlab','Hepta Slab',((200,'ExtraLight'),(400,'Regular'),(700,'Bold'))),
-        ('bricolage-grotesque','BricolageGrotesque','Bricolage Grotesque',((800,'ExtraBold'),(400,'Regular'),(700,'Bold')))):
-    for w,s in styles: google(pk,f'{w}{s}/{src}_{w}{s}',fam,w,s)
-# Geist Serif: from the official "geist" npm package (unpacked in gs/), unpacked from woff2 and named for Word
-f=TTFont(f'{N}/gs/package/dist/fonts/geist-serif/GeistSerif-Regular.woff2'); f.flavor=None; to_ttf(f)
-d=f'{HERE}/fonts/geist-serif'; os.makedirs(d,exist_ok=True); f.save(f"{d}/{names(f,'Geist Serif','Regular',400)}.ttf"); shutil.copy(f'{N}/gs/package/LICENSE.txt',d+'/OFL.txt')
+def geist_serif():        # from the official "geist" npm package (unpacked in gs/), unpacked from woff2 and named for Word
+    f=TTFont(f'{N}/gs/package/dist/fonts/geist-serif/GeistSerif-Regular.woff2'); f.flavor=None; to_ttf(f)
+    d=f'{HERE}/fonts/geist-serif'; os.makedirs(d,exist_ok=True); f.save(f"{d}/{names(f,'Geist Serif','Regular',400)}.ttf"); shutil.copy(f'{N}/gs/package/LICENSE.txt',d+'/OFL.txt')
+def goudy():              # Sorts Mill Goudy with its lining numerals as the default, under a new name (OFL, no reserved name)
+    d=f'{HERE}/fonts/sorts-mill-goudy'; os.makedirs(d,exist_ok=True)
+    for src,sty in(('400Regular','Regular'),('400Regular_Italic','Italic')):
+        f=TTFont(f'{N}/sorts-mill-goudy/package/{src}/SortsMillGoudy_{src}.ttf')
+        for t in f['cmap'].tables:
+            for u in range(48,58):
+                g=t.cmap.get(u)
+                if g and g+'.lining' in f.getGlyphSet(): t.cmap[u]=g+'.lining'
+        u=f['head'].unitsPerEm; h,o=f['hhea'],f['OS/2']      # line height 1.22, so apps that ignore the leading still space it as drawn
+        h.ascent=o.sTypoAscender=o.usWinAscent=round(.94*u); h.descent=o.sTypoDescender=-round(.28*u); o.usWinDescent=round(.28*u); h.lineGap=o.sTypoLineGap=0
+        f.save(f"{d}/{names(f,'Sorts Mill Goudy Lining',sty,400)}.ttf")
+    shutil.copy(f'{N}/sorts-mill-goudy/package/LICENSE_FONT',d+'/OFL.txt')
+if __name__=='__main__':
+    for w,s in((400,'Regular'),(700,'Bold')): split('bdo-grotesk','BDO Grotesk',w,s); split('ronzino','Ronzino',w,s)
+    for pk,src,fam,styles in(('newsreader','Newsreader','Newsreader',((400,'Regular'),(700,'Bold'))),('geist','Geist','Geist',((300,'Light'),(400,'Regular'),(700,'Bold'))),
+            ('manrope','Manrope','Manrope',((300,'Light'),(400,'Regular'),(700,'Bold'),(800,'ExtraBold'))),('hepta-slab','HeptaSlab','Hepta Slab',((200,'ExtraLight'),(400,'Regular'),(700,'Bold')))):
+        for w,s in styles: google(pk,f'{w}{s}/{src}_{w}{s}',fam,w,s)
+    google('newsreader','400Regular_Italic/Newsreader_400Regular_Italic','Newsreader',400,'Italic')
+    geist_serif(); goudy()

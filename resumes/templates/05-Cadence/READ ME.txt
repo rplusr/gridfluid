@@ -1,0 +1,16 @@
+05 Cadence
+Name, role, heading, text: each voice enters one step later than the last.
+
+WORD       Open 05-Cadence.docx and type over the text. The fonts are embedded.
+           Headings sit in frames beside the text: click one and type as normal.
+           If another app substitutes them, install the files in "Document fonts".
+INDESIGN   Open 05-Cadence.idml, then File > Save As to get an .indd.
+           InDesign loads "Document fonts" by itself if it stays beside the file.
+APPLYING   Send the .docx, or export a PDF from it. Never send a scan or a picture.
+           Keep the section names (Experience, Education, Skills): software looks for them.
+EDITING    Use the named styles. To add a job, copy a whole job and type over it.
+           For a longer name, lower the size of the Title style.
+
+GRID       A4, 6 columns x 11 rows, gutter 24 pt, baseline 12 pt
+           Margins: top 36, right 36.1, bottom 25.9, left 36 pt
+FONTS      Newsreader, Newsreader Bold, Newsreader Italic. SIL Open Font License, included. Free for commercial use.

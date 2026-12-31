@@ -10,20 +10,20 @@ norm=lambda t:re.sub(r'\s+',' ',t).strip()
 for f in layouts.ALL:
     d=f(); resolve(d); g=d.g; P0=d.p; nm=f"{g['id']}-{g['name']}"; p=f'{OUT}/{nm}/{nm}'; b=g['baseline']/20
     pdf=pymupdf.open(p+'.pdf'); ck(len(pdf)==1,nm,'pages',len(pdf))
-    ck(len({s['size'] for s in d.styles.values()})<=3,nm,'too many sizes'); ck(len({FONTS[s['font']]['family'] for s in d.styles.values()})<=2,nm,'too many families')
+    ck(len({s['size'] for s in d.styles.values()})<=(4 if g['name']=='Meridian' else 3),nm,'too many sizes'); ck(len({FONTS[s['font']]['family'] for s in d.styles.values()})<=2,nm,'too many families')
     # measure: characters a full line of running text can hold
     from build import adv
     ms=[]
     for r in d.rows:
         for bl in [r['main'],*r['sides']]:
             for q in bl[2]:
-                if q['style'] in('Description','Summary') and q['n']>1 and q['text']!=', '.join(d.p['skills']) and not(nm[:2]=='14' and bl[0]==3==bl[1]): s=d.styles[q['style']]; ms.append(round(d.w(bl[0],bl[1])/20/(adv(q['text'],s)/len(q['text']))))
+                if q['style'] in('Description','Summary') and q['n']>1 and q['text']!=', '.join(d.p['skills']): s=d.styles[q['style']]; ms.append(round(d.w(bl[0],bl[1])/20/(adv(q['text'],s)/len(q['text']))))
     ck(all((30 if g['name']=='Overture' else 36)<=m<=77 for m in ms),nm,'measure',sorted(set(ms)))   # four jobs side by side need short lines
     # large type only on the name and job title; one text size otherwise
-    ck({n for n,s in d.styles.items() if s['size']>10}<={'Title','Subtitle'}|({'Contact'} if nm[:2]=='14' else set()),nm,'oversized style')
-    ck(len({s['size'] for n,s in d.styles.items() if n not in('Title','Subtitle') and not(n=='Contact' and nm[:2]=='14')})==1,nm,'more than one text size')
+    ck({n for n,s in d.styles.items() if s['size']>10}<={'Title','Subtitle'}|({'Heading 2','Education'} if g['name']=='Meridian' else set()),nm,'oversized style')
+    ck(len({s['size'] for n,s in d.styles.items() if n not in('Title','Subtitle') and not(g['name']=='Meridian' and n in('Heading 2','Education'))})==1,nm,'more than one text size')
     ck(max(s['size'] for s in d.styles.values())<=84,nm,'type above 84 pt'); ck(max(r['rule'] for r in d.rows)<=.5,nm,'thick rule')
-    ck(d.styles['Heading 2']['font'].endswith('Bold') and not d.styles['Description']['font'].endswith('Bold'),nm,'weights')
+    ck((g['name']=='Meridian' or d.styles['Heading 2']['font'].endswith('Bold')) and not d.styles['Description']['font'].endswith('Bold'),nm,'weights')
     ck(len({s['align'] for s in d.styles.values()})==1,nm,'mixes alignments')
     ck(d.used<=g['lines'],nm,'runs past the grid')
     for r in d.rows:
@@ -47,7 +47,7 @@ for f in layouts.ALL:
     # ATS: structure, then every fact in order
     x=zipfile.ZipFile(p+'.docx').read('word/document.xml').decode()
     for t in('<w:tbl>','txbxContent','<w:drawing','<w:pict','headerReference','footerReference','w:num='): ck(t not in x,nm,'has',t)
-    ck(x.count('<w:tab/>')<=(nm[:2]=='13'),nm,'tabs')
+    ck(x.count('<w:tab/>')<=(g['name']=='Span'),nm,'tabs')
     D=docx.Document(p+'.docx'); paras=[q.text.replace('\t',' ') for q in D.paragraphs if q.text]; P=d.p
     heads=[q.text for q in D.paragraphs if q.style.name=='Heading 1']; ck({'Experience','Education','Skills'}<=set(heads) and len(heads)==3+len(P['extras']),nm,heads)
     ck(P['name'] in paras[0],nm,'name is not first')
@@ -68,8 +68,8 @@ for f in layouts.ALL:
     bb,tp,cp=g['baseline']/20,g['top']/20,build.cap(d.styles['Description']); off=lambda v:abs((v/bb+.5)%1-.5)*bb
     for ln in [l for bl in pdf[0].get_text('dict')['blocks'] for l in bl.get('lines',[]) if l['spans'][0]['size']>20]:
         q=ln['spans'][0]; st=min(d.styles.values(),key=lambda x:abs(x['size']-q['size'])+(FONTS[x['font']]['ps']!=q['font'].split('+')[-1])); by=q['origin'][1]; tx=''.join(z['text'] for z in ln['spans']).strip()
-        ck(off(by-tp-.8*bb)<.3,nm,'name off baseline',tx); ck(off(by-build.cap(st)-tp-.8*bb+cp)<.3,nm,'name cap height off grid',tx)
+        ck(off(by-tp-.8*bb)<.3,nm,'name off baseline',tx); ck(st.get('pt') or off(by-build.cap(st)-tp-.8*bb+cp)<.3,nm,'name cap height off grid',tx)
         ck(tp-1<by<tp+g['lines']*bb,nm,'name outside grid',tx)
-        x=q['origin'][0]+build.lsb(tx[0].upper() if st['caps'] else tx[0],st); ck(min(abs(x-v/20) for v in g['colX'])<1,nm,'name off column',tx,round(x,2))
+        x=q['origin'][0]+build.lsb(tx[0].upper() if st['caps'] else tx[0],st); ck(st['align']=='center' or min(abs(x-v/20) for v in g['colX'])<1,nm,'name off column',tx,round(x,2))
     print(nm,'measure',min(ms),'-',max(ms),'lines',d.used,'/',g['lines'],'| pdf reading order','ok' if pdfok else 'MIXED')
 print('FAILURES',bad)

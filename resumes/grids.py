@@ -13,22 +13,17 @@ W, H = 11906, 16838
 SPEC = [
  ("01","Fulcrum",  11, 2, 2, 2,  6,12, 5, 4, "Balance is not symmetry. Name faces title, job faces job, and everything hangs from the line between them."),
  ("02","Signal",   12, 2, 3, 4,  7, 8, 7, 4, "Say it once across the whole page. First name over the facts, last name over the work."),
- ("03","Interval", 12, 3, 2, 2,  8, 8, 7, 3, "Eight narrow beats: two for the date, four for the work, two silent."),
- ("04","Plinth",   12, 3, 3, 3,  6, 9, 6, 3, "Weight belongs at the base. The name is the ground the page stands on."),
- ("05","Verso",    13, 4,12, 4,  6, 8, 6, 2, "A page remembers its spine. One deep margin gives the text a wall to lean on."),
- ("06","Ledger",   11, 3, 2, 2, 12,12, 5, 7, "Facts deserve ruling. When, where and what each keep a column."),
- ("07","Monolith", 11, 3, 3, 3,  4, 8, 8, 3, "Name and title, one block with no gaps. Everything else is carried underneath it."),
- ("08","Overture", 12, 4, 2, 2,  4, 9, 6, 2, "Open wide in black and grey, then lay a whole career side by side."),
- ("09","Threshold",12, 4, 4, 4,  6, 7, 8, 1, "Every section is a doorway. A single hairline marks where you step through."),
- ("10","Cadence",  13, 3, 3, 3,  6,10, 5, 4, "Name, role, heading, text: each voice enters one step later than the last."),
- ("11","Meridian", 12, 4, 9, 9, 10, 7, 8, 3, "A centre is a decision. Everything keeps to one axis."),
- ("12","Quiet",    12, 3, 2, 3,  6, 9, 6, 4, "One size, one line to hang from, three columns. The empty top is the loudest part."),
- ("13","Span",     11, 3, 3, 3, 10, 9, 7, 4, "A name in two halves, and a page that follows it: the person on one side, the work on the other."),
- ("14","Corner",   12, 3, 3, 3,  4, 9, 6, 3, "The work runs down one side. Who I am and what I know hold two corners of the other, and the space between stays open."),
+ ("03","Ledger",   11, 3, 2, 2, 12,12, 5, 7, "Facts deserve ruling. When, where and what each keep a column."),
+ ("04","Overture", 11, 4, 2, 2,  4,10, 6, 2, "Open wide in black and grey, then lay a whole career side by side."),
+ ("05","Cadence",  12, 3, 3, 3,  6,11, 5, 4, "Name, role, heading, text: each voice enters one step later than the last."),
+ ("06","Meridian", 11, 4, 5, 5, 10,10, 6, 3, "A centre is a decision. Everything keeps to one axis."),
+ ("07","Quiet",    11, 3, 2, 3,  6,10, 6, 4, "Say the name once, then leave it alone. Everything else hangs from one low line."),
+ ("08","Span",     11, 3, 3, 3, 10, 9, 7, 4, "A name in two halves, and a page that follows it: the person on one side, the work on the other."),
+ ("09","Corner",   12, 3, 3, 3,  4, 9, 6, 3, "Who I am and what I know hold two corners of one side. The work runs down the other, and the space between stays open."),
 ]
 
 # gutters in baselines: one by default, wider where blocks of text sit side by side
-GUTTER = {'01':2,'02':2,'04':2,'05':1,'07':3,'08':2,'09':2,'10':2,'12':2,'13':2,'14':3}
+GUTTER = {'01': 2, '02': 2, '04': 2, '05': 2, '07': 2, '08': 2, '09': 3}
 
 def build(s):
     i,name,lead,top,l,r,cols,rows,k,tc,phil = s
