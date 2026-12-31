@@ -18,14 +18,20 @@ for f in layouts.ALL:
         for bl in [r['main'],*r['sides']]:
             for q in bl[2]:
                 if q['style'] in('Description','Summary') and q['n']>1 and q['text']!=', '.join(d.p['skills']) and not(nm[:2]=='14' and bl[0]==3==bl[1]): s=d.styles[q['style']]; ms.append(round(d.w(bl[0],bl[1])/20/(adv(q['text'],s)/len(q['text']))))
-    ck(all(36<=m<=77 for m in ms),nm,'measure',sorted(set(ms)))
+    ck(all((30 if g['name']=='Overture' else 36)<=m<=77 for m in ms),nm,'measure',sorted(set(ms)))   # four jobs side by side need short lines
     # large type only on the name and job title; one text size otherwise
     ck({n for n,s in d.styles.items() if s['size']>10}<={'Title','Subtitle'}|({'Contact'} if nm[:2]=='14' else set()),nm,'oversized style')
     ck(len({s['size'] for n,s in d.styles.items() if n not in('Title','Subtitle') and not(n=='Contact' and nm[:2]=='14')})==1,nm,'more than one text size')
     ck(max(s['size'] for s in d.styles.values())<=84,nm,'type above 84 pt'); ck(max(r['rule'] for r in d.rows)<=.5,nm,'thick rule')
-    ck(d.styles['Heading 2']['font'].endswith('Bold') and not d.styles['Heading 1']['font'].endswith('Bold') and not d.styles['Description']['font'].endswith('Bold'),nm,'weights')
+    ck(d.styles['Heading 2']['font'].endswith('Bold') and not d.styles['Description']['font'].endswith('Bold'),nm,'weights')
     ck(len({s['align'] for s in d.styles.values()})==1,nm,'mixes alignments')
     ck(d.used<=g['lines'],nm,'runs past the grid')
+    for r in d.rows:
+        for bl in [r['main'],*r['sides']]:
+            for q in bl[2]:
+                st=d.styles[q['style']]
+                if st['size']>20:
+                    for L in build.lines_of(q['text'],st,d.w(bl[0],bl[1])): ck(build.adv(L.upper() if st['caps'] else L,st)<build.slack(d,bl[0],bl[1])/20-3,nm,'big type too tight in its frame',L)
     # measured in the PDF: text baselines share one phase, left edges sit on columns, predicted line count is right
     ph={}; last=0; ts=d.styles['Normal']['size']; xs=[x/20 for x in g['colX']]; off=[]; size=d.styles['Normal']['align']
     for bl in pdf[0].get_text('dict')['blocks']:

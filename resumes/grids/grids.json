@@ -37,7 +37,7 @@
   ],
   "textCol": 4,
   "textX": 6173,
-  "philosophy": "Balance is not symmetry. Two weights of one size face each other, and the page turns on the space between."
+  "philosophy": "Balance is not symmetry. Name faces title, job faces job, and everything hangs from the line between them."
  },
  {
   "id": "02",
@@ -275,14 +275,14 @@
   "bottom": 998,
   "left": 480,
   "right": 482,
-  "gutter": 240,
+  "gutter": 480,
   "cols": 4,
-  "colWidth": 2556,
+  "colWidth": 2376,
   "colX": [
    480,
-   3276,
-   6072,
-   8868
+   3336,
+   6192,
+   9048
   ],
   "rows": 9,
   "fieldLines": 6,
@@ -299,8 +299,8 @@
    14400
   ],
   "textCol": 2,
-  "textX": 3276,
-  "philosophy": "Open wide in black and grey, then settle into the middle of the page."
+  "textX": 3336,
+  "philosophy": "Open wide in black and grey, then lay a whole career side by side."
  },
  {
   "id": "09",
@@ -525,6 +525,6 @@
   ],
   "textCol": 3,
   "textX": 6312,
-  "philosophy": "Two corners speak: who I am at the top, how to reach me at the foot. The work fills the other side."
+  "philosophy": "The work runs down one side. Who I am and what I know hold two corners of the other, and the space between stays open."
  }
 ]

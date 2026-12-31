@@ -39,6 +39,9 @@ def shift(s,ratio=.8):
 def pull(p,s):
     """hang the side bearing of big type so its stem meets the margin"""
     return round(lsb(p['text'][0],s)*20) if s['size']>=14 and s['align']=='left' else 0
+def slack(d,a,z):
+    """a name's frame may run into the empty gutter beside it, for apps that ignore tight letter spacing"""
+    return d.w(a,z)+(d.x(z+1)-d.x(z)-d.g['colWidth']-20 if z<d.g['cols'] else 0)
 def resolve(d):
     """fit names, then give every block its place: y in baselines from the top margin"""
     t=d.styles['Title']; name=d.p['name']
@@ -59,7 +62,7 @@ def resolve(d):
                 s=d.styles[p['style']]; L=lines_of(p['text'],s,d.w(bl[0],bl[1])); p['n']=len(L); p['pull2']=pull(dict(text=L[1]),s) if len(L)>1 else None; bl_h+=p['n']*s['lines']+p['after']
             r.setdefault('h',[]).append(bl_h)
         full=max(h for h,bl in zip(r['h'],[r['main'],*r['sides']]) if len(bl)<5); r['tail']=full-r['h'][0]+r['gap']; y+=full+r['gap']; r['end']=r['y']+full
-    d.used=d.rows[-1]['end']
+    d.used=max([d.rows[-1]['end']]+[r['y']+h for r in d.rows for h in r['h']])
     for r in d.rows:                      # typographic lint: a last line should not be one stranded word
         for bl in [r['main'],*r['sides']]:
             for p in bl[2]:
@@ -110,7 +113,7 @@ def docx(d,path):
         if r['rule']: ps+=f'<w:p><w:pPr><w:pStyle w:val="Rule"/><w:ind w:left="{d.x(r["rule_from"])}"/></w:pPr></w:p>'
         for a,z,pp,*o in r['sides']:
             fr=f'<w:framePr w:w="{d.w(a,z)}" w:wrap="around" w:vAnchor="text" w:hAnchor="margin" w:x="{d.x(a) or 1}" w:y="{(o[0] if o else 0)*b or 1}"/>'
-            if big(pp[0]) and not m0.get('cap'): fr=f'<w:framePr w:w="{d.w(a,z)}" w:wrap="around" w:vAnchor="page" w:hAnchor="margin" w:x="{d.x(a) or 1}" w:y="{T0+round(shift(d.styles[pp[0]["style"]])*b)}"/>'
+            if big(pp[0]) and not m0.get('cap'): fr=f'<w:framePr w:w="{slack(d,a,z)}" w:wrap="around" w:vAnchor="page" w:hAnchor="margin" w:x="{d.x(a) or 1}" w:y="{T0+round(shift(d.styles[pp[0]["style"]])*b)}"/>'
             ps+=''.join(para(p,0,0,p['after']-(shift(d.styles[p['style']]) if big(p) and i+1<len(pp) and not big(pp[i+1]) else 0),fr) for i,p in enumerate(pp))
             if d.foot and r is d.rows[0]: ps+=foot; foot=''
         a,z,pp=r['main']
@@ -185,7 +188,7 @@ def idml(d,path):
             if '\t' in bl[2][0]['text']:      # name split across the page: one frame each
                 q=bl[2][0]; u,v=q['text'].split('\t')
                 frame(d.x(bl[0]),d.w(bl[0],d.split-1),Y0+r['y']*b,(hh+3)*b,[{**q,'text':u}]); frame(d.x(d.split),d.w(d.split,bl[1]),Y0+r['y']*b,(hh+3)*b,[{**q,'text':v}]); continue
-            frame(d.x(bl[0]),d.w(bl[0],bl[1]),Y0+(r['y']+(bl[3] if len(bl)>3 else 0))*b,(hh-(bl[3] if len(bl)>3 else 0)+(3 if d.styles[bl[2][0]['style']]['size']>=14 else 1))*b,bl[2])
+            frame(d.x(bl[0]),slack(d,bl[0],bl[1]) if all(d.styles[q['style']]['size']>20 for q in bl[2]) else d.w(bl[0],bl[1]),Y0+(r['y']+(bl[3] if len(bl)>3 else 0))*b,(hh-(bl[3] if len(bl)>3 else 0)+(3 if d.styles[bl[2][0]['style']]['size']>=14 else 1))*b,bl[2])
     if d.foot:
         n=sum(d.styles[q['style']]['lines'] for q in d.foot); k=g['lines']      # last line of the grid
         [q.setdefault('n',1) for q in d.foot]; frame(0,W-g['left']-g['right'] if d.foot[0]['style']=='Title' else d.w(1,2),Y0+(k-n)*b,(n+2)*b,d.foot,n)
