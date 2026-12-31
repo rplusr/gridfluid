@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nine resume templates</title>
+<meta name="claude:search" content="A gallery of nine black and white resume and CV templates in a three-column grid. Roll over a page and it tilts towards the pointer, open it to read it large, or download it as a zip with Word, InDesign and PDF files and its fonts. Black background, white Swiss-style type.">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:BDO;src:url(BDOGrotesk-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:BDO;src:url(BDOGrotesk-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{background:#000}
+body{--gut:clamp(16px,2.6vw,44px);color-scheme:dark;background:#000;color:#fff;font:400 14px/1.4 BDO,"Helvetica Neue",Arial,sans-serif;padding:clamp(14px,1.6vw,28px) max(16px,1.8vw) 40px;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,.all{font-weight:700;letter-spacing:-.045em;line-height:.88}
+h1{font-size:clamp(54px,13.4vw,260px)}
+h1 span{display:block;margin-left:-.066em}
+h1 span+span{margin-left:-.022em}
+.row,main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gut)}
+.row{padding:clamp(28px,4vw,72px) 0 clamp(48px,6vw,110px)}
+.row p,article p{max-width:34ch;text-wrap:pretty}
+main{row-gap:clamp(64px,8vw,150px)}
+article{display:flex;flex-direction:column;align-items:flex-start}
+h2{font-size:clamp(28px,5vw,96px);margin:clamp(28px,3vw,56px) 0 .3em -.045em}
+article p{margin-bottom:18px;flex:1}
+/* rollover */
+.stage{display:block;width:100%;aspect-ratio:1654/2339;padding:0;border:0;background:none;perspective:1100px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.stage:focus-visible{outline:2px solid #fff;outline-offset:8px}
+.on{position:relative;z-index:2}
+.sheet{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;pointer-events:none}
+.sheet>*{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sheet>img:first-child{background:#fff}
+.shade{opacity:0}
+/* buttons */
+.get{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;background:#fff;color:#000;font-weight:700;text-decoration:none;transition:background .2s}
+.get:hover{background:#bdbdbd}
+a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+footer{padding-top:clamp(80px,11vw,200px)}
+.all{display:inline-block;font-size:clamp(54px,13.4vw,260px);color:#fff;text-decoration:none;margin-left:-.066em;transition:color .2s}
+.all:hover{color:#8a8a8a}
+footer p{margin-top:24px}
+#msg{position:fixed;left:16px;bottom:16px;z-index:9;background:#fff;color:#000;padding:12px 16px;max-width:calc(100vw - 32px)}
+#msg:empty{display:none}
+/* large view */
+dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:#000;color:#fff;overflow:auto}
+dialog nav{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:12px max(16px,1.8vw);background:#000}
+dialog button{min-height:44px;padding:0 4px;border:0;background:none;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.big{position:relative;width:min(1000px,100% - 32px);margin:8px auto 40px;aspect-ratio:1654/2339;background:#fff}
+.big img{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:599px){main,.row{grid-template-columns:minmax(0,1fr)}.row{row-gap:14px}h2{font-size:54px}}
+</style>
+</head>
+<body>
+<header>
+<h1><span>Nine resume</span> <span>templates</span></h1>
+<div class="row">
+<p>Each download has a Word file, an InDesign file, a PDF and the fonts. A4, black and white.</p>
+<p>Type over the sample text. A long career may need a second page.</p>
+<p>Applying online? Send the Word version. It keeps your jobs in the right order.</p>
+</div>
+</header>
+<main></main>
+<footer>
+<a class="all" href="files/all-resumes.zip" download>Download all</a>
+<p>The people and employers on these pages are made up.</p>
+</footer>
+<dialog aria-label="Large view"><nav><button type="button" id="close">Close</button><a class="get" download>Download</a></nav><div class="big"></div></dialog>
+<div id="msg" role="status"></div>
+<script>
+{
+const T=[
+ ["Fulcrum","Name and title share the top line. Jobs sit in pairs between fine rules. BDO Grotesk."],
+ ["Signal","The name runs margin to margin. Dates on the left, work on the right. Ronzino."],
+ ["Ledger","A ruled table with a column each for dates, roles and detail. Geist Serif and Geist."],
+ ["Overture","Four jobs side by side, with a wide gap above them. Manrope."],
+ ["Cadence","The job title steps in from the name, and the text steps in again. Newsreader."],
+ ["Meridian","Centred from top to bottom, with italics instead of bold. Sorts Mill Goudy."],
+ ["Quiet","A bold name, then nothing until halfway down the page. Ronzino."],
+ ["Span","First name over your details, last name over your work. Hepta Slab."],
+ ["Corner","A stacked name top left, with work down the right side. BDO Grotesk."]];
+const $=s=>document.querySelector(s), id=n=>n.toLowerCase();
+const pics=(n,lazy)=>`<img src="pages/${id(n)}.webp" alt="${n} resume template"${lazy}><img src="pages/${id(n)}-name.webp" alt=""${lazy}>`;
+$('main').innerHTML=T.map(([n,t],i)=>`<article><button class="stage" type="button" data-n="${n}" aria-label="View ${n} large"><span class="sheet">${pics(n,i>2?' loading="lazy"':'')}<span class="shade"></span></span></button><h2>${n}</h2><p>${t}</p><a class="get" href="files/${id(n)}.zip" download aria-label="Download ${n}">Download</a></article>`).join('');
+
+// Rollover: the sheet lifts and leans towards the pointer, its name floats above it, and light follows the pointer.
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+for(const s of document.querySelectorAll('.stage')){
+  const sheet=s.firstChild,[,name,shade]=sheet.children,now={x:0,y:0,l:0},to={x:0,y:0,l:0};let raf=0,last=0;
+  const draw=t=>{
+    const k=1-Math.exp(-Math.min(t-last,50)/90);last=t;let busy=false;
+    for(const a in now){now[a]+=(to[a]-now[a])*k;if(Math.abs(to[a]-now[a])>.001)busy=true;else now[a]=to[a]}
+    const {x,y,l}=now;
+    sheet.style.transform=l||x||y?`translateZ(${l*30}px) rotateX(${-y*11}deg) rotateY(${x*13}deg)`:'';
+    name.style.transform=l?`translate3d(${x*4}px,${y*3+l*3}px,${l*18}px)`:'';
+    shade.style.opacity=l;
+    shade.style.background=`radial-gradient(circle at ${50+x*50}% ${50+y*50}%,transparent 15%,rgba(0,0,0,.26) 110%)`;
+    if(busy)raf=requestAnimationFrame(draw);else{raf=0;if(!to.l)s.parentNode.classList.remove('on')}
+  };
+  const go=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(draw)}};
+  const aim=e=>{if(still.matches)return;const r=s.getBoundingClientRect(),c=v=>Math.max(-1,Math.min(1,v));
+    to.x=c((e.clientX-r.left)/r.width*2-1);to.y=c((e.clientY-r.top)/r.height*2-1);to.l=1;s.parentNode.classList.add('on');go()};
+  const rest=()=>{to.x=to.y=to.l=0;go()};
+  s.addEventListener('pointerenter',aim);s.addEventListener('pointermove',aim);
+  for(const e of['pointerleave','pointercancel','blur'])s.addEventListener(e,rest);
+  s.addEventListener('focus',()=>{if(s.matches(':focus-visible')&&!still.matches){to.l=1;s.parentNode.classList.add('on');go()}});
+  s.addEventListener('click',()=>{const n=s.dataset.n;$('.big').innerHTML=pics(n,'');const a=$('dialog .get');a.href=`files/${id(n)}.zip`;a.setAttribute('aria-label','Download '+n);$('dialog').showModal();$('dialog').scrollTop=0});
+}
+$('#close').addEventListener('click',()=>$('dialog').close());
+
+// Inside Claude's viewer plain download links are blocked, so hand the file over instead. Elsewhere the links just work.
+if(window.claude?.use){
+  let timer;const say=t=>{const m=$('#msg');($('dialog').open?$('dialog'):document.body).append(m);m.textContent=t;clearTimeout(timer);timer=setTimeout(()=>m.textContent='',5000)};
+  const dl=window.claude.use('downloads');
+  document.addEventListener('click',async e=>{
+    const a=e.target.closest('a[download]');if(!a)return;e.preventDefault();say('Getting the file');
+    try{const d=await dl;if(!d)return say('Downloads are not available in this view.');
+      const r=await fetch(a.getAttribute('href'));if(!r.ok)throw 0;
+      await d.save({filename:a.getAttribute('href').split('/').pop(),data:await r.blob()});say('')}
+    catch{say('The file was not saved. Try again.')}
+  });
+}
+}
+</script>
+</body>
+</html>
