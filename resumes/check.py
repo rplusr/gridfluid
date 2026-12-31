@@ -1,4 +1,5 @@
 """Independent checks on the built files. python3 check.py"""
+import build
 import re,zipfile,pymupdf,docx,layouts,subprocess
 from build import OUT,resolve,FONTS
 bad=0
@@ -57,5 +58,12 @@ for f in layouts.ALL:
     for i,j in enumerate(P['jobs']):
         q=low.find(j[4][0][:22].lower()); ck(cuts[i]<q<cuts[i+1],nm,'pdf splits job',j[0]); dt=low.find(j[3].lower()); ck(prev<dt<cuts[i+1],nm,'pdf misplaces date',j[3]); prev=q
     ck(pdfok,nm,'pdf order')
+    # large type stands on the grid: baseline on a text baseline, capitals level with a text cap height, stem on a column
+    bb,tp,cp=g['baseline']/20,g['top']/20,build.cap(d.styles['Description']); off=lambda v:abs((v/bb+.5)%1-.5)*bb
+    for ln in [l for bl in pdf[0].get_text('dict')['blocks'] for l in bl.get('lines',[]) if l['spans'][0]['size']>20]:
+        q=ln['spans'][0]; st=min(d.styles.values(),key=lambda x:abs(x['size']-q['size'])+('Italic' in q['font'])*('Italic' not in x['font'])+('Italic' not in q['font'])*('Italic' in x['font'])); by=q['origin'][1]; tx=''.join(z['text'] for z in ln['spans']).strip()
+        ck(off(by-tp-.8*bb)<.3,nm,'name off baseline',tx); ck(off(by-build.cap(st)-tp-.8*bb+cp)<.3,nm,'name cap height off grid',tx)
+        ck(tp-1<by<tp+g['lines']*bb,nm,'name outside grid',tx)
+        x=q['origin'][0]+build.lsb(tx[0].upper() if st['caps'] else tx[0],st); ck(min(abs(x-v/20) for v in g['colX'])<1,nm,'name off column',tx,round(x,2))
     print(nm,'measure',min(ms),'-',max(ms),'lines',d.used,'/',g['lines'],'| pdf reading order','ok' if pdfok else 'MIXED')
 print('FAILURES',bad)

@@ -21,7 +21,7 @@ SPEC = [
  ("08","Overture", 12, 4, 2, 2,  4, 9, 6, 2, "Open wide in black and grey, then settle into the middle of the page."),
  ("09","Threshold",12, 4, 4, 4,  6, 7, 8, 1, "Every section is a doorway. A single hairline marks where you step through."),
  ("10","Cadence",  13, 3, 3, 3,  6,10, 5, 4, "Name, role, heading, text: each voice enters one step later than the last."),
- ("11","Meridian", 13, 5, 6, 6,  6, 7, 7, 2, "A centre is a decision. Everything keeps to one axis."),
+ ("11","Meridian", 13, 5, 7, 7, 10, 7, 7, 3, "A centre is a decision. Everything keeps to one axis."),
  ("12","Quiet",    12, 3, 2, 3,  6, 9, 6, 4, "One size, held low on the page. The empty half is the loudest part."),
  ("13","Span",     11, 3, 3, 3, 10, 9, 7, 4, "Two halves of a name, three columns, three different heights. Every edge is a left edge."),
  ("14","Corner",   12, 3, 3, 3,  4, 9, 6, 3, "Two corners speak: who I am at the top, how to reach me at the foot. The work fills the other side."),

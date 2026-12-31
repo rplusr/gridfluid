@@ -379,18 +379,22 @@
   "baseline": 260,
   "top": 1300,
   "bottom": 1238,
-  "left": 1560,
-  "right": 1564,
+  "left": 1820,
+  "right": 1826,
   "gutter": 260,
-  "cols": 6,
-  "colWidth": 1247,
+  "cols": 10,
+  "colWidth": 592,
   "colX": [
-   1560,
-   3067,
-   4574,
-   6081,
-   7588,
-   9095
+   1820,
+   2672,
+   3524,
+   4376,
+   5228,
+   6080,
+   6932,
+   7784,
+   8636,
+   9488
   ],
   "rows": 7,
   "fieldLines": 7,
@@ -404,8 +408,8 @@
    11700,
    13780
   ],
-  "textCol": 2,
-  "textX": 3067,
+  "textCol": 3,
+  "textX": 3524,
   "philosophy": "A centre is a decision. Everything keeps to one axis."
  },
  {
