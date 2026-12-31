@@ -45,7 +45,7 @@ def resolve(d):
     if t['fit']:
         words=[name] if t['fit'] in(2,3) else name.split()   # 1,4: longest word; 2,3: whole name; 3,4: from column 2
         t['size']=int(2*d.w(1 if t['fit']<3 else 2,d.g['cols'])/20/max(adv(w,t,100) for w in words)*100*.975)/2
-    y=0; b=d.g['baseline']
+    y=d.drop; b=d.g['baseline']      # drop: empty lines before the first row
     # big type: capitals span `cap` whole baselines, from the cap height of one text line to the baseline of another
     for s in d.styles.values():
         if s.get('cap'):
@@ -63,7 +63,8 @@ def resolve(d):
     for r in d.rows:                      # typographic lint: a last line should not be one stranded word
         for bl in [r['main'],*r['sides']]:
             for p in bl[2]:
-                ws=p['text'].split()
+                ws=p['text'].split(); L=lines_of(p['text'],d.styles[p['style']],d.w(bl[0],bl[1])); wd=d.w(bl[0],bl[1])/20
+                if len(L)>1 and d.styles[p['style']]['align']=='left' and p['style'] in('Description','Summary') and adv(L[-1],d.styles[p['style']])<wd/3: print('  weak ending',d.g['id'],'...',L[-2],'/',L[-1])
                 if p['n']>1 and p['style'] not in('Title','Subtitle') and nlines(' '.join(ws[:-1]),d.styles[p['style']],d.w(bl[0],bl[1]))<p['n']: print('  stranded word',d.g['id'],'...',' '.join(ws[-4:]))
 
 NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
@@ -79,7 +80,7 @@ def spacing(s,after,b): return f'<w:spacing w:before="0" w:after="{round(after*b
 IDS={n:n.replace(' ','') for n in('Normal','Title','Subtitle','Summary','Contact','Heading 1','Heading 2','Employer','Date','Description','Skill','Education','Rule')}
 BUILTIN={'Normal','Title','Subtitle','Heading 1','Heading 2','Date'}
 def docx(d,path):
-    b=d.g['baseline']; st=''; T0=d.g['top']; m0=d.styles[d.rows[0]['main'][2][0]['style']]; top=T0+round(shift(m0)*b)
+    b=d.g['baseline']; st=''; T0=d.g['top']; m0=d.styles[d.rows[0]['main'][2][0]['style']]; top=T0+round((shift(m0)+d.drop)*b)
     big=lambda q:bool(d.styles[q['style']].get('cap'))
     ruled=[r['rule'] for r in d.rows if r['rule']]; rt=max(ruled,default=0)
     for n,s in d.styles.items():
@@ -166,7 +167,7 @@ def idml(d,path):
     items=''; stories=[]; X0=g['left']/20-pw/2; Y0=g['top']/20-ph/2
     def frame(x,w,y,h,paras,first_y=None):
         nonlocal items
-        k=len(stories)+1; hang=max([pull(q,d.styles[q['style']]) for q in paras]+[q.get('pull2') or 0 for q in paras]); x-=hang; t0=d.styles[paras[0]['style']]; tall=bool(t0.get('cap')); up=((first_y or t0['cap']+1)*b-cap(t0)) if tall else 0; y+=up; h-=up; big=[d.styles[q['style']] for q in paras]; w+=hang+(800 if all(q['size']>=14 and q['align']=='left' for q in big) and all(q['n']==1 for q in paras) else 0); x0,x1,y0,y1=X0+x/20,X0+(x+w)/20,y,y+h
+        k=len(stories)+1; hang=max([pull(q,d.styles[q['style']]) for q in paras]+[q.get('pull2') or 0 for q in paras]); x-=hang; t0=d.styles[paras[0]['style']]; tall=bool(t0.get('cap')); up=((first_y or t0['cap']+1)*b-cap(t0)) if tall else 0; y+=up; h-=up; big=[d.styles[q['style']] for q in paras]; w+=hang+(2400 if all(q['size']>=14 and q['align']=='left' for q in big) and all(q['n']==1 for q in paras) else 0); x0,x1,y0,y1=X0+x/20,X0+(x+w)/20,y,y+h
         items+=f'<TextFrame Self="tf{k}" Name="{paras[0]["style"]}" ParentStory="st{k}" PreviousTextFrame="n" NextTextFrame="n" ContentType="TextType" ItemLayer="ltext" AppliedObjectStyle="ObjectStyle/$ID/[None]" FillColor="Swatch/None" StrokeColor="Swatch/None" StrokeWeight="0" ItemTransform="1 0 0 1 0 0">{shape([(x0,y0),(x0,y1),(x1,y1),(x1,y0)],"false")}<TextFramePreference TextColumnCount="1" FirstBaselineOffset="{"CapHeight" if tall else "LeadingOffset"}" VerticalJustification="TopAlign"/></TextFrame>'
         t=''
         for i,p in enumerate(paras):

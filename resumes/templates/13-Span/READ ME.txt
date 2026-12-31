@@ -1,5 +1,5 @@
 13 Span
-Two halves of a name, three columns, three different heights. Every edge is a left edge.
+A name in two halves, and a page that follows it: the person on one side, the work on the other.
 
 WORD       Open 13-Span.docx and type over the text. The fonts are embedded.
            Headings sit in frames beside the text: click one and type as normal.

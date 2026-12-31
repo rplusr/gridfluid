@@ -46,17 +46,18 @@
   "top": 480,
   "bottom": 1238,
   "left": 720,
-  "right": 722,
+  "right": 963,
   "gutter": 480,
-  "cols": 6,
-  "colWidth": 1344,
+  "cols": 7,
+  "colWidth": 1049,
   "colX": [
    720,
-   2544,
-   4368,
-   6192,
-   8016,
-   9840
+   2249,
+   3778,
+   5307,
+   6836,
+   8365,
+   9894
   ],
   "rows": 8,
   "fieldLines": 7,
@@ -71,9 +72,9 @@
    12000,
    13920
   ],
-  "textCol": 2,
-  "textX": 2544,
-  "philosophy": "Say it once across the whole page. The answer waits, small, off to one side of the silence."
+  "textCol": 4,
+  "textX": 5307,
+  "philosophy": "Say it once across the whole page. First name over the facts, last name over the work."
  },
  {
   "id": "03",
@@ -109,9 +110,9 @@
    12240,
    14160
   ],
-  "textCol": 1,
-  "textX": 480,
-  "philosophy": "Eight narrow beats, half of them silent. Everything hangs from the left."
+  "textCol": 3,
+  "textX": 3276,
+  "philosophy": "Eight narrow beats: two for the date, four for the work, two silent."
  },
  {
   "id": "04",
@@ -156,17 +157,18 @@
   "baseline": 260,
   "top": 1040,
   "bottom": 1498,
-  "left": 1300,
-  "right": 1301,
-  "gutter": 520,
-  "cols": 5,
-  "colWidth": 1445,
+  "left": 3120,
+  "right": 1042,
+  "gutter": 260,
+  "cols": 6,
+  "colWidth": 1074,
   "colX": [
-   1300,
-   3265,
-   5230,
-   7195,
-   9160
+   3120,
+   4454,
+   5788,
+   7122,
+   8456,
+   9790
   ],
   "rows": 8,
   "fieldLines": 6,
@@ -181,8 +183,8 @@
    11960,
    13780
   ],
-  "textCol": 3,
-  "textX": 5230,
+  "textCol": 2,
+  "textX": 4454,
   "philosophy": "A page remembers its spine. One deep margin gives the text a wall to lean on."
  },
  {
@@ -263,7 +265,7 @@
   ],
   "textCol": 3,
   "textX": 6282,
-  "philosophy": "One stacked block against one unbroken column."
+  "philosophy": "Name and title, one block with no gaps. Everything else is carried underneath it."
  },
  {
   "id": "08",
@@ -447,7 +449,7 @@
   ],
   "textCol": 4,
   "textX": 6072,
-  "philosophy": "One size, held low on the page. The empty half is the loudest part."
+  "philosophy": "One size, one line to hang from, three columns. The empty top is the loudest part."
  },
  {
   "id": "13",
@@ -488,7 +490,7 @@
   ],
   "textCol": 4,
   "textX": 3966,
-  "philosophy": "Two halves of a name, three columns, three different heights. Every edge is a left edge."
+  "philosophy": "A name in two halves, and a page that follows it: the person on one side, the work on the other."
  },
  {
   "id": "14",
@@ -498,14 +500,14 @@
   "bottom": 1238,
   "left": 720,
   "right": 722,
-  "gutter": 480,
+  "gutter": 720,
   "cols": 4,
-  "colWidth": 2256,
+  "colWidth": 2076,
   "colX": [
    720,
-   3456,
-   6192,
-   8928
+   3516,
+   6312,
+   9108
   ],
   "rows": 9,
   "fieldLines": 6,
@@ -522,7 +524,7 @@
    14160
   ],
   "textCol": 3,
-  "textX": 6192,
+  "textX": 6312,
   "philosophy": "Two corners speak: who I am at the top, how to reach me at the foot. The work fills the other side."
  }
 ]

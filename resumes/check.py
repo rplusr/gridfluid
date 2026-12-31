@@ -23,7 +23,7 @@ for f in layouts.ALL:
     ck({n for n,s in d.styles.items() if s['size']>10}<={'Title','Subtitle'}|({'Contact'} if nm[:2]=='14' else set()),nm,'oversized style')
     ck(len({s['size'] for n,s in d.styles.items() if n not in('Title','Subtitle') and not(n=='Contact' and nm[:2]=='14')})==1,nm,'more than one text size')
     ck(max(s['size'] for s in d.styles.values())<=84,nm,'type above 84 pt'); ck(max(r['rule'] for r in d.rows)<=.5,nm,'thick rule')
-    ck(all(d.styles[k]['font'].endswith('Bold') for k in('Heading 1','Heading 2')) and not d.styles['Description']['font'].endswith('Bold'),nm,'weights')
+    ck(d.styles['Heading 2']['font'].endswith('Bold') and not d.styles['Heading 1']['font'].endswith('Bold') and not d.styles['Description']['font'].endswith('Bold'),nm,'weights')
     ck(len({s['align'] for s in d.styles.values()})==1,nm,'mixes alignments')
     ck(d.used<=g['lines'],nm,'runs past the grid')
     # measured in the PDF: text baselines share one phase, left edges sit on columns, predicted line count is right
