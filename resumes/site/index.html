@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nine resume templates</title>
-<meta name="claude:search" content="A gallery of nine black and white resume and CV templates in a three-column grid. Roll over a page and it tilts towards the pointer, open it to read it large, or download it as a zip with Word, InDesign and PDF files and its fonts. Black background, white Swiss-style type.">
+<title>Foolscap</title>
+<meta name="claude:search" content="A gallery of nine plain black and white CV and resume templates in a three-column grid. Roll over a page and it tilts towards the pointer, open it to read it large, or download it as a zip with Word, InDesign and PDF files and its fonts. Black background, white Swiss-style type.">
 <link rel="icon" href="data:,">
 <style>
 @font-face{font-family:BDO;src:url(BDOGrotesk-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -13,9 +13,9 @@
 html{background:#000}
 body{--gut:clamp(16px,2.6vw,44px);color-scheme:dark;background:#000;color:#fff;font:400 14px/1.4 BDO,"Helvetica Neue",Arial,sans-serif;padding:clamp(14px,1.6vw,28px) max(16px,1.8vw) 40px;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,.all{font-weight:700;letter-spacing:-.045em;line-height:.88}
-h1{font-size:clamp(54px,13.4vw,260px)}
-h1 span{display:block;margin-left:-.066em}
-h1 span+span{margin-left:-.022em}
+header{container-type:inline-size}
+h1{font-size:23.89cqw;white-space:nowrap} /* the word spans margin to margin */
+h1 span{display:block;margin-left:-0.076em}
 .row,main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gut)}
 .row{padding:clamp(28px,4vw,72px) 0 clamp(48px,6vw,110px)}
 .row p,article p{max-width:34ch;text-wrap:pretty}
@@ -52,35 +52,35 @@ dialog button{min-height:44px;padding:0 4px;border:0;background:none;color:#fff;
 </head>
 <body>
 <header>
-<h1><span>Nine resume</span> <span>templates</span></h1>
+<h1><span>Foolscap</span></h1>
 <div class="row">
-<p>Each download has a Word file, an InDesign file, a PDF and the fonts. A4, black and white.</p>
-<p>Type over the sample text. A long career may need a second page.</p>
-<p>Applying online? Send the Word version. It keeps your jobs in the right order.</p>
+<p>Nine CV templates for designers, artists and performers. One page of A4, black ink. Named after the paper size that A4 replaced.</p>
+<p>Each zip holds a Word file, an InDesign file (.idml), a PDF and the fonts.</p>
+<p>For online applications, send the Word file. Some systems jumble the PDFs.</p>
 </div>
 </header>
 <main></main>
 <footer>
-<a class="all" href="files/all-resumes.zip" download>Download all</a>
-<p>The people and employers on these pages are made up.</p>
+<a class="all" href="files/foolscap.zip" download>Download all</a>
+<p>The people and their employers are invented. The fonts are open source.</p>
 </footer>
 <dialog aria-label="Large view"><nav><button type="button" id="close">Close</button><a class="get" download>Download</a></nav><div class="big"></div></dialog>
 <div id="msg" role="status"></div>
 <script>
 {
-const T=[
- ["Fulcrum","Name and title share the top line. Jobs sit in pairs between fine rules. BDO Grotesk."],
- ["Signal","The name runs margin to margin. Dates on the left, work on the right. Ronzino."],
- ["Ledger","A ruled table with a column each for dates, roles and detail. Geist Serif and Geist."],
- ["Overture","Four jobs side by side, with a wide gap above them. Manrope."],
- ["Cadence","The job title steps in from the name, and the text steps in again. Newsreader."],
- ["Meridian","Centred from top to bottom, with italics instead of bold. Sorts Mill Goudy."],
- ["Quiet","A bold name, then nothing until halfway down the page. Ronzino."],
- ["Span","First name over your details, last name over your work. Hepta Slab."],
- ["Corner","A stacked name top left, with work down the right side. BDO Grotesk."]];
+const T=[ // name, typefaces, text size and leading, columns
+ ["Marta","BDO Grotesk","7.5/11 pt, six columns"],
+ ["Tobias","Ronzino","8/12 pt, seven columns"],
+ ["Callum","Geist Serif and Geist","7.5/11 pt, twelve columns"],
+ ["Desmond","Manrope","7.5/11 pt, four columns"],
+ ["Rafael","Newsreader","8/12 pt, six columns"],
+ ["Eleanor","Sorts Mill Goudy","9/11 pt, ten columns"],
+ ["Jun","Ronzino","7.5/11 pt, six columns"],
+ ["Beatriz","Hepta Slab","7.5/11 pt, ten columns"],
+ ["Nadia","BDO Grotesk","8/12 pt, four columns"]];
 const $=s=>document.querySelector(s), id=n=>n.toLowerCase();
-const pics=(n,lazy)=>`<img src="pages/${id(n)}.webp" alt="${n} resume template"${lazy}><img src="pages/${id(n)}-name.webp" alt=""${lazy}>`;
-$('main').innerHTML=T.map(([n,t],i)=>`<article><button class="stage" type="button" data-n="${n}" aria-label="View ${n} large"><span class="sheet">${pics(n,i>2?' loading="lazy"':'')}<span class="shade"></span></span></button><h2>${n}</h2><p>${t}</p><a class="get" href="files/${id(n)}.zip" download aria-label="Download ${n}">Download</a></article>`).join('');
+const pics=(n,lazy)=>`<img src="pages/${id(n)}.webp" alt="${n} CV template"${lazy}><img src="pages/${id(n)}-name.webp" alt=""${lazy}>`;
+$('main').innerHTML=T.map(([n,f,t],i)=>`<article><button class="stage" type="button" data-n="${n}" aria-label="View ${n} large"><span class="sheet">${pics(n,i>2?' loading="lazy"':'')}<span class="shade"></span></span></button><h2>${n}</h2><p>${f}<br>${t}</p><a class="get" href="files/${id(n)}.zip" download aria-label="Download ${n}">Download</a></article>`).join('');
 
 // Rollover: the sheet lifts and leans towards the pointer, its name floats above it, and light follows the pointer.
 const still=matchMedia('(prefers-reduced-motion: reduce)');

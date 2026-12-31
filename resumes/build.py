@@ -228,7 +228,7 @@ WORD       Open {nm}.docx and type over the text. The fonts are embedded.
            If another app substitutes them, install the files in "Document fonts".
 INDESIGN   Open {nm}.idml, then File > Save As to get an .indd.
            InDesign loads "Document fonts" by itself if it stays beside the file.
-APPLYING   Send the .docx, or export a PDF from it. Never send a scan or a picture.
+APPLYING   Send the .docx. Some application systems read the jobs in a PDF out of order.
            Keep the section names (Experience, Education, Skills): software looks for them.
 EDITING    Use the named styles. To add a job, copy a whole job and type over it.
            For a longer name, lower the size of the Title style.

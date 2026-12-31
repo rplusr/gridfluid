@@ -1,0 +1,16 @@
+02 Tobias
+The name fills the text width. Dates in the left three columns, work in the right four.
+
+WORD       Open 02-Tobias.docx and type over the text. The fonts are embedded.
+           Headings sit in frames beside the text: click one and type as normal.
+           If another app substitutes them, install the files in "Document fonts".
+INDESIGN   Open 02-Tobias.idml, then File > Save As to get an .indd.
+           InDesign loads "Document fonts" by itself if it stays beside the file.
+APPLYING   Send the .docx. Some application systems read the jobs in a PDF out of order.
+           Keep the section names (Experience, Education, Skills): software looks for them.
+EDITING    Use the named styles. To add a job, copy a whole job and type over it.
+           For a longer name, lower the size of the Title style.
+
+GRID       A4, 7 columns x 8 rows, gutter 24 pt, baseline 12 pt
+           Margins: top 24, right 48.15, bottom 61.9, left 36 pt
+FONTS      Ronzino, Ronzino Bold. SIL Open Font License, included. Free for commercial use.

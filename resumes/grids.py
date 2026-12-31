@@ -11,15 +11,15 @@ W, H = 11906, 16838
 
 # id, name, lead pt, top, left, right (baselines), columns, rows, lines/field, text column, philosophy
 SPEC = [
- ("01","Fulcrum",  11, 2, 2, 2,  6,12, 5, 4, "Balance is not symmetry. Name faces title, job faces job, and everything hangs from the line between them."),
- ("02","Signal",   12, 2, 3, 4,  7, 8, 7, 4, "Say it once across the whole page. First name over the facts, last name over the work."),
- ("03","Ledger",   11, 3, 2, 2, 12,12, 5, 7, "Facts deserve ruling. When, where and what each keep a column."),
- ("04","Overture", 11, 4, 2, 2,  4,10, 6, 2, "Open wide in black and grey, then lay a whole career side by side."),
- ("05","Cadence",  12, 3, 3, 3,  6,11, 5, 4, "Name, role, heading, text: each voice enters one step later than the last."),
- ("06","Meridian", 11, 4, 5, 5, 10,10, 6, 3, "A centre is a decision. Everything keeps to one axis."),
- ("07","Quiet",    11, 3, 2, 3,  6,10, 6, 4, "Say the name once, then leave it alone. Everything else hangs from one low line."),
- ("08","Span",     11, 3, 3, 3, 10, 9, 7, 4, "A name in two halves, and a page that follows it: the person on one side, the work on the other."),
- ("09","Corner",   12, 3, 3, 3,  4, 9, 6, 3, "Who I am and what I know hold two corners of one side. The work runs down the other, and the space between stays open."),
+ ("01","Marta",  11, 2, 2, 2,  6,12, 5, 4, "Jobs run in pairs between hairlines, beside a narrow column for section names."),
+ ("02","Tobias",   12, 2, 3, 4,  7, 8, 7, 4, "The name fills the text width. Dates in the left three columns, work in the right four."),
+ ("03","Callum",   11, 3, 2, 2, 12,12, 5, 7, "A ruled table: dates, then job and employer, then the detail."),
+ ("04","Desmond", 11, 4, 2, 2,  4,10, 6, 2, "Four equal columns. One job in each, with education, skills, awards and talks below."),
+ ("05","Rafael",  12, 3, 3, 3,  6,11, 5, 4, "Three left edges: name, job title, text. Section names sit in the margin of the text."),
+ ("06","Eleanor", 11, 4, 5, 5, 10,10, 6, 3, "Everything centred. Sizes and italics do the work, as the typeface has no bold."),
+ ("07","Jun",    11, 3, 2, 3,  6,10, 6, 4, "Name at the top, three columns starting halfway down, blank paper in between."),
+ ("08","Beatriz",     11, 3, 3, 3, 10, 9, 7, 4, "Two halves. First name above personal details, last name above work."),
+ ("09","Nadia",   12, 3, 3, 3,  4, 9, 6, 3, "Name, contact details and training on the left. Work on the right."),
 ]
 
 # gutters in baselines: one by default, wider where blocks of text sit side by side

@@ -19,7 +19,7 @@ for f in sorted(glob.glob(f'{R}/templates/*/*.pdf')):
     Image.fromarray(g).convert('RGB').save(f'{H}/pages/{n}.webp',lossless=True)
     im=Image.new('RGBA',(pm.w,pm.h)); im.putalpha(Image.fromarray(a)); im.save(f'{H}/pages/{n}-name.webp',lossless=True)
 for f in glob.glob(f'{R}/downloads/*.zip'):
-    b=os.path.basename(f); shutil.copy(f,f'{H}/files/'+('all-resumes.zip' if b.startswith('All') else b[3:].lower()))
+    b=os.path.basename(f); shutil.copy(f,f'{H}/files/'+('foolscap.zip' if b.startswith('All') else b[3:].lower()))
 for w in('Regular','Bold'):
     t=TTFont(f'{R}/fonts/bdo-grotesk/BDOGrotesk-{w}.ttf'); t.flavor='woff2'; t.save(f'{H}/BDOGrotesk-{w}.woff2')
 shutil.copy(f'{R}/fonts/bdo-grotesk/OFL.txt',f'{H}/BDOGrotesk-OFL.txt')

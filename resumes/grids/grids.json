@@ -1,7 +1,7 @@
 [
  {
   "id": "01",
-  "name": "Fulcrum",
+  "name": "Marta",
   "baseline": 220,
   "top": 440,
   "bottom": 778,
@@ -37,11 +37,11 @@
   ],
   "textCol": 4,
   "textX": 6173,
-  "philosophy": "Balance is not symmetry. Name faces title, job faces job, and everything hangs from the line between them."
+  "philosophy": "Jobs run in pairs between hairlines, beside a narrow column for section names."
  },
  {
   "id": "02",
-  "name": "Signal",
+  "name": "Tobias",
   "baseline": 240,
   "top": 480,
   "bottom": 1238,
@@ -74,11 +74,11 @@
   ],
   "textCol": 4,
   "textX": 5307,
-  "philosophy": "Say it once across the whole page. First name over the facts, last name over the work."
+  "philosophy": "The name fills the text width. Dates in the left three columns, work in the right four."
  },
  {
   "id": "03",
-  "name": "Ledger",
+  "name": "Callum",
   "baseline": 220,
   "top": 660,
   "bottom": 558,
@@ -120,11 +120,11 @@
   ],
   "textCol": 7,
   "textX": 6062,
-  "philosophy": "Facts deserve ruling. When, where and what each keep a column."
+  "philosophy": "A ruled table: dates, then job and employer, then the detail."
  },
  {
   "id": "04",
-  "name": "Overture",
+  "name": "Desmond",
   "baseline": 220,
   "top": 880,
   "bottom": 778,
@@ -156,11 +156,11 @@
   ],
   "textCol": 2,
   "textX": 3306,
-  "philosophy": "Open wide in black and grey, then lay a whole career side by side."
+  "philosophy": "Four equal columns. One job in each, with education, skills, awards and talks below."
  },
  {
   "id": "05",
-  "name": "Cadence",
+  "name": "Rafael",
   "baseline": 240,
   "top": 720,
   "bottom": 518,
@@ -195,11 +195,11 @@
   ],
   "textCol": 4,
   "textX": 6192,
-  "philosophy": "Name, role, heading, text: each voice enters one step later than the last."
+  "philosophy": "Three left edges: name, job title, text. Section names sit in the margin of the text."
  },
  {
   "id": "06",
-  "name": "Meridian",
+  "name": "Eleanor",
   "baseline": 220,
   "top": 880,
   "bottom": 778,
@@ -237,11 +237,11 @@
   ],
   "textCol": 3,
   "textX": 3084,
-  "philosophy": "A centre is a decision. Everything keeps to one axis."
+  "philosophy": "Everything centred. Sizes and italics do the work, as the typeface has no bold."
  },
  {
   "id": "07",
-  "name": "Quiet",
+  "name": "Jun",
   "baseline": 220,
   "top": 660,
   "bottom": 998,
@@ -275,11 +275,11 @@
   ],
   "textCol": 4,
   "textX": 6062,
-  "philosophy": "Say the name once, then leave it alone. Everything else hangs from one low line."
+  "philosophy": "Name at the top, three columns starting halfway down, blank paper in between."
  },
  {
   "id": "08",
-  "name": "Span",
+  "name": "Beatriz",
   "baseline": 220,
   "top": 660,
   "bottom": 558,
@@ -316,11 +316,11 @@
   ],
   "textCol": 4,
   "textX": 3966,
-  "philosophy": "A name in two halves, and a page that follows it: the person on one side, the work on the other."
+  "philosophy": "Two halves. First name above personal details, last name above work."
  },
  {
   "id": "09",
-  "name": "Corner",
+  "name": "Nadia",
   "baseline": 240,
   "top": 720,
   "bottom": 1238,
@@ -351,6 +351,6 @@
   ],
   "textCol": 3,
   "textX": 6312,
-  "philosophy": "Who I am and what I know hold two corners of one side. The work runs down the other, and the space between stays open."
+  "philosophy": "Name, contact details and training on the left. Work on the right."
  }
 ]
